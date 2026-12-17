@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Conferência</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css">
+<link rel="stylesheet" href="static/css/gestor.css">
+<link rel="stylesheet" href="static/css/kit.css">
+<link rel="stylesheet" href="static/css/crm.css">
+</head>
+<body data-page="conferencia">
+  <main class="gpage">
+    <div class="gk-page-head"><div><h1 class="gk-h1">Conferência<span class="gk-h1-n" id="hN"></span></h1></div></div>
+
+    <div class="gk-table-wrap">
+      <div class="gk-toolbar" style="flex-wrap:nowrap">
+        <div class="gk-input-wrap" style="flex:1 1 200px;min-width:160px;max-width:440px"><i data-lucide="search" class="gk-ic"></i><input class="gk-input" id="q" placeholder="Busque por nº da comanda ou cliente"></div>
+        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnRota" data-pop="popRota"><i data-lucide="route" class="gk-ic"></i><span>Rota</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popRota"><div class="gk-fp-body" id="rotaOpts"></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
+        <button class="gk-btn gk-btn-ghost" id="clearAll" hidden>Limpar filtros</button>
+        <span class="gk-spacer"></span>
+        <span class="gk-sub" id="upd" style="white-space:nowrap"></span>
+        <button class="gk-btn gk-btn-secondary" id="btnUpd" type="button"><i data-lucide="refresh-cw" class="gk-ic"></i>Atualizar</button>
+        <div class="gk-seg" id="vSeg"><button type="button" data-v="lista" aria-label="Ver em lista" title="Lista"><i data-lucide="list" class="gk-ic"></i></button><button type="button" data-v="cards" aria-label="Ver em cards" title="Cards"><i data-lucide="layout-grid" class="gk-ic"></i></button></div>
+      </div>
+      <div class="crm-cards" id="cards" hidden></div>
+      <table class="gk-table">
+        <thead><tr><th>Comanda</th><th class="is-sortable" data-k="c"></th><th class="is-sortable" data-k="t"></th><th class="gk-col-actions" style="width:200px"></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="gk-empty" id="empty" hidden><i data-lucide="search" class="gk-ic"></i><b>Nenhuma comanda encontrada</b>Tente ajustar os termos da busca ou remover os filtros.<div style="margin-top:var(--space-4)"><button class="gk-btn gk-btn-secondary" id="clearEmpty">Limpar filtros</button></div></div>
+      <div class="gk-tfoot"><span id="cnt"></span><div class="gk-pager" id="pager"></div></div>
+    </div>
+  </main>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js"></script>
+<script src="static/js/crm-shell.js"></script>
+<script src="static/js/shell.js"></script>
+<script src="static/js/kit-ui.js"></script>
+<script src="static/js/kit-icons.js"></script>
+<script>
+  /* itens ainda sem tela: não navegam */
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
+</script>
+<script>
+(function(){
+  var ROTAS=[['hospitalar','Rota Hospitalar'],['interativa','Rota Interativa'],['gao','GAO'],['laticinio','Laticínio'],['hotel','Rota Hotel'],['itumbiara','Rota Itumbiara'],['rioverde','Rota Rio Verde'],['montesbelos','Rota São Luís Montes Belos']];
+  var RL={}; ROTAS.forEach(function(r){ RL[r[0]]=r[1]; });
+  var Q=window.CRM_Q; try{ var DONE=JSON.parse(sessionStorage.getItem('gao_crm_done')||'[]'); Q=Q.filter(function(x){ return DONE.indexOf(x.n)<0; }); }catch(e){}  /* comandas finalizadas no protótipo saem da fila */
+  var state={rota:[],q:'',sort:{k:'t',d:'asc'},page:1,view:'lista'}, PAGE=10;
+  try{ var sv=localStorage.getItem('gao_crm_conf_view'); if(sv==='cards'||sv==='lista') state.view=sv; }catch(e){}
+  var $=function(i){ return document.getElementById(i); };
+  var dt=function(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); };
+  var kg=function(v){ return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg'; };
+  var norm=function(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+
+  $('hN').textContent=Q.length+' na fila';
+  $('rotaOpts').innerHTML=ROTAS.map(function(r){ return '<label class="gk-check"><input type="checkbox" value="'+r[0]+'">'+r[1]+'</label>'; }).join('');
+
+  function heads(){
+    document.querySelectorAll('th.is-sortable').forEach(function(th){
+      var k=th.getAttribute('data-k'), on=state.sort.k===k, ic=on?(state.sort.d==='asc'?'arrow-up':'arrow-down'):'arrow-up-down';
+      th.innerHTML='<span class="gk-sort">'+(k==='c'?'Cliente':'Data')+'<i data-lucide="'+ic+'" class="gk-ic"></i></span>';
+    });
+  }
+  function row(o){
+    return '<tr class="crm-row" data-n="'+o.n+'">'
+      +'<td class="crm-cod">#'+o.n+'</td>'
+      +'<td class="gk-c-title"><div class="gk-cell-main"><div class="gk-name">'+o.c+'</div></div></td>'
+      +'<td>'+dt(o.t)+'</td>'
+      +'<td class="gk-col-actions"><button class="gk-btn gk-btn-primary gk-btn-sm" type="button"><i data-lucide="square-check" class="gk-ic"></i>Conferir</button></td></tr>';
+  }
+  function card(o){
+    return '<div class="gk-card crm-card" data-n="'+o.n+'">'
+      +'<div class="crm-card-h"><b>#'+o.n+'</b><span>'+dt(o.t)+'</span></div>'
+      +'<div class="crm-card-c">'+o.c+'</div>'
+      +'<button class="gk-btn gk-btn-primary" type="button"><i data-lucide="square-check" class="gk-ic"></i>Conferir</button></div>';
+  }
+  function apply(){
+    var cards=state.view==='cards'; PAGE=cards?12:10;
+    var list=Q.filter(function(o){
+      return (!state.rota.length||state.rota.indexOf(o.r)>=0)&&(!state.q||norm('#'+o.n+' '+o.c).indexOf(state.q)>=0);
+    });
+    var so=cards?{k:'t',d:'asc'}:state.sort, k=so.k, m=so.d==='asc'?1:-1;  /* nos cards a ordem é sempre a da chegada */
+    list.sort(function(a,b){ return k==='c' ? m*a.c.localeCompare(b.c,'pt-BR') : m*(a.t-b.t); });
+    var total=list.length, pages=Math.max(1,Math.ceil(total/PAGE)); if(state.page>pages) state.page=pages;
+    var start=(state.page-1)*PAGE;
+    var shown=list.slice(start,start+PAGE);
+    $('tbody').innerHTML=shown.map(row).join('');
+    $('cards').innerHTML=shown.map(card).join('');
+    $('empty').hidden=total>0; $('tbody').closest('table').hidden=cards||total===0; $('cards').hidden=!cards||total===0;
+    document.querySelectorAll('#vSeg button').forEach(function(b){ b.classList.toggle('is-active',b.getAttribute('data-v')===state.view); });
+    $('cnt').textContent=total===0?'Nenhuma comanda encontrada':('Mostrando '+(start+1)+'–'+Math.min(start+PAGE,total)+' de '+total);
+    var pg=$('pager'); pg.innerHTML='';
+    function mk(label,page,on,dis,aria){ var b=document.createElement('button'); b.type='button'; b.className='gk-btn gk-btn-ghost gk-btn-sm'+(on?' is-active':''); b.innerHTML=label; if(aria) b.setAttribute('aria-label',aria); b.disabled=dis; if(!dis&&!on) b.addEventListener('click',function(){ state.page=page; apply(); }); pg.appendChild(b); }
+    mk('<i data-lucide="chevron-left" class="gk-ic"></i>',state.page-1,false,state.page<=1,'Anterior');
+    for(var i=1;i<=pages;i++) mk(String(i),i,i===state.page,false);
+    mk('<i data-lucide="chevron-right" class="gk-ic"></i>',state.page+1,false,state.page>=pages,'Próxima');
+    $('clearAll').hidden=!state.rota.length;
+    heads(); GK.icons();
+  }
+  /* o popover de Rota fica solto sobre a tela (fixed): com poucas linhas na lista a caixa da tabela é baixa e cortaria o popover */
+  (function(){
+    var btn=$('btnRota'), pop=$('popRota');
+    function place(){ var r=btn.getBoundingClientRect(); pop.style.left=r.left+'px'; pop.style.top=(r.bottom+4)+'px'; }
+    new MutationObserver(function(){ if(pop.classList.contains('is-open')) place(); }).observe(pop,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('resize',function(){ if(pop.classList.contains('is-open')) place(); });
+    window.addEventListener('scroll',function(){ if(pop.classList.contains('is-open')) place(); },true);
+  })();
+  $('q').addEventListener('input',function(){ state.q=norm(this.value.trim()); state.page=1; apply(); });
+  var fRota=GK.checkFilter({btn:'btnRota',pop:'popRota',label:'Rota',onChange:function(v){ state.rota=v; state.page=1; apply(); }});
+  function clearAll(){ fRota.reset(); }
+  $('clearAll').addEventListener('click',clearAll);
+  $('clearEmpty').addEventListener('click',function(){ $('q').value=''; state.q=''; clearAll(); });
+  document.querySelector('thead').addEventListener('click',function(e){
+    var th=e.target.closest('th.is-sortable'); if(!th) return; var k=th.getAttribute('data-k');
+    state.sort = state.sort.k===k ? {k:k,d:state.sort.d==='asc'?'desc':'asc'} : {k:k,d:'asc'};
+    state.page=1; apply();
+  });
+  /* linha ou card inteiro abre a conferência da comanda; guarda busca, filtro, ordem e página para o Voltar devolver a lista igual */
+  function conferir(e){
+    var el=e.target.closest('.crm-row,.crm-card'); if(!el) return;
+    try{ sessionStorage.setItem('gao_crm_conf_state',JSON.stringify({rota:state.rota,q:$('q').value,sort:state.sort,page:state.page})); }catch(x){}
+    location.href='conferir.html?n='+el.getAttribute('data-n');
+  }
+  $('tbody').addEventListener('click',conferir); $('cards').addEventListener('click',conferir);
+  $('vSeg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; state.view=b.getAttribute('data-v'); state.page=1; try{ localStorage.setItem('gao_crm_conf_view',state.view); }catch(x){} apply(); });
+  function hora(){ var d=new Date(); $('upd').textContent='Atualizado às '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  /* Atualizar: recarrega só a lista (mantém busca, filtro, ordem e página), sem recarregar a página */
+  var upd=false;
+  $('btnUpd').addEventListener('click',function(){
+    if(upd) return; upd=true;
+    var btn=this, wrap=btn.closest('.gk-table-wrap');
+    btn.disabled=true; btn.classList.add('is-spin'); wrap.classList.add('is-loading'); $('cards').classList.add('is-loading');
+    setTimeout(function(){
+      hora(); apply();
+      wrap.classList.remove('is-loading'); $('cards').classList.remove('is-loading');
+      btn.classList.remove('is-spin'); btn.disabled=false; upd=false;
+    },700);
+  });
+  hora();
+  apply(); GK.popovers();
+  try{
+    var sS=JSON.parse(sessionStorage.getItem('gao_crm_conf_state')||'null');
+    if(sS){
+      sessionStorage.removeItem('gao_crm_conf_state');
+      if(sS.rota&&sS.rota.length){ document.querySelectorAll('#popRota input[type=checkbox]').forEach(function(b){ b.checked=sS.rota.indexOf(b.value)>=0; }); document.querySelector('#popRota [data-apply]').click(); }
+      if(sS.q){ $('q').value=sS.q; state.q=norm(sS.q.trim()); }
+      if(sS.sort) state.sort=sS.sort;
+      state.page=sS.page||1; apply();
+    }
+  }catch(x){}
+})();
+</script>
+</body>
+</html>

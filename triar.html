@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Triar comanda</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css">
+<link rel="stylesheet" href="static/css/gestor.css">
+<link rel="stylesheet" href="static/css/kit.css">
+<link rel="stylesheet" href="static/css/crm.css">
+</head>
+<body data-page="triagem" class="crm-detail crm-va">
+  <main class="gpage">
+    <div class="gk-subhead" id="backA"><a class="gk-btn gk-btn-secondary gk-back" href="triagem.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="crm-backrow" id="backB"><a class="gk-btn gk-btn-ghost gk-back" href="triagem.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="gk-page-head"><div><h1 class="gk-h1"><span id="hCli"></span><span class="gk-h1-n" id="hNum"></span></h1></div>
+      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnObs"><i data-lucide="message-square" class="gk-ic"></i>Observações</button><button class="gk-btn gk-btn-secondary" type="button" id="btnDet"><i data-lucide="panel-right" class="gk-ic"></i>Detalhes</button></div></div>
+
+    <div class="crm-conf" id="conf">
+      <div class="crm-conf-main">
+        <!-- nova pesagem: volume (opcional, define a tara) + receita (programa de lavagem do carrinho) + peso -->
+        <section class="gk-card">
+          <div class="gk-card-head"><h2 class="gk-h2">Nova pesagem</h2></div>
+          <div class="gk-card-body crm-weigh">
+            <div class="gk-field-row">
+              <div class="gk-field"><label class="gk-label">Volume</label><div id="fTr"></div></div>
+              <div></div>
+            </div>
+            <div class="gk-field" id="fRc"><label class="gk-label">Receita</label><div class="gk-radios crm-rec" id="rec"></div></div>
+            <div class="crm-scale" id="scale"></div>
+            <div class="crm-weigh-go">
+              <button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnSave"><i data-lucide="check" class="gk-ic"></i>Salvar pesagem</button>
+              <span class="gk-caption" id="saveHint"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="gk-card gk-table-wrap crm-wlist">
+          <div class="gk-card-head"><h2 class="gk-h2">Pesagens<span class="gk-h1-n" id="wN"></span></h2></div>
+          <table class="gk-table">
+            <thead><tr><th>Nº</th><th>Receita</th><th>Volume</th><th class="crm-num">Peso líquido</th><th class="gk-col-actions"></th></tr></thead>
+            <tbody id="wBody"></tbody>
+          </table>
+          <div class="gk-empty" id="wEmpty" hidden><i data-lucide="scale" class="gk-ic"></i><b>Nenhuma pesagem</b>As pesagens salvas aparecem aqui.</div>
+        </section>
+      </div>
+
+      <!-- resumo: triado x conferido com a faixa aceita, lixo e finalizar -->
+      <aside class="gk-card crm-sum">
+        <div class="gk-card-head"><h2 class="gk-h2">Resumo</h2></div>
+        <div class="gk-card-body">
+          <div class="crm-sum-tot"><span class="gk-caption">Triado</span><b id="sTri"></b><span class="gk-caption" id="sConf"></span></div>
+          <div class="crm-faixa">
+            <div class="gk-meter-h"><span>Triado x conferido</span><b id="sPct"></b></div>
+            <div class="crm-faixa-t"><span class="crm-faixa-band" title="Faixa aceita: 98% a 102%"></span><i id="sBar"></i></div>
+            <div class="crm-faixa-f"><span>Faixa aceita: 98% a 102%</span><span id="sFx"></span></div>
+          </div>
+          <div class="crm-sum-r crm-lixo" id="sLx" hidden><span class="crm-sum-n">Lixo</span><span class="crm-sum-v" id="sLxV"></span></div>
+          <div class="gk-sec-t" id="sRcT">Por receita</div>
+          <div id="sRc"></div>
+        </div>
+        <div class="crm-sum-foot"><button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnFin"><i data-lucide="flag" class="gk-ic"></i>Finalizar triagem</button><div class="crm-fin-hint" id="finHint" hidden></div></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- detalhes da comanda -->
+  <div class="gk-overlay" id="ovDet"><div class="gk-scrim" data-close="ovDet"></div>
+    <aside class="gk-drawer is-lg" role="dialog" aria-labelledby="detT">
+      <div class="gk-drawer-head"><h2 class="gk-h2" id="detT"></h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovDet" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-drawer-body crm-det" id="detB"></div>
+      <div class="gk-drawer-foot"><button class="gk-btn gk-btn-ghost" data-close="ovDet">Fechar</button></div>
+    </aside>
+  </div>
+
+  <!-- observações -->
+  <div class="gk-overlay" id="ovObs"><div class="gk-scrim" data-close="ovObs"></div>
+    <div class="gk-modal is-form" role="dialog" aria-labelledby="obsT">
+      <div class="gk-modal-head"><div class="gk-modal-title"><span class="gk-title-ic"><i data-lucide="message-square" class="gk-ic"></i></span><h2 class="gk-h2" id="obsT">Observações</h2></div><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovObs" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-field"><label class="gk-label" for="obsTx">Observação da comanda</label><textarea class="gk-textarea" id="obsTx" rows="4" placeholder="Ex.: muito lixo misturado no enxoval"></textarea></div></div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovObs">Cancelar</button><button class="gk-btn gk-btn-primary" id="obsOk">Salvar</button></div>
+    </div>
+  </div>
+
+  <!-- editar pesagem -->
+  <div class="gk-overlay" id="ovE"><div class="gk-scrim" data-close="ovE"></div>
+    <div class="gk-modal is-form" role="dialog" aria-labelledby="eT">
+      <div class="gk-modal-head"><div class="gk-modal-title"><span class="gk-title-ic"><i data-lucide="pencil" class="gk-ic"></i></span><h2 class="gk-h2" id="eT">Editar pesagem</h2></div><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovE" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-form">
+        <div class="gk-field-row"><div class="gk-field"><label class="gk-label">Volume</label><div id="eTrBox"></div></div><div class="gk-field"><label class="gk-label">Receita</label><div id="eRcBox"></div></div></div>
+        <div class="gk-field"><label class="gk-label" for="eKg">Peso líquido (kg)</label><input class="gk-input" id="eKg" inputmode="decimal" autocomplete="off"></div>
+      </div></div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovE">Cancelar</button><button class="gk-btn gk-btn-primary" id="eOk">Salvar</button></div>
+    </div>
+  </div>
+
+  <!-- excluir pesagem -->
+  <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
+    <div class="gk-modal" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir pesagem?</h2><p id="xP" class="crm-mp"></p></div>
+    <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
+  <!-- finalizar triagem -->
+  <div class="gk-overlay" id="ovF"><div class="gk-scrim" data-close="ovF"></div>
+    <div class="gk-modal" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-info"><i data-lucide="flag" class="gk-ic"></i></div><h2 class="gk-h2">Finalizar triagem?</h2><dl class="gk-mfacts crm-mp" id="fF"></dl></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovF">Cancelar</button><button class="gk-btn gk-btn-primary" id="fOk"><i data-lucide="flag" class="gk-ic"></i>Finalizar triagem</button></div></div>
+  </div>
+
+<script>
+  /* ?v=b mostra a variante B do Voltar (acima do título); sem parâmetro, a A (ao lado do ícone de menu) */
+  (function(){ var b=new URLSearchParams(location.search).get('v')==='b', c=document.body.classList;
+    c.toggle('crm-vb',b); c.toggle('crm-va',!b); var x=document.getElementById(b?'backA':'backB'); if(x) x.remove(); })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js"></script>
+<script src="static/js/crm-shell.js"></script>
+<script src="static/js/shell.js"></script>
+<script src="static/js/kit-ui.js"></script>
+<script src="static/js/kit-icons.js"></script>
+<script>
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
+</script>
+<script>
+(function(){
+  var P=new URLSearchParams(location.search), n=+(P.get('n')||0), BAL=P.get('balanca'); /* ?balanca=erro | vazia | sem, como na conferência */
+  var o=window.CRM_T.filter(function(x){ return x.n===n; })[0];
+  var $=function(i){ return document.getElementById(i); };
+  $('hCli').textContent=o?o.c:'Comanda não encontrada';
+  $('hNum').textContent=o?'#'+o.n:'';
+  if(!o){ $('conf').hidden=true; $('hAct').hidden=true; GK.icons(); return; }
+
+  /* cadastros do CRM: volumes (opcional na triagem) e receitas */
+  var TR=[['Sem volume',0],['Gaiola 42 kg',42],['Gaiola 32 kg',32],['Gaiola azul 45,5 kg',45.5],['Saco hamper 13',0.33],['Sacola',0],['Avulso',0]];
+  var TARA={}; TR.forEach(function(t){ TARA[t[0]]=t[1]; });
+  var RC=['Cirúrgico','Industrial Colorido','Cobertor','Toalha','Lençol Hotel','Piso','Toalha Preta','Lençol Hospitalar Leve','Lixo','Industrial Branco','Privativo','Capote','Enxoval Variado','Lençol Hospitalar Pesado','Fronha','Duvet','Manta Piquet','Traçado Branco','Degoma'];
+  var FX=[98,102];   /* faixa aceita: triado entre 98% e 102% do conferido */
+
+  var kg=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var z=function(x){ return ('0'+x).slice(-2); };
+  var hm=function(t){ var d=new Date(t); return z(d.getHours())+':'+z(d.getMinutes()); };
+  var dm=function(t){ var d=new Date(t); return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+hm(t); };
+  var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var pct=function(v){ return v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'; };
+
+  var KEY='gao_crm_tri_'+n, S=null;
+  try{ S=JSON.parse(sessionStorage.getItem(KEY)||'null'); }catch(e){}
+  if(!S) S={tr:'Sem volume', rc:'', obs:'', w:[]};
+  function save(){ try{ sessionStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+  var liq=function(w){ return Math.max(0,+(w.b-TARA[w.tr]).toFixed(2)); };
+  var tot=function(){ return S.w.reduce(function(a,x){ return a+liq(x); },0); };
+  var lixo=function(){ return S.w.filter(function(x){ return x.rc==='Lixo'; }).reduce(function(a,x){ return a+liq(x); },0); };
+  var temLixo=function(){ return S.w.some(function(x){ return x.rc==='Lixo'; }); };
+
+  /* ---------- volume (seletor do sistema) e receita (opções na tela: muda a cada carrinho) ---------- */
+  $('fTr').innerHTML=GK.ssHTML('ssTr','Selecione','Buscar volume',TR.map(function(t){ return t[0]; }));
+  var sTr=GK.searchSelect($('ssTr'),function(v){ S.tr=v; save(); check(); });
+  sTr.set(S.tr);
+  (function(){ var root=$('ssTr'), btn=root.querySelector('.gk-ss-btn'), menu=root.querySelector('.gk-ss-menu');
+    btn.addEventListener('click',function(){ if(!menu.classList.contains('is-open')) return; var r=btn.getBoundingClientRect(); menu.style.bottom='auto'; menu.style.top=(r.bottom+4)+'px'; }); })();
+  function drawRec(){
+    $('rec').innerHTML=RC.map(function(r){ return '<label class="gk-radio"><input type="radio" name="rc" value="'+esc(r)+'"'+(S.rc===r?' checked':'')+'><span>'+esc(r)+'</span></label>'; }).join('');
+  }
+  $('rec').addEventListener('change',function(e){ if(e.target.name==='rc'){ S.rc=e.target.value; save(); check(); } });
+  drawRec();
+
+  /* ---------- balança: "Pesar" lê e mostra; "Salvar pesagem" grava e volta a zero (igual à conferência) ---------- */
+  var sc={st: BAL==='sem'?'sem':'pronta', b:null, at:0, tries:0}, busy=false;
+  var manual=function(){ return sc.st==='manual'||sc.st==='sem'; };
+  function drawScale(){
+    var el=$('scale'), h='';
+    if(manual()){
+      var v=sc.b!=null?kg(sc.b):'';
+      h='<div class="crm-scale-h"><span class="gk-label">Peso bruto</span>'
+        +(sc.st==='manual'?'<button type="button" class="gk-btn gk-btn-ghost gk-btn-sm" id="scUse"><i data-lucide="scale" class="gk-ic"></i>Usar balança</button>':'')+'</div>'
+        +(sc.st==='sem'?'<div class="gk-alert gk-alert-warn crm-scale-al"><i data-lucide="triangle-alert" class="gk-ic"></i><div><b>Nenhuma balança configurada</b>Cadastros > Etapas</div></div>':'')
+        +'<div class="crm-scale-in"><input class="gk-input gk-input-lg" id="scIn" inputmode="decimal" placeholder="0,00" value="'+v+'" autocomplete="off"><span>kg</span></div>';
+    } else {
+      var ST={pronta:['','Balança pronta'],lendo:['is-wait','Lendo balança'],lido:['is-ok','Lido às '+hm(sc.at)],erro:['is-bad','Sem comunicação com a balança']}[sc.st];
+      var lido=sc.st==='lido';
+      h='<div class="crm-scale-h"><span class="gk-label">Peso bruto</span><span class="crm-st '+ST[0]+'"><i></i>'+ST[1]+'</span></div>'
+        +'<div class="crm-scale-row"><div class="crm-scale-v'+(lido?'':' is-empty')+(sc.st==='lendo'?' is-wait':'')+'"><b>'+(lido?kg(sc.b):'0,00')+'</b><span>kg</span></div>'
+        +'<div class="crm-scale-acts"><button type="button" class="gk-btn gk-btn-ghost gk-btn-sm" id="scMan"'+(busy?' disabled':'')+'><i data-lucide="keyboard" class="gk-ic"></i>Digitar peso</button>'
+        +'<button type="button" class="gk-btn gk-btn-secondary" id="scPesar"'+(busy?' disabled':'')+'>'+(busy?'<i data-lucide="loader" class="gk-ic crm-spin"></i>Pesando':'<i data-lucide="scale" class="gk-ic"></i>'+(sc.st==='erro'?'Tentar de novo':(lido?'Pesar de novo':'Pesar')))+'</button></div></div>';
+    }
+    el.className='crm-scale is-'+sc.st; el.innerHTML=h; GK.icons();
+    var man=$('scMan'), use=$('scUse'), inp=$('scIn'), pes=$('scPesar');
+    if(pes) pes.addEventListener('click',pesar);
+    if(man) man.addEventListener('click',function(){ if(busy) return; sc.st='manual'; sc.b=null; drawScale(); check(); setTimeout(function(){ var i=$('scIn'); if(i) i.focus(); },0); });
+    if(use) use.addEventListener('click',function(){ sc.st='pronta'; sc.b=null; drawScale(); check(); });
+    if(inp){
+      inp.addEventListener('input',function(){ var v=parseFloat(inp.value.replace(/\./g,'').replace(',','.')); sc.b=isNaN(v)?null:v; check(); });
+      inp.addEventListener('keydown',function(e){ if(e.key==='Enter') $('btnSave').click(); });
+    }
+  }
+  function pesar(){
+    busy=true; sc.st='lendo'; sc.b=null; drawScale(); check();
+    setTimeout(function(){
+      busy=false; sc.tries++;
+      if(BAL==='erro' && sc.tries===1){ sc.st='erro'; sc.b=null; }
+      else {
+        /* simulação: carrinhos que fecham perto do conferido (o último cai dentro da faixa) */
+        var rest=Math.max(0,o.p-tot()), r=Math.random(), b;
+        if(S.rc==='Lixo') b=Math.max(0.5,Math.min(rest*0.1,12));
+        else if(rest>20) b=Math.min(rest*(0.4+r*0.2),120);
+        else b=rest>0?rest*(0.99+r*0.02):o.p*0.2;
+        b=+b.toFixed(1);
+        if(BAL==='vazia' && sc.tries===1) b=0.35;
+        sc.b=+(b+TARA[S.tr]).toFixed(2); sc.at=Date.now(); sc.st='lido';
+      }
+      drawScale(); check();
+    },900);
+  }
+
+  /* ---------- Salvar pesagem: sempre clicável; mostra o passo que falta ---------- */
+  var tried='';
+  function falta(){
+    var t=TARA[S.tr];
+    if(!S.tr) return ['tr','Selecione o volume'];
+    if(!S.rc) return ['rc','Selecione a receita'];
+    if(manual() && sc.b==null) return ['peso','Informe o peso'];
+    if(!manual() && sc.st!=='lido') return ['peso','Clique em Pesar para ler o peso da balança'];
+    if(sc.b<=t) return ['tara','Peso menor que a tara do volume ('+kg(t)+' kg)'];
+    return null;
+  }
+  function check(){
+    var f=falta(), show=f&&(tried===f[0]||f[0]==='tara');
+    $('btnSave').disabled=busy;
+    $('saveHint').textContent=show?f[1]:''; $('saveHint').classList.toggle('is-bad',!!show);
+    $('fTr').closest('.gk-field').classList.toggle('is-error',!!(show&&f[0]==='tr'));
+    $('fRc').classList.toggle('is-error',!!(show&&f[0]==='rc'));
+    $('scale').classList.toggle('is-need',!!(show&&f[0]==='peso'));
+    if(!f||tried!==f[0]) tried='';
+  }
+  $('btnSave').addEventListener('click',function(){
+    var f=falta();
+    if(f){ tried=f[0]; check(); if(f[0]==='peso'){ var x=$('scPesar')||$('scIn'); if(x) x.focus(); } return; }
+    var w={tr:S.tr,rc:S.rc,b:+sc.b,t:Date.now()}; S.w.push(w);
+    GK.toast('Pesagem '+S.w.length+' salva – '+w.rc+' – '+kg(liq(w))+' kg');
+    /* o volume continua; a receita é escolhida de novo a cada carrinho; o peso volta a zero */
+    S.rc=''; save(); drawRec(); drawAll(true);
+    sc.b=null; if(!manual()) sc.st='pronta';
+    drawScale(); check(); if(manual()){ var i=$('scIn'); if(i) i.focus(); }
+  });
+
+  /* ---------- lista de pesagens ---------- */
+  var del=-1;
+  function drawList(fresh){
+    var w=S.w;
+    $('wN').textContent=w.length?String(w.length):'';
+    $('wBody').innerHTML=w.map(function(x,i){ return {x:x,i:i}; }).reverse().map(function(r,k){
+      var x=r.x;
+      return '<tr'+(fresh&&k===0?' class="crm-new"':'')+'><td class="crm-cod">'+(r.i+1)+'</td><td class="crm-sv"><span>'+esc(x.rc)+'</span></td><td>'+esc(x.tr)+'</td>'
+        +'<td class="crm-num"><b>'+kg(liq(x))+' kg</b></td>'
+        +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" data-ed="'+r.i+'" aria-label="Editar pesagem"><i data-lucide="pencil" class="gk-ic"></i></button><button type="button" class="gk-act is-danger" data-del="'+r.i+'" aria-label="Excluir pesagem"><i data-lucide="trash-2" class="gk-ic"></i></button></div></td></tr>';
+    }).join('');
+    $('wEmpty').hidden=w.length>0; $('wBody').closest('table').hidden=!w.length;
+  }
+  $('wBody').addEventListener('click',function(e){
+    var ed=e.target.closest('[data-ed]'); if(ed){ editar(+ed.getAttribute('data-ed')); return; }
+    var b=e.target.closest('[data-del]'); if(!b) return; del=+b.getAttribute('data-del'); var x=S.w[del];
+    $('xP').innerHTML='Pesagem '+(del+1)+GK.sep+esc(x.rc)+GK.sep+kg(liq(x))+' kg'; GK.open('ovX');
+  });
+  var edI=-1;
+  $('eTrBox').innerHTML=GK.ssHTML('eTr','Selecione','Buscar volume',TR.map(function(t){ return t[0]; }));
+  $('eRcBox').innerHTML=GK.ssHTML('eRc','Selecione','Buscar receita',RC);
+  var eTr=GK.searchSelect($('eTr'),eChk), eRc=GK.searchSelect($('eRc'),eChk);
+  function eVal(){ var v=parseFloat($('eKg').value.replace(/\./g,'').replace(',','.')); return isNaN(v)?null:v; }
+  function eChk(){ var v=eVal(); $('eOk').disabled=!eTr.get()||!eRc.get()||v==null||v<=0; }
+  $('eKg').addEventListener('input',eChk);
+  function editar(i){ edI=i; var x=S.w[i]; $('eT').textContent='Editar pesagem '+(i+1); eTr.set(x.tr); eRc.set(x.rc); $('eKg').value=kg(liq(x)); eChk(); GK.open('ovE'); }
+  $('eOk').addEventListener('click',function(){ if(edI<0) return; var x=S.w[edI]; x.tr=eTr.get(); x.rc=eRc.get(); x.b=+(eVal()+TARA[x.tr]).toFixed(2); save(); GK.close('ovE'); GK.toast('Pesagem '+(edI+1)+' atualizada'); edI=-1; drawAll(); });
+  $('xOk').addEventListener('click',function(){ if(del<0) return; S.w.splice(del,1); save(); GK.close('ovX'); GK.toast('Pesagem excluída'); del=-1; drawAll(); });
+
+  /* ---------- resumo: triado x conferido (faixa 98% a 102%), lixo e por receita ---------- */
+  var finTried=false;
+  function pend(){
+    var t=tot(), p=t/o.p*100, out=[];
+    if(!S.w.length) out.push('Nenhuma pesagem');
+    else if(p<FX[0]) out.push('Abaixo da faixa: faltam '+kg(o.p*FX[0]/100-t)+' kg');
+    else if(p>FX[1]) out.push('Acima da faixa: '+kg(t-o.p*FX[1]/100)+' kg a mais');
+    if(o.lx && !temLixo()) out.push('Lixo pendente');
+    return out;
+  }
+  function drawSum(){
+    var t=tot(), p=o.p?t/o.p*100:0;
+    $('sTri').textContent=kg(t)+' kg';
+    $('sConf').textContent='Conferido '+kg(o.p)+' kg';
+    $('sPct').textContent=pct(p);
+    var bar=$('sBar'); bar.style.width=Math.min(p,110)/110*100+'%'; bar.className=p>FX[1]?'is-warn':(p>=FX[0]?'is-ok':'');
+    $('sFx').textContent=p>=FX[0]&&p<=FX[1]?'Dentro da faixa':(S.w.length?(p<FX[0]?'Faltam '+kg(o.p*FX[0]/100-t)+' kg':kg(t-o.p*FX[1]/100)+' kg a mais'):'');
+    $('sFx').className=p>FX[1]?'is-warn':(p>=FX[0]?'is-ok':'');
+    $('sLx').hidden=!o.lx;
+    if(o.lx) $('sLxV').innerHTML=temLixo()?'<b>'+kg(lixo())+' kg</b>':'<span class="gk-badge gk-badge-warn gk-badge-plain">Pendente</span>';
+    var by={}, order=[];
+    S.w.forEach(function(x){ if(!by[x.rc]){ by[x.rc]=0; order.push(x.rc); } by[x.rc]+=liq(x); });
+    $('sRc').innerHTML=order.map(function(r){ return '<div class="crm-sum-r"><span class="crm-sum-n">'+esc(r)+'</span><span class="crm-sum-v"><b>'+kg(by[r])+' kg</b></span></div>'; }).join('');
+    $('sRcT').hidden=!order.length;
+    var pe=pend(); $('finHint').hidden=!(finTried&&pe.length); $('finHint').innerHTML=pe.map(esc).join('<br>');
+    if(!pe.length) finTried=false;
+  }
+  function drawAll(fresh){ drawList(fresh); drawSum(); GK.icons(); }
+
+  /* ---------- finalizar: só com o triado dentro da faixa e, se o contrato pede, o lixo pesado ---------- */
+  $('btnFin').addEventListener('click',function(){
+    var pe=pend(); if(pe.length){ finTried=true; drawSum(); return; }
+    var t=tot(), d=t-o.p, sg=d>0?'+':(d<0?'−':'');
+    $('fF').innerHTML='<div><dt>Pesagens</dt><dd>'+S.w.length+'</dd></div><div><dt>Triado</dt><dd>'+kg(t)+' kg</dd></div>'
+      +'<div><dt>Conferido</dt><dd>'+kg(o.p)+' kg</dd></div><div><dt>Diferença</dt><dd>'+sg+kg(Math.abs(d))+' kg ('+sg+pct(Math.abs(d)/o.p*100)+')</dd></div>'
+      +(o.lx?'<div><dt>Lixo</dt><dd>'+kg(lixo())+' kg</dd></div>':'');
+    GK.open('ovF');
+  });
+  $('fOk').addEventListener('click',function(){
+    try{ var d=JSON.parse(sessionStorage.getItem('gao_crm_tri_done')||'[]'); if(d.indexOf(n)<0) d.push(n); sessionStorage.setItem('gao_crm_tri_done',JSON.stringify(d)); sessionStorage.removeItem(KEY); }catch(e){}
+    GK.toast('Triagem finalizada – #'+n);
+    location.href='triagem.html';
+  });
+
+  /* ---------- observações ---------- */
+  $('btnObs').addEventListener('click',function(){ $('obsTx').value=S.obs||''; GK.open('ovObs'); setTimeout(function(){ $('obsTx').focus(); },50); });
+  $('obsOk').addEventListener('click',function(){ S.obs=$('obsTx').value.trim(); save(); GK.close('ovObs'); GK.toast('Observação salva'); });
+
+  /* ---------- detalhes (painel lateral), mesmos nomes de status do CRM ---------- */
+  var T=o.t, H=3600000, MOT='Evandro Lima';
+  var FLOW=[
+    ['Aguardando Coleta', o.c, T-27*H],
+    ['Coleta Realizada', MOT, T-4.5*H],
+    ['Entregue na Lavanderia', MOT, T-3.5*H],
+    ['Conferência Realizada','Fenix Área Suja',T],
+    ['Triagem','em andamento',null],['Expedição Realizada'],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];
+  var ROTA={hospitalar:'Rota Hospitalar',interativa:'Rota Interativa',gao:'GAO',laticinio:'Laticínio',hotel:'Rota Hotel',itumbiara:'Rota Itumbiara',rioverde:'Rota Rio Verde',montesbelos:'Rota São Luís Montes Belos'};
+  function gai(id,title,meta,body,open){
+    return '<div class="gk-gai'+(open?' is-open':'')+'" id="'+id+'"><button type="button" class="gk-gai-h"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+title+'</b>'+(meta?'<span>'+meta+'</span>':'')+'</button><div class="gk-gai-l">'+body+'</div></div>';
+  }
+  function drawDet(){
+    $('detT').textContent='Comanda #'+n;
+    var tl='<ol class="gk-flows">'+FLOW.map(function(s,i){ var c=i<4?'is-done':(i===4?'is-now':'is-todo');
+      return '<li class="gk-flow '+c+'"><span class="gk-flow-ic">'+(c==='is-done'?'<i data-lucide="check" class="gk-ic"></i>':'')+'</span><div class="gk-flow-b"><div><b>'+s[0]+'</b>'+(s[1]?'<span>'+esc(s[1])+'</span>':'')+'</div>'+(s[2]?'<em>'+dm(s[2])+'</em>':'')+'</div></li>'; }).join('')+'</ol>';
+    var dados='<dl class="gk-mfacts"><div><dt>Cliente</dt><dd>'+esc(o.c)+'</dd></div><div><dt>Rota</dt><dd>'+esc(ROTA[o.r]||'—')+'</dd></div>'
+      +'<div><dt>Volumes</dt><dd>'+o.v+'</dd></div><div><dt>Controle de lixo</dt><dd>'+(o.lx?'Sim':'Não')+'</dd></div>'
+      +'<div class="is-wide"><dt>Observações</dt><dd>'+(S.obs?esc(S.obs):'Sem observações')+'</dd></div></dl>';
+    var pesos='<dl class="gk-mfacts"><div><dt>Peso conferido</dt><dd>'+kg(o.p)+' kg</dd></div><div><dt>Peso triado</dt><dd>'+kg(tot())+' kg</dd></div>'
+      +'<div><dt>Peso expedido</dt><dd>0,00 kg</dd></div><div><dt>Peso relave</dt><dd>0,00 kg</dd></div></dl>';
+    var aud=[[FLOW[3][2],'Fenix Área Suja','Alterou o status para Conferência Realizada'],[FLOW[2][2],MOT,'Alterou o status para Entregue na Lavanderia'],[FLOW[1][2],MOT,'Alterou o status para Coleta Realizada'],[FLOW[0][2],o.c,'Alterou o status para Aguardando Coleta']];
+    var audL=aud.map(function(a){ return '<div class="gk-it"><span class="gk-it-n">'+a[2]+'<small>'+esc(a[1])+'</small></span><span class="gk-muted crm-it-d">'+dm(a[0])+'</span></div>'; }).join('');
+    $('detB').innerHTML=
+        gai('dTl','Linha do tempo','Triagem em andamento',tl,true)
+      + gai('dDa','Dados da comanda','',dados,false)
+      + gai('dPe','Pesos','',pesos,false)
+      + gai('dPr','Produtos','','<div class="gk-it"><span class="gk-it-n gk-muted">Os produtos aparecem a partir de Expedição Realizada: são os itens lidos por RFID em cada gaiola da expedição.</span></div>',false)
+      + gai('dAu','Auditoria','',audL,false);
+    GK.icons();
+  }
+  $('detB').addEventListener('click',function(e){ var h=e.target.closest('.gk-gai-h'); if(h) h.parentNode.classList.toggle('is-open'); });
+  $('btnDet').addEventListener('click',function(){ drawDet(); GK.open('ovDet'); });
+
+  drawAll(); drawScale(); check(); GK.popovers();
+})();
+</script>
+</body>
+</html>

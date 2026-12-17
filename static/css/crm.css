@@ -1,0 +1,198 @@
+/* GAO CRM — grupos do menu com ícone e contador (sobre o menu azul escuro do app.css) */
+.gao-sh.has-ic{height:40px;padding:0 6px;margin:0 0 2px;gap:10px;border-radius:11px;justify-content:flex-start;
+  font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.72)}
+.gao-sh.has-ic:hover{background:rgba(255,255,255,.08);color:#fff}
+.gao-sh.has-ic .gni{color:inherit}
+.gao-sh.has-ic .lb{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gao-sh.has-ic .chv{margin-right:6px;flex:none}
+.gao-sec.has-ic:not(.cl)>.gao-sh.has-ic{color:#fff}
+.gao-sec.has-ic .gao-sec-bd{margin:2px 0 6px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}
+.gao-sec.has-ic .gao-sec-bd:empty{display:none}
+.gao-sec.has-ic .gao-nav{height:38px;gap:8px;padding:0 4px 0 6px}
+.gao-sec.has-ic .gao-sec-bd .gao-nav:last-child{margin-bottom:0}
+
+.gao-badge{margin-left:auto;margin-right:0;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;flex:none;
+  font-size:11px;line-height:1;font-weight:600;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.gao-nav.active .gao-badge{background:var(--primary);color:#fff}
+
+@media(min-width:900px){
+  /* recolhido: só o ícone de cada grupo; o grupo da página atual fica marcado */
+  .gao-col .gao-sh.has-ic{display:flex;width:52px;margin:0 auto 4px;padding:0;justify-content:center}
+  .gao-col .gao-sh.has-ic .lb,.gao-col .gao-sh.has-ic .chv{display:none}
+  .gao-col .gao-sec.has-ic .gao-sec-bd{display:none!important}
+  .gao-col .gao-sec.has-act>.gao-sh.has-ic{background:rgba(255,255,255,.1);color:#fff}
+  .gao-col .gao-badge{display:none}
+}
+
+/* lista de conferência no celular: rótulo nos números e botão Conferir largo */
+@media(max-width:640px){
+  .gk-table tbody td[data-l]::before{content:attr(data-l);margin-right:4px;opacity:.7}
+  .gk-table tbody td.gk-col-actions{flex:1 0 100%;margin-left:0;margin-top:var(--space-1)}
+  .gk-table tbody td.gk-col-actions .gk-btn{width:100%;height:44px;justify-content:center}
+}
+
+/* conferência em cards: número da comanda à esquerda e rota à direita (espaço automático), cliente logo abaixo */
+.crm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100% - 3*var(--space-4))/4 - 1px)),1fr));gap:var(--space-4);padding:var(--space-5) var(--space-6)}  /* no máximo 4 por linha */
+.crm-card{padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-1);box-shadow:none;cursor:pointer}
+.crm-card:hover{border-color:var(--line-strong)}
+.gk-table tbody tr td.crm-cod{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.crm-card-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);font-size:13px;line-height:20px;color:var(--muted)}
+.crm-card-h b{font-size:14px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.crm-card-c{font-size:16px;line-height:24px;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-card .gk-btn{width:100%;height:44px;justify-content:center;margin-top:var(--space-4)}
+.gk-table tbody tr.crm-row{cursor:pointer}
+.gk-table td.gk-col-actions .gk-btn{width:100%;height:40px;justify-content:center}
+@media(min-width:900px){.gk-table tbody td.gk-col-actions{border-bottom-color:var(--line);box-shadow:var(--gk-sh)}}  /* linha da coluna do botão alinhada com as demais */
+@media(max-width:640px){.crm-cards{padding:var(--space-4)}}
+
+/* Atualizar em andamento */
+@keyframes crm-spin{to{transform:rotate(360deg)}}
+#btnUpd.is-spin .gk-ic,#btnUpd.is-spin svg{animation:crm-spin .8s linear infinite}
+.crm-cards.is-loading .crm-card{opacity:.45;pointer-events:none;transition:opacity .15s}
+#vSeg button{display:inline-flex;align-items:center;justify-content:center}
+#vSeg button .gk-ic,#vSeg button svg{display:block}
+
+/* Menu lateral: barra de rolagem fina e discreta (aparece só quando o menu passa da altura da tela) */
+:root nav.gao-navwrap{scrollbar-width:auto;scrollbar-color:auto}  /* auto: o Chrome só usa o ::-webkit-scrollbar abaixo se estes dois estiverem em auto */
+:root nav.gao-navwrap::-webkit-scrollbar{display:block;width:8px}
+:root nav.gao-navwrap::-webkit-scrollbar-track{background:transparent}
+:root nav.gao-navwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border:2px solid transparent;background-clip:padding-box;border-radius:999px}
+:root nav.gao-navwrap::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4);background-clip:padding-box}
+@supports not selector(::-webkit-scrollbar){:root nav.gao-navwrap{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}}
+
+/* ícones do menu menores (16px -> 14px) */
+.gao-sec.has-ic .gni svg,.gao-sh.has-ic .gni svg{width:var(--icon-sm);height:var(--icon-sm)}
+
+#popRota{position:fixed;left:0;top:0}
+
+/* tela de detalhe: o ícone de menu fica ao lado do Voltar (uma vez só), não repetido no título */
+.crm-va .gk-page-head>.gk-menu-btn{display:none!important}
+.crm-detail .gk-subhead .gk-back{margin-bottom:0}
+
+/* variante B do Voltar: texto com seta, sem caixa, logo acima do título */
+.crm-backrow{margin-bottom:var(--space-1)}
+.crm-backrow .gk-back{margin-bottom:0;padding-left:0;color:var(--muted)}
+.crm-backrow .gk-back:hover{background:none;color:var(--fg)}
+
+/* ===== Conferir comanda: nova pesagem + pesagens + resumo ===== */
+.crm-detail .gk-page-head{align-items:center}
+.crm-detail .gk-page-head .gk-h1:has(.gk-h1-n){justify-content:flex-start;align-items:baseline}  /* nº da comanda alinhado à linha do nome */  /* nº da comanda junto do nome, não empurrado para a direita */
+.crm-conf{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--space-5);align-items:start}
+.crm-conf-main{display:grid;gap:var(--space-5);min-width:0}
+@media(max-width:1100px){.crm-conf{grid-template-columns:minmax(0,1fr)}}
+
+.crm-weigh{display:grid;gap:var(--space-5)}
+.crm-weigh-go{display:flex;align-items:center;gap:var(--space-4)}
+.crm-weigh-go .gk-btn{min-width:220px;justify-content:center}
+
+/* balança: valor bruto em destaque (leitura de longe), tara e líquido logo abaixo */
+.crm-scale{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--row);padding:var(--space-4) var(--space-5)}
+.crm-scale-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:28px}
+.crm-scale-v{display:flex;align-items:baseline;gap:6px;margin:var(--space-2) 0 var(--space-1);font-variant-numeric:tabular-nums}
+.crm-scale-v b{font-size:32px;line-height:40px;font-weight:600;color:var(--fg)}
+.crm-scale-v span{font-size:14px;color:var(--muted)}
+.crm-scale-v.is-empty b{color:var(--ph)}
+.crm-scale-v.is-wait b{animation:crm-pulse 1s ease-in-out infinite}
+@keyframes crm-pulse{50%{opacity:.35}}
+.crm-scale-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+.crm-scale-f{font-size:13px;line-height:20px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;align-items:center}
+.crm-scale-acts{display:flex;align-items:center;gap:var(--space-2)}
+.crm-scale-in{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 var(--space-2);max-width:260px}
+.crm-scale-in .gk-input{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--card)}
+.crm-scale-in span{color:var(--muted)}
+.crm-scale-al{margin-top:var(--space-2)}
+/* status da leitura: tracinho de cor + texto, sem bolinha com fundo */
+.crm-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--muted)}
+.crm-st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.crm-st.is-ok{color:var(--ok-ink)}
+.crm-st.is-bad{color:var(--bad-ink)}
+.crm-st.is-wait i{animation:crm-pulse 1s ease-in-out infinite}
+.crm-scale.is-erro{border-color:var(--bad-bg)}
+
+/* lista de pesagens */
+.crm-wlist .gk-card-head{padding:var(--space-4) var(--space-6)}
+.crm-wlist .gk-table td{height:var(--row-h-sm)}
+.gk-table th.crm-num,.gk-table td.crm-num{text-align:right;font-variant-numeric:tabular-nums}
+.gk-table td.crm-num b{font-weight:600}
+.crm-wlist .gk-table th,.crm-wlist .gk-table td{padding:0 var(--space-4)}
+.crm-wlist .gk-table th:first-child,.crm-wlist .gk-table td:first-child{padding-left:var(--space-6)}
+.crm-wlist .gk-table th:last-child,.crm-wlist .gk-table td:last-child{padding-right:var(--space-6)}
+.crm-wlist .gk-table td.gk-col-actions{width:112px;text-align:center}
+.crm-acts{display:inline-flex;gap:var(--space-2)}
+.crm-wlist .gk-table td.gk-col-actions .gk-act{width:32px;height:32px}
+.crm-wlist .gk-table td.gk-col-actions,.crm-wlist .gk-table th.gk-col-actions{box-shadow:none}
+@keyframes crm-new{from{background:var(--primary-soft)}to{background:transparent}}
+.crm-wlist tr.crm-new td{animation:crm-new 1.6s ease}
+
+/* resumo */
+.crm-sum{position:sticky;top:var(--space-5)}
+.crm-sum-tot{display:grid;gap:2px}
+.crm-sum-tot b{font-size:24px;line-height:32px;font-weight:600;font-variant-numeric:tabular-nums}
+.crm-sum .gk-sec-t{margin-top:var(--space-5)}
+.crm-sum-r{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);padding:var(--space-2) 0;border-top:1px solid var(--line);font-size:13px;line-height:20px}
+.crm-sum-r:first-child{border-top:0}
+.crm-sum-n{min-width:0}
+.crm-sum-v{display:grid;justify-items:end;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-sum-v b{font-weight:600}
+.crm-sum-v span{font-size:12px;line-height:16px;color:var(--muted)}
+.crm-sum-foot{padding:var(--space-4) var(--space-6) var(--space-6)}
+.crm-sum-foot .gk-btn{width:100%;justify-content:center}
+
+/* modais e painel */
+.crm-mp{margin:var(--space-2) 0 0;color:var(--muted);font-size:13px;line-height:20px;display:flex;align-items:center;flex-wrap:wrap}
+dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
+.crm-det{display:flex;flex-direction:column;gap:var(--space-3)}
+.crm-det>.gk-gai{flex:none}  /* sem encolher as seções quando o painel passa da altura da tela */
+.crm-det .gk-gai-l{padding:var(--space-4)}
+.crm-det .gk-gai-l:has(.gk-it){padding:var(--space-1) 0}
+.crm-det .gk-it-n small{display:flex;align-items:center;margin-top:2px;font-size:12px;line-height:16px;color:var(--muted)}
+.crm-det .gk-it-n{display:block}
+.crm-det .gk-it{align-items:flex-start}
+.crm-it-d{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crm-spin{animation:crm-spin .8s linear infinite}
+.crm-scale.is-baixo{border-color:var(--bad-bg)}
+/* Salvar sem um passo feito: texto em vermelho e destaque onde fazer */
+#saveHint.is-bad{color:var(--bad-ink);font-weight:500}
+.crm-scale.is-need{border-color:var(--bad)}
+.crm-scale.is-need #scPesar{border-color:var(--primary);color:var(--primary);animation:crm-need .5s ease 2}
+.crm-scale.is-need .gk-input{border-color:var(--bad)}
+@keyframes crm-need{50%{box-shadow:0 0 0 4px var(--primary-soft)}}
+.gk-field.is-error .gk-ss-btn{border-color:var(--bad)}
+
+/* Finalizar conferência: botões ocupam a largura do modal */
+.crm-foot-full .gk-btn{flex:1;justify-content:center}
+
+/* Menu lateral: ícone só nos grupos (Produção etc.); itens do submenu só com o texto */
+.gao-sec.has-ic .gao-sec-bd .gao-nav .gni{display:none}
+.gao-sec.has-ic .gao-sec-bd .gao-nav{padding-left:12px}
+
+/* status da balança mais discreto: só texto cinza, sem bolinha nem verde (erro continua em vermelho) */
+.crm-scale .crm-st i{display:none}
+.crm-scale .crm-st,.crm-scale .crm-st.is-ok{color:var(--muted);font-weight:400}
+.crm-scale .crm-st.is-bad{color:var(--bad-ink);font-weight:500}
+
+/* ===== Triagem ===== */
+/* cliente + selo "Lixo obrigatório" afastado à direita; nome longo corta com … */
+.crm-cli{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-width:0}
+.crm-cli>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-cli .gk-badge{flex:none}
+.crm-card .crm-cli{margin-top:0}
+.crm-card-p{font-size:13px;line-height:20px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* receitas: opções na tela (um clique por carrinho), 4 por linha */
+.crm-rec{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
+.crm-rec .gk-radio{height:auto;min-height:var(--ctl-md);padding:var(--space-2) var(--space-3)}  /* nome longo quebra linha em vez de cortar */
+@media(max-width:1280px){.crm-rec{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gk-field.is-error .gk-radio{border-color:var(--bad)}
+/* triado x conferido: barra com a faixa aceita marcada */
+.crm-faixa{margin-top:var(--space-4)}
+.crm-faixa-t{position:relative;height:8px;margin-top:6px;border-radius:var(--radius-full);background:var(--row)}
+.crm-faixa-t i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:var(--primary);transition:width .3s ease}
+.crm-faixa-t i.is-ok{background:var(--ok)}
+.crm-faixa-t i.is-warn{background:var(--warn)}
+.crm-faixa-band{position:absolute;top:-3px;bottom:-3px;left:calc(98/110*100%);width:calc(4/110*100%);border-left:1px solid var(--line-strong);border-right:1px solid var(--line-strong);background:var(--ok-bg);border-radius:2px;z-index:1;opacity:.9}
+.crm-faixa-t i{z-index:2;opacity:.95}
+.crm-faixa-f{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:6px;font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.crm-faixa-f .is-ok{color:var(--ok-ink)}
+.crm-faixa-f .is-warn{color:var(--warn-ink)}
+.crm-lixo{margin-top:var(--space-4);border-top:1px solid var(--line)}
+.crm-fin-hint{margin-top:var(--space-2);font-size:12px;line-height:18px;color:var(--bad-ink);font-weight:500;text-align:center}
