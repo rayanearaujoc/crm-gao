@@ -196,3 +196,245 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 .crm-faixa-f .is-warn{color:var(--warn-ink)}
 .crm-lixo{margin-top:var(--space-4);border-top:1px solid var(--line)}
 .crm-fin-hint{margin-top:var(--space-2);font-size:12px;line-height:18px;color:var(--bad-ink);font-weight:500;text-align:center}
+.crm-last{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--muted)}
+/* Triagem: "Para finalizar" em kg, item a item (sem barra nem %) */
+.crm-req{display:grid;gap:var(--space-2)}
+.crm-req-i{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:var(--space-2);font-size:13px;line-height:20px;color:var(--fg)}
+.crm-req-i .gk-ic,.crm-req-i svg{width:16px;height:16px;color:var(--ph)}
+.crm-req-i b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.crm-req-i.is-ok .gk-ic,.crm-req-i.is-ok svg{color:var(--ok)}
+.crm-req-i.is-ok b{color:var(--ok-ink)}
+.crm-req-i.is-bad b{color:var(--bad-ink)}
+.crm-req-i.is-bad .gk-ic,.crm-req-i.is-bad svg{color:var(--bad)}
+.crm-req-t{font-variant-numeric:tabular-nums}
+/* Triagem: resumo em linhas de valor (falta triar, faixa aceita, lixo) */
+.crm-sum-kv{margin-top:var(--space-4);border-top:1px solid var(--line)}
+.crm-sum-kv .crm-sum-r:first-child{border-top:0}
+.crm-sum-r.is-muted .crm-sum-v b{font-weight:400;color:var(--muted)}
+.crm-sum-r.is-ok .crm-sum-v b{color:var(--ok-ink)}
+.crm-sum-r.is-warn .crm-sum-v b{color:var(--warn-ink)}
+.crm-sum-r.is-bad .crm-sum-v b,.crm-sum-r.is-bad .crm-sum-n{color:var(--bad-ink)}
+/* edição de pesagem no próprio card */
+#pCard.is-editing{border-color:var(--primary)}
+#pCard .gk-card-head{display:flex;align-items:center;justify-content:space-between}
+.crm-wlist tr.is-editing td{background:var(--row)}  /* linha em edição: fundo cinza neutro, lápis marcado */
+.crm-wlist tr.is-editing [data-ed]{border-color:var(--primary);color:var(--primary)}
+/* Triagem: barra de progresso até o mínimo da faixa */
+.crm-prog{height:10px;margin:var(--space-4) 0 var(--space-1);border-radius:var(--radius-full);background:var(--row);overflow:hidden;cursor:default}
+.crm-prog i{display:block;height:100%;border-radius:inherit;background:var(--primary);transition:width .3s ease,background .2s}
+.crm-prog i.is-ok{background:var(--ok)}
+.crm-prog i.is-warn{background:var(--warn)}
+.crm-sum-kv:has(.crm-prog){border-top:0;margin-top:0}
+.crm-sum-r.crm-prog-l{border-top:0}
+.crm-sum-r.is-ok .crm-sum-n{color:var(--ok-ink);font-weight:500}
+
+/* ===== Produtividade p/ Equipe ===== */
+.crm-tstats{margin-bottom:var(--space-5)}
+.crm-of{font-size:13px;font-weight:500;color:var(--muted)}
+.crm-help{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;border:1px solid var(--line-strong);border-radius:50%;font-size:10px;line-height:1;font-weight:600;color:var(--muted);cursor:help}
+.crm-tpanel .gk-tabs{padding:0 var(--space-6);border-bottom:1px solid var(--line)}
+.crm-area{align-items:center}
+.crm-area button{min-width:56px;text-align:center;height:26px;padding:0 var(--space-3);font-size:12px;line-height:26px}
+.crm-time{width:104px}
+.crm-time.is-changed{border-color:var(--primary);color:var(--primary)}
+.crm-pes tr.is-falta td .gk-name{color:var(--muted);text-decoration:line-through}
+.crm-pes td.gk-col-actions{width:64px;text-align:center}
+.crm-turno-info{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);padding:var(--space-4);border-radius:var(--radius-md);background:var(--row)}
+.crm-n-hint{margin-right:auto;color:var(--bad-ink)}
+.gk-table td.crm-per{white-space:nowrap;font-variant-numeric:tabular-nums}
+.crm-eqn{font-weight:600}
+
+/* lançamento: líder e turno ao lado do título; números em cards; equipe e produção em seções */
+.crm-thead{align-items:center}
+.crm-thead .gk-pstrip{gap:var(--space-5)}
+.crm-thead .gk-fact b{font-weight:600}
+.crm-tstats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.crm-tstats .gk-stat .gk-stat-v{margin-top:var(--space-2)}
+.crm-tstats .gk-stat-l+.gk-stat-l{margin-top:2px}
+
+.crm-plist td{white-space:nowrap}
+.crm-plist th{white-space:normal}
+.crm-plist .gk-col-actions{width:1%;padding-left:var(--space-4)}
+.crm-plist th:not(:first-child),.crm-plist td:not(:first-child){padding-left:var(--space-4);padding-right:var(--space-4)}
+.crm-tdados{padding:var(--space-5) var(--space-6);margin-bottom:var(--space-5)}
+.crm-tdados-h{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-bottom:var(--space-4);margin-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.crm-tdados-h .gk-h1{margin:0}
+.crm-tdados-h .gk-actions{display:flex;gap:var(--space-2)}
+.crm-btn-del{color:var(--bad-ink);border-color:var(--bad-ink)}
+.crm-tdados .gk-fact b{font-weight:600}
+.crm-tstats-in{margin:var(--space-5) 0 0}
+.crm-tstats-in .gk-stat{box-shadow:none;border:1px solid var(--line);padding:var(--space-4) var(--space-5)}
+.crm-tstats-in .gk-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.crm-tstats-in .gk-stat-l{display:inline-flex;align-items:center}
+
+/* seletor de data e hora: calendário e horário lado a lado */
+.crm-dtp{position:relative}
+.crm-dtp-btn{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;text-align:left;cursor:pointer;color:var(--fg)}
+.crm-dtp-btn .gk-ic{width:16px;height:16px;color:var(--muted);flex:none}
+.crm-dtp-v.is-ph{color:var(--ph)}
+.crm-dtp.is-open .crm-dtp-btn{border-color:var(--primary)}
+.crm-dtp-btn.is-error{border-color:var(--bad)}
+.crm-dtp-pop{position:absolute;top:calc(100% + 4px);left:0;z-index:60;display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop)}
+.crm-dtp-pop[hidden]{display:none}
+.crm-dtp-cal{padding:var(--space-3);width:264px}
+.crm-dtp-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2)}
+.crm-dtp-mes{font-size:13px;font-weight:600}
+.crm-dtp-sem,.crm-dtp-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.crm-dtp-sem span{font-size:11px;color:var(--muted);text-align:center;height:24px;line-height:24px}
+.crm-dtp-dias button{height:32px;border:0;background:none;border-radius:var(--radius-sm);font:inherit;font-size:12px;color:var(--fg);cursor:pointer}
+.crm-dtp-dias button:hover{background:var(--row)}
+.crm-dtp-dias button.is-out{color:var(--ph)}
+.crm-dtp-dias button.is-hoje{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.crm-dtp-dias button.is-sel{background:var(--primary);color:#fff;font-weight:600}
+.crm-dtp-col button{display:block;width:100%;height:30px;border:0;background:none;border-radius:var(--radius-sm);font:inherit;font-size:12px;color:var(--fg);cursor:pointer}
+.crm-dtp-col button:hover{background:var(--row)}
+.crm-dtp-col button.is-sel{background:var(--primary-soft);color:var(--primary-ink);font-weight:600}
+
+/* lançar: dados, equipe e a barra de salvar no fim */
+.crm-lanc .crm-lsec{margin-bottom:var(--space-5)}
+.crm-lanc .crm-lsec .gk-toolbar .gk-h3{margin-right:var(--space-3)}
+.crm-lacts{display:flex;align-items:center;gap:var(--space-2)}
+.crm-lacts .crm-n-hint{margin-right:var(--space-2)}
+.crm-area-m{display:flex;width:max-content}
+
+/* confirmação de ação concluída */
+.crm-ok{z-index:120}
+.crm-fin{display:inline-flex;align-items:center;gap:var(--space-2);height:40px;font-size:13px;cursor:pointer}
+
+/* menu recolhido que abre por cima ao passar o mouse (a página não se mexe) */
+@media(min-width:900px){
+  body.crm-peek{padding-left:var(--side-col)}
+  .crm-peek .gao-topbar,.crm-peek .footer{left:var(--side-col)}
+  .crm-peek .gao-side{box-shadow:var(--shadow-panel);z-index:90}
+}
+.crm-ok.is-out{opacity:0;transition:opacity .2s ease}
+
+
+/* bloco do lançamento: dados em 5 colunas alinhadas com os 5 indicadores, sem sobra de espaço */
+.crm-facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-4)}
+.crm-facts .gk-fact{min-width:0;gap:4px}
+.crm-facts .gk-fact b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-facts .gk-badge{align-self:flex-start}
+.crm-tdados .crm-tstats-in{margin-top:var(--space-4)}
+.crm-tdados .crm-tstats-in .gk-stat{padding:var(--space-3) var(--space-4);min-height:88px}
+.crm-tdados .crm-tstats-in .gk-stat-v{margin-top:4px;font-size:18px;line-height:24px}
+.crm-tdados .crm-tstats-in .gk-stat-l{font-size:12px}
+.crm-tdados-h{padding-bottom:var(--space-3);margin-bottom:var(--space-4)}
+
+/* excluir lançamento: modal grande, igual à confirmação de sucesso */
+
+/* troca de página sem piscar: sem transição entre páginas (o menu é montado por script) e sem animar o menu ao abrir */
+@view-transition{navigation:none}
+.crm-noanim,.crm-noanim .gao-side,.crm-noanim .gao-topbar,.crm-noanim .footer{transition:none!important}
+.crm-tdados-n{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+/* CRM: a página abre pronta, sem linhas e números entrando um a um (dava a sensação de piscar ao trocar de página) */
+.gk-table-wrap:not(.is-loading) tbody tr,.gk-stats>*,.gk-attn>*,.content{animation:none!important}
+/* seletor de data: passo da hora (substitui o calendário no mesmo tamanho) */
+.crm-dtp-hr{width:264px;padding:var(--space-3)}
+.crm-dtp-hr[hidden]{display:none}
+.crm-dtp-cal[hidden]{display:none}
+.crm-dtp-volta{display:flex;align-items:center;gap:4px;width:100%;height:32px;margin-bottom:var(--space-2);padding:0 4px;border:0;background:none;border-radius:var(--radius-sm);font:inherit;font-size:13px;color:var(--fg);cursor:pointer}
+.crm-dtp-volta:hover{background:var(--row)}
+.crm-dtp-volta .gk-ic{width:16px;height:16px;color:var(--muted)}
+.crm-dtp-cols{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--radius-md)}
+.crm-dtp-cl{display:flex;flex-direction:column;min-width:0}
+.crm-dtp-cl+.crm-dtp-cl{border-left:1px solid var(--line)}
+.crm-dtp-ct{font-size:11px;color:var(--muted);text-align:center;height:28px;line-height:28px;border-bottom:1px solid var(--line)}
+.crm-dtp-col{height:200px;overflow-y:auto;padding:var(--space-1);scrollbar-width:none}
+.crm-dtp-col::-webkit-scrollbar{display:none}
+/* CRM: ao rolar fica fixo o Voltar (telas de detalhe) ou o título (listas); no lançar, também o título com Salvar */
+.crm-stick{position:sticky;z-index:25;background:var(--bg);margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;padding-top:var(--space-3);padding-bottom:var(--space-3);transition:box-shadow .15s}
+.crm-stick.is-stuck{box-shadow:0 1px 0 var(--line)}
+
+/* confirmações do CRM: um só modelo, grande e centralizado (perguntas e ações concluídas) */
+.gk-modal.crm-cm{width:min(440px,calc(100vw - 32px));text-align:center}
+.crm-cm .gk-modal-body{display:flex;flex-direction:column;align-items:center;padding:var(--space-8,40px) var(--space-6) var(--space-5)}
+.crm-cm .gk-modal-icon{width:88px;height:88px;margin-bottom:var(--space-5);background:none!important;border:4px solid var(--line)}
+.crm-cm .gk-modal-icon .gk-ic,.crm-cm .gk-modal-icon svg{width:36px;height:36px}
+.crm-cm .gk-modal-icon.is-bad{border-color:var(--bad-bg);color:var(--bad)}
+.crm-cm .gk-modal-icon.is-info{border-color:var(--primary-soft);color:var(--primary)}
+.crm-cm .gk-modal-icon.is-warn{border-color:var(--warn-bg);color:var(--warn)}
+.crm-cm .gk-modal-icon.is-ok{border-color:var(--ok-bg);color:var(--ok)}
+.crm-cm .gk-h2{font-size:22px;line-height:28px;font-weight:700;margin:0 0 var(--space-2)}
+.crm-cm .crm-mp{font-size:14px;color:var(--muted);margin:0}
+.crm-cm .gk-mfacts{width:100%;margin-top:var(--space-3);text-align:left}
+.crm-cm .gk-modal-foot{border-top:0;padding:0 var(--space-6) var(--space-6);display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.crm-cm .gk-modal-foot>:only-child{grid-column:1/-1;justify-self:center;min-width:140px}
+.crm-cm .crm-n-hint{display:none}
+
+/* triagem: itens como rádios do sistema; quantos couberem por linha, todos da mesma altura e o texto nunca vaza */
+.crm-rc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:1fr;gap:var(--space-2)}
+.crm-rc .gk-radio{height:auto;min-height:var(--ctl-md);padding-top:6px;padding-bottom:6px}
+#fRc.is-error .gk-radio{border-color:var(--bad)}
+.crm-faixa-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.crm-faixa-h b{font-size:14px;color:var(--fg);font-variant-numeric:tabular-nums}
+.crm-faixa+.crm-sum-r{margin-top:var(--space-3)}
+
+/* mais compacto: menos espaço entre Voltar e título, blocos com menos respiro, dados com rótulo e valor lado a lado */
+.crm-detail .gk-subhead{margin-bottom:var(--space-2)}
+.crm-stick{padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.crm-lanc .gk-page-head{margin-bottom:var(--space-3)}
+.crm-lanc .crm-lsec{margin-bottom:var(--space-4)}
+.crm-lanc .crm-lsec>.gk-card-body{padding:var(--space-4) var(--space-5)}
+.crm-lanc .gk-form{gap:var(--space-3)}
+.crm-tdados{padding:var(--space-4) var(--space-5);margin-bottom:var(--space-4)}
+.crm-tdados-h{padding-bottom:var(--space-3);margin-bottom:var(--space-3)}
+.crm-facts{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-8,32px)}
+.crm-facts .gk-fact{flex-direction:row;align-items:baseline;gap:6px}
+.crm-facts .gk-fact-l{margin:0;font-size:13px}
+.crm-facts .gk-fact b{font-size:13px}
+/* indicadores compactos (ver e lançar) */
+.crm-tstats-in{margin-top:var(--space-3)!important;gap:var(--space-3)}
+.crm-tstats-in .gk-stat{padding:var(--space-2) var(--space-3)!important;min-height:68px!important}
+.crm-tstats-in .gk-stat-v{margin-top:2px!important;font-size:17px!important;line-height:22px!important}
+.crm-tstats-in .gk-stat-l{font-size:12px}
+
+/* bloco do lançamento: um só respiro (24px) no bloco e dados numa linha discreta */
+.crm-tdados,.crm-lanc .crm-lsec>.gk-card-body{padding:var(--space-6)!important}
+.crm-tdados{margin-bottom:var(--space-5)}
+.crm-lanc .crm-lsec{margin-bottom:var(--space-5)}
+.crm-tdados-h{border-bottom:0;padding-bottom:0;margin-bottom:var(--space-2)}
+.crm-facts{gap:var(--space-2) var(--space-6);color:var(--muted)}
+.crm-facts .gk-fact-l{font-size:13px;color:var(--muted)}
+.crm-facts .gk-fact b{font-weight:500;color:var(--fg)}
+/* indicadores em cards (centralizados, mesmo tamanho), separados dos dados por uma linha */
+.crm-tstats-in{margin-top:var(--space-5)!important;padding-top:var(--space-5);border-top:1px solid var(--line)}
+.crm-tstats-in .gk-stat{padding:var(--space-3) var(--space-4)!important;min-height:84px!important}
+.crm-tstats-in .gk-stat-v{font-size:18px!important;line-height:24px!important}
+.crm-tdados-h{border-bottom:1px solid var(--line)!important;padding-bottom:var(--space-4)!important;margin-bottom:var(--space-4)!important}
+
+/* indicadores: 6 (presentes, horas trabalhadas, kg conferido, triado, expedido, kg/pessoa-hora) */
+.crm-tstats{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+
+/* ===== modo escuro do CRM: cinza neutro (sem o azul-marinho), superfícies separadas pelo tom e não por borda,
+   cores de status e azul dessaturados, texto em cinza claro. Vale só para o CRM; o design system não muda. ===== */
+html:root[data-theme="dark"]{--accent:#4f7fd9;--info-bg:#1f2735;--info-ink:#b9cbef;--coleta:#c9963f;--coleta-ink:#ddb878;--shadow:0 2px 6px -1px rgba(0,0,0,.35);--bg:#141414;--card:#1c1c1c;--row:#242424;--fg:#e2e2e2;--muted:#9a9a9a;--ph:#6b6b6b;--line:#2a2a2a;--line-strong:#3a3a3a;
+  --primary:#4f7fd9;--primary-hover:#6a93e0;--primary-soft:#1f2735;--primary-ink:#b9cbef;--read:#4f7fd9;
+  --ok:#4fa06c;--ok-bg:#1c2a21;--ok-ink:#8cc5a0;--warn:#c9963f;--warn-bg:#2d2618;--warn-ink:#ddb878;--bad:#d46a6a;--bad-bg:#2e1d1d;--bad-ink:#e5a0a0;
+  --shadow-card:none;--shadow-pop:0 8px 24px rgba(0,0,0,.5);--shadow-panel:0 12px 40px rgba(0,0,0,.6)}
+[data-theme="dark"] .gao-side,[data-theme="dark"] .gao-topbar{--sb:#101010;background:#101010;border-color:#232323}
+[data-theme="dark"] .gao-pop{background:#1c1c1c}
+[data-theme="dark"] .gao-nav.active{background:rgba(255,255,255,.06)}
+[data-theme="dark"] .gk-card{border-color:transparent}
+[data-theme="dark"] .crm-tstats-in .gk-stat{border-color:transparent!important;background:var(--row)}
+[data-theme="dark"] .gk-h1,[data-theme="dark"] .gk-h2,[data-theme="dark"] .gk-stat-v{font-weight:600}
+.crm-tstats-in .gk-stat{justify-content:flex-start!important;padding-top:var(--space-3)!important}
+.crm-tstats-in .gk-stat-l+.gk-stat-l,.crm-tstats-in #sHrsA,.crm-tstats-in #sHHa{font-size:11px;line-height:15px;white-space:pre-line}
+/* cards de indicadores com a mesma estrutura: rótulo, valor e uma linha de apoio (vazia quando não tem), todos alinhados */
+.crm-tstats-in .gk-stat{justify-content:flex-start!important;min-height:0!important}
+.crm-tstats-in #sHrsA,.crm-tstats-in #sHHa,.crm-tstats-in .crm-sub{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px;line-height:16px;margin-top:2px}
+/* ver lançamento: 6 indicadores no padrão de cards do gestor, em 2 linhas de 3 (equipe em cima, produção embaixo) */
+.crm-stats6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.crm-stats6 .gk-stat-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ver lançamento: indicadores dentro do bloco do cabeçalho, 6 cartões compactos numa linha, todos com rótulo, valor e linha de apoio */
+.crm-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-5);padding-top:var(--space-5);border-top:1px solid var(--line)}
+.crm-kpis .gk-stat{border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);min-width:0}
+.crm-kpis .gk-stat-l{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-kpis .gk-stat-v{margin-top:4px;font-size:18px;line-height:24px}
+.crm-kpis .gk-stat-v+.gk-stat-l{font-size:11px;margin-top:2px}
+.crm-hact{display:flex;gap:var(--space-2)}
+[data-theme="dark"] .crm-kpis .gk-stat{border-color:transparent;background:var(--row)}
+.crm-hname{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.crm-hname .gk-h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-tprod{table-layout:fixed}
+.crm-tprod td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

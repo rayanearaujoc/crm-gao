@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="static/css/crm.css">
 </head>
 <body data-page="conferencia" class="crm-detail crm-va">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
   <main class="gpage">
     <div class="gk-subhead" id="backA"><a class="gk-btn gk-btn-secondary gk-back" href="index.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
     <div class="crm-backrow" id="backB"><a class="gk-btn gk-btn-ghost gk-back" href="index.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
@@ -21,11 +22,11 @@
     <div class="crm-conf" id="conf">
       <div class="crm-conf-main">
         <!-- nova pesagem: volume (define a tara) + serviço + peso da balança -->
-        <section class="gk-card">
-          <div class="gk-card-head"><h2 class="gk-h2">Nova pesagem</h2></div>
+        <section class="gk-card" id="pCard">
+          <div class="gk-card-head"><h2 class="gk-h2" id="pT">Nova pesagem</h2><button class="gk-btn gk-btn-ghost gk-btn-sm" type="button" id="edCancel" hidden><i data-lucide="x" class="gk-ic"></i>Cancelar edição</button></div>
           <div class="gk-card-body crm-weigh">
             <div class="gk-field-row">
-              <div class="gk-field"><label class="gk-label">Volume</label><div id="fTr"></div></div>
+              <div class="gk-field"><label class="gk-label">Volume</label><div id="fTr"></div><span class="crm-last" id="trLast" hidden>Último usado</span></div>
               <div class="gk-field"><label class="gk-label">Serviço</label><div id="fSv"></div></div>
             </div>
             <div class="crm-scale" id="scale"></div>
@@ -78,22 +79,10 @@
     </div>
   </div>
 
-  <!-- editar pesagem -->
-  <div class="gk-overlay" id="ovE"><div class="gk-scrim" data-close="ovE"></div>
-    <div class="gk-modal is-form" role="dialog" aria-labelledby="eT">
-      <div class="gk-modal-head"><div class="gk-modal-title"><span class="gk-title-ic"><i data-lucide="pencil" class="gk-ic"></i></span><h2 class="gk-h2" id="eT">Editar pesagem</h2></div><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovE" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
-      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-form">
-        <div class="gk-field-row"><div class="gk-field"><label class="gk-label">Volume</label><div id="eTrBox"></div></div><div class="gk-field"><label class="gk-label">Serviço</label><div id="eSvBox"></div></div></div>
-        <div class="gk-field"><label class="gk-label" for="eKg">Peso líquido (kg)</label><input class="gk-input" id="eKg" inputmode="decimal" autocomplete="off"></div>
-      </div></div>
-      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovE">Cancelar</button><button class="gk-btn gk-btn-primary" id="eOk">Salvar</button></div>
-    </div>
-  </div>
-
   <!-- excluir pesagem -->
   <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
-    <div class="gk-modal" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir pesagem?</h2><p id="xP" class="crm-mp"></p></div>
-    <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir pesagem?</h2><p id="xP" class="crm-mp"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
   </div>
 
   <!-- finalizar conferência -->
@@ -112,6 +101,7 @@
 <script src="static/js/crm-shell.js"></script>
 <script src="static/js/shell.js"></script>
 <script src="static/js/kit-ui.js"></script>
+<script src="static/js/crm-ok.js"></script>
 <script src="static/js/kit-icons.js"></script>
 <script>
   document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
@@ -158,12 +148,17 @@
   /* ---------- seletores (componente do sistema, com busca) ---------- */
   $('fTr').innerHTML=GK.ssHTML('ssTr','Selecione','Buscar volume',TR.map(function(t){ return t[0]; }));
   $('fSv').innerHTML=GK.ssHTML('ssSv','Selecione','Buscar serviço',SV);
-  var sTr=GK.searchSelect($('ssTr'),function(v){ S.tr=v; save(); drawScale(); check(); });
+  /* volume: já vem com o último usado na conferência (entre comandas); sem histórico, Gaiola 42 kg (padrão da GAO) */
+  var LAST=null; try{ LAST=localStorage.getItem('gao_crm_conf_lastvol'); }catch(e){}
+  if(LAST && TARA[LAST]==null) LAST=null;
+  if(!S.trSet && LAST) S.tr=LAST;
+  function lastHint(){ $('trLast').hidden=!(LAST && S.tr===LAST); }
+  var sTr=GK.searchSelect($('ssTr'),function(v){ S.tr=v; S.trSet=true; save(); lastHint(); drawScale(); check(); });
   var sSv=GK.searchSelect($('ssSv'),function(v){ S.sv=v; save(); check(); });
-  sTr.set(S.tr); sSv.set(S.sv);
+  sTr.set(S.tr); sSv.set(S.sv); lastHint();
   /* nesta tela as listas abrem para baixo (em cima cobririam o cabeçalho) */
   ['ssTr','ssSv'].forEach(function(id){ var root=$(id), btn=root.querySelector('.gk-ss-btn'), menu=root.querySelector('.gk-ss-menu');
-    btn.addEventListener('click',function(){ if(!menu.classList.contains('is-open')) return; var r=btn.getBoundingClientRect(); menu.style.bottom='auto'; menu.style.top=(r.bottom+4)+'px'; }); });
+    btn.addEventListener('click',function(){ if(!menu.classList.contains('is-open')) return; var r=btn.getBoundingClientRect(), m=btn.closest('.gk-modal'), ot=m?m.getBoundingClientRect().top:0; menu.style.bottom='auto'; menu.style.top=(r.bottom-ot+4)+'px'; }); });
 
   /* ---------- balança: "Pesar" lê a balança e mostra o peso; "Salvar pesagem" grava o que está na tela e volta a zero ----------
      estados: pronta (0,00), lendo, lido, falha de comunicação, digitar peso, sem balança configurada */
@@ -176,7 +171,7 @@
       h='<div class="crm-scale-h"><span class="gk-label">Peso bruto</span>'
         +(sc.st==='manual'?'<button type="button" class="gk-btn gk-btn-ghost gk-btn-sm" id="scUse"><i data-lucide="scale" class="gk-ic"></i>Usar balança</button>':'')+'</div>'
         +(sc.st==='sem'?'<div class="gk-alert gk-alert-warn crm-scale-al"><i data-lucide="triangle-alert" class="gk-ic"></i><div><b>Nenhuma balança configurada</b>Cadastros > Etapas</div></div>':'')
-        +'<div class="crm-scale-in"><input class="gk-input gk-input-lg" id="scIn" inputmode="decimal" placeholder="0,00" value="'+v+'" autocomplete="off"><span>kg</span></div>';
+        +'<div class="crm-scale-in"><input class="gk-input gk-input-lg" id="scIn" inputmode="numeric" placeholder="0,00" value="'+v+'" autocomplete="off"><span>kg</span></div>';
     } else {
       var ST={pronta:['','Balança pronta'],lendo:['is-wait','Lendo balança'],lido:['is-ok','Lido às '+hm(sc.at)],erro:['is-bad','Sem comunicação com a balança']}[sc.st];
       var lido=sc.st==='lido';
@@ -191,7 +186,12 @@
     if(man) man.addEventListener('click',function(){ if(busy) return; sc.st='manual'; sc.b=null; drawScale(); check(); setTimeout(function(){ var i=$('scIn'); if(i) i.focus(); },0); });
     if(use) use.addEventListener('click',function(){ sc.st='pronta'; sc.b=null; drawScale(); check(); });
     if(inp){
-      inp.addEventListener('input',function(){ var v=parseFloat(inp.value.replace(/\./g,'').replace(',','.')); sc.b=isNaN(v)?null:v; check(); });
+      inp.addEventListener('input',function(){
+        /* máscara de peso: só números, a vírgula entra sozinha nas duas últimas casas (8540 -> 85,40) */
+        var d=inp.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,7);
+        if(!d){ inp.value=''; sc.b=null; check(); return; }
+        var v=parseInt(d,10)/100; inp.value=kg(v); sc.b=v; check();
+      });
       inp.addEventListener('keydown',function(e){ if(e.key==='Enter' && !$('btnSave').disabled) $('btnSave').click(); });
     }
   }
@@ -233,13 +233,36 @@
       if(f[0]==='peso'){ var x=$('scPesar')||$('scIn'); if(x) x.focus(); }
       else if(f[0]==='tr'||f[0]==='sv'){ var bt=$(f[0]==='tr'?'ssTr':'ssSv').querySelector('.gk-ss-btn'); bt.focus(); }
       return; }
+    if(ed>=0){ salvaEdicao(); return; }
     var w={tr:S.tr,sv:S.sv,b:+sc.b,t:Date.now()}; S.w.push(w); save();
     GK.toast('Pesagem '+S.w.length+' salva – '+kg(liq(w))+' kg');
+    try{ localStorage.setItem('gao_crm_conf_lastvol',S.tr); }catch(e){} LAST=S.tr; lastHint();
     drawAll(true);
     /* volume e serviço continuam iguais para a próxima gaiola; o peso volta a zero */
     sc.b=null; if(!manual()) sc.st='pronta';
     drawScale(); check(); if(manual()){ var i=$('scIn'); if(i) i.focus(); }
   });
+
+  /* ---------- editar pesagem no próprio card: carrega volume, serviço e peso; o botão vira "Salvar alteração" ---------- */
+  var ed=-1, prev=null;
+  function editar(i){
+    if(busy) return;
+    var x=S.w[i]; if(ed<0) prev={tr:S.tr,sv:S.sv};
+    ed=i; S.tr=x.tr; S.sv=x.sv; sTr.set(x.tr); sSv.set(x.sv); lastHint();
+    sc.b=x.b; sc.at=x.t; if(!manual()) sc.st='lido';
+    $('pT').textContent='Editar pesagem '+(i+1); $('edCancel').hidden=false; $('pCard').classList.add('is-editing');
+    $('btnSave').innerHTML='<i data-lucide="check" class="gk-ic"></i>Salvar alteração';
+    tried=''; drawList(); drawScale(); check(); GK.icons();
+    $('pCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function sairEdicao(){
+    ed=-1; if(prev){ S.tr=prev.tr; S.sv=prev.sv||''; sTr.set(S.tr); sSv.set(S.sv); prev=null; } lastHint();
+    $('pT').textContent='Nova pesagem'; $('edCancel').hidden=true; $('pCard').classList.remove('is-editing');
+    $('btnSave').innerHTML='<i data-lucide="check" class="gk-ic"></i>Salvar pesagem';
+    sc.b=null; if(!manual()) sc.st='pronta'; tried=''; save(); drawAll(); drawScale(); check(); GK.icons();
+  }
+  function salvaEdicao(){ var i=ed, x=S.w[i]; x.tr=S.tr; x.sv=S.sv; x.b=+sc.b; save(); GK.toast('Pesagem '+(i+1)+' atualizada'); sairEdicao(); }
+  $('edCancel').addEventListener('click',sairEdicao);
 
   /* ---------- lista de pesagens ---------- */
   var del=-1;
@@ -248,28 +271,18 @@
     $('wN').textContent=w.length?String(w.length):'';
     $('wBody').innerHTML=w.map(function(x,i){ return {x:x,i:i}; }).reverse().map(function(r,k){
       var x=r.x;
-      return '<tr'+(fresh&&k===0?' class="crm-new"':'')+'><td class="crm-cod">'+(r.i+1)+'</td><td>'+esc(x.tr)+'</td><td class="crm-sv"><span>'+esc(x.sv)+'</span></td>'
+      return '<tr class="'+(fresh&&k===0?'crm-new':'')+(r.i===ed?' is-editing':'')+'"><td class="crm-cod">'+(r.i+1)+'</td><td>'+esc(x.tr)+'</td><td class="crm-sv"><span>'+esc(x.sv)+'</span></td>'
         +'<td class="crm-num"><b>'+kg(liq(x))+' kg</b></td>'
         +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" data-ed="'+r.i+'" aria-label="Editar pesagem"><i data-lucide="pencil" class="gk-ic"></i></button><button type="button" class="gk-act is-danger" data-del="'+r.i+'" aria-label="Excluir pesagem"><i data-lucide="trash-2" class="gk-ic"></i></button></div></td></tr>';
     }).join('');
     $('wEmpty').hidden=w.length>0; $('wBody').closest('table').hidden=!w.length;
   }
   $('wBody').addEventListener('click',function(e){
-    var ed=e.target.closest('[data-ed]'); if(ed){ editar(+ed.getAttribute('data-ed')); return; }
+    var eb=e.target.closest('[data-ed]'); if(eb){ editar(+eb.getAttribute('data-ed')); return; }
     var b=e.target.closest('[data-del]'); if(!b) return; del=+b.getAttribute('data-del'); var x=S.w[del];
     $('xP').innerHTML='Pesagem '+(del+1)+GK.sep+esc(x.sv)+GK.sep+kg(liq(x))+' kg'; GK.open('ovX');
   });
-  /* editar pesagem: volume, serviço e peso líquido (o bruto é recalculado com a tara do volume) */
-  var edI=-1;
-  $('eTrBox').innerHTML=GK.ssHTML('eTr','Selecione','Buscar volume',TR.map(function(t){ return t[0]; }));
-  $('eSvBox').innerHTML=GK.ssHTML('eSv','Selecione','Buscar serviço',SV);
-  var eTr=GK.searchSelect($('eTr'),eChk), eSv=GK.searchSelect($('eSv'),eChk);
-  function eVal(){ var v=parseFloat($('eKg').value.replace(/\./g,'').replace(',','.')); return isNaN(v)?null:v; }
-  function eChk(){ var v=eVal(); $('eOk').disabled=!eTr.get()||!eSv.get()||v==null||v<=0; }
-  $('eKg').addEventListener('input',eChk);
-  function editar(i){ edI=i; var x=S.w[i]; $('eT').textContent='Editar pesagem '+(i+1); eTr.set(x.tr); eSv.set(x.sv); $('eKg').value=kg(liq(x)); eChk(); GK.open('ovE'); }
-  $('eOk').addEventListener('click',function(){ if(edI<0) return; var x=S.w[edI]; x.tr=eTr.get(); x.sv=eSv.get(); x.b=+(eVal()+TARA[x.tr]).toFixed(2); save(); GK.close('ovE'); GK.toast('Pesagem '+(edI+1)+' atualizada'); edI=-1; drawAll(); });
-  $('xOk').addEventListener('click',function(){ if(del<0) return; S.w.splice(del,1); save(); GK.close('ovX'); GK.toast('Pesagem excluída'); del=-1; drawAll(); });
+  $('xOk').addEventListener('click',function(){ if(del<0) return; if(ed>=0) sairEdicao(); S.w.splice(del,1); save(); GK.close('ovX'); GK.toast('Pesagem excluída'); del=-1; drawAll(); });
 
   /* ---------- resumo: conferido x lançado (só valores) ---------- */
   function drawSum(){
@@ -293,8 +306,8 @@
   });
   $('fOk').addEventListener('click',function(){
     try{ var d=JSON.parse(sessionStorage.getItem('gao_crm_done')||'[]'); if(d.indexOf(n)<0) d.push(n); sessionStorage.setItem('gao_crm_done',JSON.stringify(d)); sessionStorage.removeItem(KEY); }catch(e){}
-    GK.toast('Conferência finalizada – #'+n);
-    location.href='index.html';
+    var tot=S.w.reduce(function(a,x){ return a+liq(x); },0);
+    CRM_OK('Conferência finalizada','Comanda #'+n+' – '+kg(tot)+' kg conferidos','index.html');
   });
 
   /* ---------- observações ---------- */

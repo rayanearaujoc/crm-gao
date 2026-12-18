@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Lançamento de equipe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css">
+<link rel="stylesheet" href="static/css/gestor.css">
+<link rel="stylesheet" href="static/css/kit.css">
+<link rel="stylesheet" href="static/css/crm.css">
+</head>
+<body data-page="produtividade" class="crm-detail crm-va">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
+  <main class="gpage">
+    <div class="gk-subhead"><a class="gk-btn gk-btn-secondary gk-back" href="produtividade.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+
+    <div id="body" class="gk-stack" style="gap:var(--space-5)">
+      <!-- cabeçalho do lançamento: mesmo padrão do perfil no gestor (nome, dados numa linha, status à direita, ações no menu) -->
+      <div class="gk-card">
+        <div class="gk-card-body">
+          <div class="gk-pstrip">
+            <div style="min-width:0">
+              <div class="crm-hname"><h2 class="gk-h2" id="hEq"></h2><span id="hSt"></span></div>
+              <div class="gk-hdr-meta" style="margin-top:6px"><span>Líder:&nbsp;</span><b id="hLi"></b><span class="gk-sep"></span><span id="hTu"></span><span class="gk-sep"></span><span>Início:&nbsp;</span><b id="hIni"></b><span class="gk-sep"></span><span>Término:&nbsp;</span><b id="hFim"></b></div>
+            </div>
+            <div class="gk-actions crm-hact" style="margin-left:auto" id="hAct"><a class="gk-btn gk-btn-secondary gk-btn-sm" id="btnEd"><i data-lucide="pencil" class="gk-ic"></i>Editar</a><button class="gk-btn gk-btn-secondary gk-btn-sm" id="btnDel" type="button"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div>
+          </div>
+          <!-- indicadores do período, dentro do mesmo bloco -->
+          <div class="crm-kpis" id="stats">
+          <div class="gk-stat"><div class="gk-stat-l">Presentes</div><div class="gk-stat-v" id="sPres"></div><div class="gk-stat-l" id="sPresL"></div></div>
+          <div class="gk-stat"><div class="gk-stat-l">Horas trabalhadas</div><div class="gk-stat-v" id="sHrs"></div><div class="gk-stat-l" id="sHrsA"></div></div>
+          <div class="gk-stat"><div class="gk-stat-l">Kg/pessoa-hora</div><div class="gk-stat-v" id="sHH"></div><div class="gk-stat-l" id="sHHa"></div></div>
+          <div class="gk-stat"><div class="gk-stat-l">Kg conferido</div><div class="gk-stat-v" id="sConf"></div><div class="gk-stat-l" id="sConfL"></div></div>
+          <div class="gk-stat"><div class="gk-stat-l">Kg triado</div><div class="gk-stat-v" id="sTri"></div><div class="gk-stat-l" id="sTriL"></div></div>
+          <div class="gk-stat"><div class="gk-stat-l">Kg expedido</div><div class="gk-stat-v" id="sExp"></div><div class="gk-stat-l" id="sExpL"></div></div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- equipe e produção -->
+      <section>
+        <div class="gk-table-wrap">
+          <div class="gk-tabs" id="tabs"><button class="gk-tab is-active" type="button" data-t="pes">Equipe<span class="gk-count" id="cP"></span></button><button class="gk-tab" type="button" data-t="prod">Produção<span class="gk-count" id="cPr"></span></button></div>
+          <div data-panel="pes">
+            <table class="gk-table is-compact is-light">
+              <thead id="thP"><tr><th data-s="nome" data-l="Nome"></th><th data-s="area" data-l="Área"></th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Presença</th></tr></thead>
+              <tbody id="pBody"></tbody>
+            </table>
+            <div class="gk-empty" id="pEmpty" hidden><i data-lucide="search" class="gk-ic"></i><b>Ninguém encontrado</b>Tente outro nome.</div>
+          </div>
+          <div data-panel="prod" hidden>
+            <table class="gk-table is-compact is-light crm-tprod">
+              <colgroup><col style="width:12%"><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup>
+              <thead><tr><th>Comanda</th><th>Cliente</th><th class="crm-num">Kg lançado</th><th class="crm-num">Kg conferido</th><th class="crm-num">Kg triado</th><th class="crm-num">Kg expedido</th></tr></thead>
+              <tbody id="prBody"></tbody>
+            </table>
+            <div class="gk-empty" id="prEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhuma comanda no período</b></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- excluir lançamento -->
+  <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
+    <div class="gk-modal crm-cm" role="alertdialog" aria-labelledby="xT"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2" id="xT">Excluir lançamento?</h2><p class="crm-mp" id="xP"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js"></script>
+<script src="static/js/crm-prod.js"></script>
+<script src="static/js/crm-shell.js"></script>
+<script src="static/js/shell.js"></script>
+<script src="static/js/kit-ui.js"></script>
+<script src="static/js/crm-ok.js"></script>
+<script src="static/js/kit-icons.js"></script>
+<script>
+(function(){
+  var P=window.CRM_PROD, $=function(i){ return document.getElementById(i); }, kg=P.kg;
+  /* Voltar: para a tela de onde a pessoa veio */
+  document.querySelector('.gk-back').addEventListener('click',function(e){ if(document.referrer&&history.length>1){ e.preventDefault(); history.back(); } });
+  var id=new URLSearchParams(location.search).get('id'), t=P.turno(id);
+  if(!t){ $('hEq').textContent='Lançamento não encontrado'; document.querySelector('.gk-hdr-meta').hidden=true; $('hAct').hidden=true; $('stats').hidden=true; document.querySelector('section').hidden=true; GK.icons(); return; }
+  var E=P.eq(t.eq), esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var norm=function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+  var i=t.ini.split('T'), f=t.fim.split('T'), k=P.producao(t), m=P.metricas(t);
+  $('hEq').textContent=E.nome; $('hLi').textContent=E.lider; $('hTu').textContent=P.turnoLabel(t.t);
+  $('hIni').textContent=P.dataHora(t.ini); $('hFim').textContent=P.dataHora(t.fim);
+  $('hSt').innerHTML=P.finalizado(t)?'<span class="gk-badge gk-badge-plain gk-badge-ok">Finalizado</span>':'<span class="gk-badge gk-badge-plain gk-badge-warn">Não finalizado</span>';
+  $('btnEd').href='lancamento.html?id='+encodeURIComponent(id);
+  var pct=function(a,b){ return b?Math.round(a/b*100)+'% do conferido':''; };
+  $('sPres').textContent=m.pres; $('sPresL').textContent='de '+m.pessoas+(m.pessoas===1?' pessoa':' pessoas');
+  $('sHrs').textContent=P.fmtH(m.minG)+' h'; $('sHrsA').textContent='Limpa '+P.fmtH(m.minL)+' – Suja '+P.fmtH(m.minS);
+  $('sConf').textContent=kg(k.conf); $('sTri').textContent=kg(k.tri); $('sExp').textContent=kg(k.exp);
+  $('sTriL').textContent=pct(k.tri,k.conf); $('sExpL').textContent=pct(k.exp,k.conf);
+  $('sHH').textContent=kg(m.hhG); var k1=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}); };
+  $('sHHa').textContent='Limpa '+k1(m.hhL)+' – Suja '+k1(m.hhS);
+
+  var ps=P.pessoas(t), q='';
+  var SORT={k:'nome',d:'asc'}; P.sortHeads($('thP'),SORT,function(){ draw(); });
+  function draw(){ var qq=norm(q), shown=P.ordena(ps.filter(function(p){ return !qq||norm(p.nome).indexOf(qq)>=0; }),SORT,P.valPessoa);
+    $('pBody').innerHTML=shown.map(function(p){
+      return '<tr><td class="gk-c-title"><div class="gk-cell-main"><div class="gk-name">'+esc(p.nome)+'</div>'+(p.extra?'<div class="gk-sub">'+esc(P.eq(p.eqOrig).nome)+'</div>':'')+'</div></td>'
+        +'<td>'+(p.area==='S'?'Suja':'Limpa')+'</td><td>'+p.ent+'</td><td>'+p.sai+'</td><td>'+P.fmtInt(p.int)+'</td>'
+        +'<td>'+(p.falta?'<span class="gk-badge gk-badge-plain gk-badge-bad">Faltou</span>':'<span class="gk-badge gk-badge-plain gk-badge-ok">Presente</span>')+'</td></tr>'; }).join('');
+    $('pEmpty').hidden=shown.length>0; $('pBody').closest('table').hidden=!shown.length; GK.icons(); }
+  $('cP').textContent=ps.length;
+
+  /* produção por comanda: os kg do período divididos pelas comandas pesadas nele (protótipo) */
+  (function(){
+    var W=[.18,.15,.14,.13,.12,.11,.09,.08], L=[1.04,0.97,1.06,1.01,0.95,1.08,1.02,0.99];
+    var rows=(k.conf>0)?(window.CRM_T||[]).slice(0,8).map(function(o,i){ return [o.n,o.c,k.conf*W[i]*L[i],k.conf*W[i],k.tri*W[i],k.exp*W[i]]; }):[];
+    $('prBody').innerHTML=rows.map(function(r){ return '<tr><td class="crm-cod">#'+r[0]+'</td><td class="gk-c-title"><div class="gk-name">'+esc(r[1])+'</div></td><td class="crm-num">'+kg(r[2])+'</td><td class="crm-num">'+kg(r[3])+'</td><td class="crm-num">'+kg(r[4])+'</td><td class="crm-num">'+kg(r[5])+'</td></tr>'; }).join('');
+    $('prEmpty').hidden=rows.length>0; $('prBody').closest('table').hidden=!rows.length; $('cPr').textContent=rows.length; $('sConfL').textContent=rows.length+(rows.length===1?' comanda':' comandas');
+  })();
+  $('tabs').addEventListener('click',function(e){ var b=e.target.closest('.gk-tab'); if(!b) return;
+    document.querySelectorAll('#tabs .gk-tab').forEach(function(x){ x.classList.toggle('is-active',x===b); });
+    document.querySelectorAll('[data-panel]').forEach(function(p){ p.hidden=p.getAttribute('data-panel')!==b.getAttribute('data-t'); }); GK.icons(); });
+
+  $('btnDel').addEventListener('click',function(){ $('xP').textContent=P.textoDel(t); GK.open('ovX'); });
+  $('xOk').addEventListener('click',function(){ P.excluir(id); P.ok('Lançamento excluído',E.nome+' – '+P.periodo(t),'produtividade.html'); });
+  draw(); GK.popovers();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Lançamento de equipe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css">
+<link rel="stylesheet" href="static/css/gestor.css">
+<link rel="stylesheet" href="static/css/kit.css">
+<link rel="stylesheet" href="static/css/crm.css">
+</head>
+<body data-page="produtividade" class="crm-detail crm-va crm-lanc">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
+  <main class="gpage">
+    <div class="gk-subhead"><a class="gk-btn gk-btn-secondary gk-back" href="produtividade.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="gk-page-head"><div><h1 class="gk-h1" id="hT">Novo lançamento</h1></div>
+      <div class="gk-actions crm-lacts"><span class="gk-caption crm-n-hint" id="hint"></span><a class="gk-btn gk-btn-secondary gk-back2" href="produtividade.html">Cancelar</a><button class="gk-btn gk-btn-primary" id="btnSave" type="button"><i data-lucide="check" class="gk-ic"></i>Salvar lançamento</button></div></div>
+
+    <!-- 1. dados do lançamento -->
+    <div class="gk-card crm-lsec"><div class="gk-card-body"><div class="gk-form">
+      <div class="gk-field-row">
+        <div class="gk-field" id="fEq"><label class="gk-label">Equipe</label><div id="eqBox"></div></div>
+        <div class="gk-field"><label class="gk-label" for="lider">Líder</label><input class="gk-input" id="lider" disabled></div>
+      </div>
+      <div class="gk-field-row">
+        <div class="gk-field" id="fIni"><label class="gk-label">Início</label><div id="dIni"></div></div>
+        <div class="gk-field" id="fFim"><label class="gk-label">Término</label><div id="dFim"></div></div>
+      </div>
+    </div>
+      <!-- indicadores do período, atualizam enquanto a líder mexe -->
+      <div class="gk-stats crm-tstats crm-tstats-in" id="ind">
+        <div class="gk-card gk-stat"><div class="gk-stat-l">Presentes</div><div class="gk-stat-v"><span id="sPres">–</span><span class="crm-of" id="sTot"></span></div><div class="gk-stat-l crm-sub">&nbsp;</div></div>
+        <div class="gk-card gk-stat"><div class="gk-stat-l">Horas trabalhadas</div><div class="gk-stat-v" id="sHrs">–</div><div class="gk-stat-l" id="sHrsA"></div></div>
+        <div class="gk-card gk-stat"><div class="gk-stat-l">Kg conferido</div><div class="gk-stat-v" id="sConf">–</div><div class="gk-stat-l crm-sub">&nbsp;</div></div>
+        <div class="gk-card gk-stat"><div class="gk-stat-l">Kg triado</div><div class="gk-stat-v" id="sTri">–</div><div class="gk-stat-l crm-sub">&nbsp;</div></div>
+        <div class="gk-card gk-stat"><div class="gk-stat-l">Kg expedido</div><div class="gk-stat-v" id="sExp">–</div><div class="gk-stat-l crm-sub">&nbsp;</div></div>
+        <div class="gk-card gk-stat"><div class="gk-stat-l">Kg/pessoa-hora<span class="crm-help" data-tip="Kg expedido ÷ horas trabalhadas">?</span></div><div class="gk-stat-v" id="sHH">–</div><div class="gk-stat-l" id="sHHa"></div></div>
+      </div>
+    </div></div>
+
+    <!-- 2. equipe: todos já vêm presentes; a líder marca quem faltou, troca a área ou tira quem não é da equipe -->
+    <div class="gk-table-wrap crm-lsec">
+      <div class="gk-toolbar"><h2 class="gk-h3">Gestão de equipe</h2><span class="gk-spacer"></span>
+        <div class="gk-input-wrap" style="flex:0 1 280px"><i data-lucide="search" class="gk-ic"></i><input class="gk-input" id="q" placeholder="Buscar pessoa"></div>
+        <button class="gk-btn gk-btn-secondary" id="btnAdd" type="button"><i data-lucide="user-plus" class="gk-ic"></i>Adicionar pessoa</button></div>
+      <table class="gk-table crm-pes">
+        <thead id="thP"><tr><th data-s="nome" data-l="Nome"></th><th data-s="area" data-l="Área"></th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Presente</th><th class="gk-col-actions"></th></tr></thead>
+        <tbody id="pBody"></tbody>
+      </table>
+      <div class="gk-empty" id="pNone"><i data-lucide="users-round" class="gk-ic"></i><b>Selecione a equipe</b>As pessoas da equipe aparecem aqui.</div>
+      <div class="gk-empty" id="pEmpty" hidden><i data-lucide="search" class="gk-ic"></i><b>Ninguém encontrado</b>Tente outro nome.</div>
+    </div>
+
+  </main>
+
+  <!-- adicionar / editar pessoa -->
+  <div class="gk-overlay" id="ovA"><div class="gk-scrim" data-close="ovA"></div>
+    <div class="gk-modal is-form" role="dialog" aria-labelledby="aT">
+      <div class="gk-modal-head"><div class="gk-modal-title"><span class="gk-title-ic"><i data-lucide="user-plus" class="gk-ic" id="aIc"></i></span><h2 class="gk-h2" id="aT">Adicionar pessoa</h2></div><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovA" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-form">
+        <div class="gk-field" id="fA"><label class="gk-label">Pessoa</label><div id="aBox"></div><input class="gk-input" id="aNome" disabled hidden></div>
+        <div class="gk-field-row"><div class="gk-field" id="fEnt"><label class="gk-label" for="aEnt">Entrada</label><input class="gk-input crm-hm" id="aEnt" inputmode="numeric" maxlength="5" placeholder="hh:mm"></div>
+          <div class="gk-field" id="fSai"><label class="gk-label" for="aSai">Saída</label><input class="gk-input crm-hm" id="aSai" inputmode="numeric" maxlength="5" placeholder="hh:mm"></div></div>
+        <div class="gk-field-row"><div class="gk-field" id="fInt"><label class="gk-label" for="aInt">Intervalo</label><input class="gk-input crm-hm" id="aInt" inputmode="numeric" maxlength="5" placeholder="hh:mm"></div>
+          <div class="gk-field"><label class="gk-label">Área</label><div class="gk-seg crm-area crm-area-m" id="aArea" role="group" aria-label="Área"><button type="button" data-a="S" class="is-active">Suja</button><button type="button" data-a="L">Limpa</button></div></div></div>
+      </div></div>
+      <div class="gk-modal-foot"><span class="gk-caption crm-n-hint" id="aHint"></span><button class="gk-btn gk-btn-ghost" data-close="ovA">Cancelar</button><button class="gk-btn gk-btn-primary" id="aOk">Adicionar</button></div>
+    </div>
+  </div>
+
+  <!-- tirar do lançamento -->
+  <div class="gk-overlay" id="ovR"><div class="gk-scrim" data-close="ovR"></div>
+    <div class="gk-modal" role="dialog"><div class="gk-modal-body"><h2 class="gk-h2">Tirar da equipe?</h2><p class="crm-mp" id="rP"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovR">Cancelar</button><button class="gk-btn gk-btn-danger" id="rOk"><i data-lucide="user-minus" class="gk-ic"></i>Tirar</button></div></div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js"></script>
+<script src="static/js/crm-prod.js"></script>
+<script src="static/js/crm-dtp.js"></script>
+<script src="static/js/crm-shell.js"></script>
+<script src="static/js/shell.js"></script>
+<script src="static/js/kit-ui.js"></script>
+<script src="static/js/crm-ok.js"></script>
+<script src="static/js/kit-icons.js"></script>
+<script>
+(function(){
+  var P=window.CRM_PROD, $=function(i){ return document.getElementById(i); };
+  /* Voltar: para a tela de onde a pessoa veio */
+  document.querySelector('.gk-back').addEventListener('click',function(e){ if(document.referrer&&history.length>1){ e.preventDefault(); history.back(); } });
+  document.querySelector('.gk-back2').addEventListener('click',function(e){ if(document.referrer&&history.length>1){ e.preventDefault(); history.back(); } });
+  var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var norm=function(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+  var p2=function(n){ return ('0'+n).slice(-2); }, now=new Date(), hoje=now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate());
+
+  /* novo ou editar: tudo fica em rascunho até Salvar lançamento */
+  var id=new URLSearchParams(location.search).get('id'), orig=id?P.turno(id):null;
+  var D={eq:orig?orig.eq:'', ini:orig?orig.ini:'', fim:orig?orig.fim:''};
+  var S=orig?JSON.parse(JSON.stringify(P.estado(id))):{aj:{},rem:[],add:[],fin:null}, q='';
+  if(orig){ $('hT').textContent='Editar lançamento'; document.querySelectorAll('.gk-back,.gk-back2').forEach(function(a){ a.href='turno.html?id='+encodeURIComponent(id); }); }
+
+  /* equipe */
+  var byNome={}; window.CRM_EQ.forEach(function(e){ byNome[e.nome]=e; });
+  $('eqBox').innerHTML=GK.ssHTML('eqSel','Selecione','Buscar equipe',window.CRM_EQ.map(function(e){ return e.nome; }));
+  var sEq=GK.searchSelect($('eqSel'),function(v){ var e=byNome[v]; $('fEq').classList.remove('is-error'); hint('');
+    if(e&&e.id!==D.eq){ D.eq=e.id; S={aj:{},rem:[],add:[],fin:null}; draw(); } $('lider').value=e?e.lider:''; });
+  (function(){ var btn=$('eqSel').querySelector('.gk-ss-btn'), menu=$('eqSel').querySelector('.gk-ss-menu');   /* abre para baixo */
+    btn.addEventListener('click',function(){ if(!menu.classList.contains('is-open')) return; var r=btn.getBoundingClientRect(); menu.style.bottom='auto'; menu.style.top=(r.bottom+4)+'px'; }); })();
+  if(orig){ sEq.set(P.eq(D.eq).nome); $('lider').value=P.eq(D.eq).lider; }
+
+  /* início e término: escolhe o dia e depois a hora (início 00:00, término 23:59), como no CRM; vêm vazios num lançamento novo */
+  var dI=CRM_DTP($('dIni'),{value:D.ini, onChange:function(v){ D.ini=v; $('fIni').classList.remove('is-error'); hint(''); ind(); }});
+  var dF=CRM_DTP($('dFim'),{value:D.fim, horaPadrao:'23:59', onChange:function(v){ D.fim=v; $('fFim').classList.remove('is-error'); hint(''); ind(); }});
+
+  function hint(s){ $('hint').textContent=s; }
+  function tAtual(){ var e=P.eq(D.eq), r={}; if(orig) for(var k in orig) r[k]=orig[k];
+    r.id=id||'novo'; r.eq=D.eq; r.t=e?e.t:'D'; r.ini=D.ini; r.fim=D.fim||(D.ini?D.ini.slice(0,10)+'T23:59':''); return r; }   /* sem término ainda: conta até agora */
+  function ind(){
+    if(!D.eq||!D.ini||(D.fim&&D.fim<=D.ini)){ ['sPres','sHrs','sConf','sTri','sExp','sHH'].forEach(function(x){ $(x).textContent='–'; }); $('sTot').textContent=''; $('sHHa').textContent=''; $('sHrsA').textContent=''; return; }
+    var t=tAtual(), k=P.producao(t), m=P.metricas(t,S), kg=P.kg;
+    $('sPres').textContent=m.pres; $('sTot').textContent=' de '+m.pessoas;
+    $('sConf').textContent=kg(k.conf); $('sTri').textContent=kg(k.tri); $('sExp').textContent=kg(k.exp);
+    $('sHrs').textContent=P.fmtH(m.minG); $('sHrsA').textContent='Limpa '+P.fmtH(m.minL)+' – Suja '+P.fmtH(m.minS);
+    $('sHH').textContent=kg(m.hhG); $('sHHa').textContent='Limpa '+kg(m.hhL)+' – Suja '+kg(m.hhS);
+  }
+  function aj(pid){ return S.aj[pid]||(S.aj[pid]={}); }
+
+  function rowHTML(p){
+    return '<tr data-p="'+p.id+'" class="'+(p.falta?'is-falta':'')+'">'
+      +'<td class="gk-c-title"><div class="gk-cell-main"><div class="gk-name">'+esc(p.nome)+'</div>'+(p.extra?'<div class="gk-sub">'+esc(P.eq(p.eqOrig).nome)+'</div>':'')+'</div></td>'
+      +'<td><div class="gk-seg crm-area" role="group" aria-label="Área"><button type="button" data-a="S" class="'+(p.area==='S'?'is-active':'')+'">Suja</button><button type="button" data-a="L" class="'+(p.area==='L'?'is-active':'')+'">Limpa</button></div></td>'
+      +'<td>'+p.ent+'</td><td>'+p.sai+'</td><td>'+P.fmtInt(p.int)+'</td>'
+      +'<td><input type="checkbox" class="gk-switch" data-f="pres" aria-label="Presente"'+(p.falta?'':' checked')+'></td>'
+      +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" data-edp="'+p.id+'" aria-label="Editar pessoa" title="Editar pessoa"><i data-lucide="pencil" class="gk-ic"></i></button><button type="button" class="gk-act is-danger" data-rem="'+p.id+'" aria-label="Tirar da equipe" title="Tirar da equipe"><i data-lucide="user-minus" class="gk-ic"></i></button></div></td></tr>';
+  }
+  function foot(){}
+  var SORT={k:'nome',d:'asc'}; P.sortHeads($('thP'),SORT,function(){ draw(); });
+  function draw(){
+    var tem=!!D.eq; $('pNone').hidden=tem; $('q').disabled=!tem; $('btnAdd').disabled=!tem;
+    var ps=tem?P.pessoas(tAtual(),S):[], qq=norm(q), shown=P.ordena(ps.filter(function(p){ return !qq||norm(p.nome).indexOf(qq)>=0; }),SORT,P.valPessoa);
+    $('pBody').innerHTML=shown.map(rowHTML).join('');
+    $('pEmpty').hidden=!tem||shown.length>0; $('pBody').closest('table').hidden=!shown.length;
+    foot(ps); ind(); GK.icons();
+  }
+  function update(pid){
+    var ps=P.pessoas(tAtual(),S), p=ps.filter(function(x){ return x.id===pid; })[0], tr=$('pBody').querySelector('tr[data-p="'+pid+'"]');
+    if(p&&tr){ tr.outerHTML=rowHTML(p); var n=$('pBody').querySelector('tr[data-p="'+pid+'"]'); if(n) n.style.animation='none'; }
+    foot(ps); ind(); GK.icons();
+  }
+
+  var remId=null;
+  $('pBody').addEventListener('click',function(e){
+    var b=e.target.closest('.crm-area button'); if(b){ var pid=b.closest('tr').getAttribute('data-p'); aj(pid).area=b.getAttribute('data-a'); update(pid); return; }
+    var ep=e.target.closest('[data-edp]'); if(ep){ abrirPessoa(ep.getAttribute('data-edp')); return; }
+    var r=e.target.closest('[data-rem]'); if(r){ remId=r.getAttribute('data-rem'); $('rP').textContent=P.pes(remId).nome+' sai deste lançamento. O cadastro da equipe não muda.'; GK.open('ovR'); }
+  });
+  $('pBody').addEventListener('change',function(e){ var el=e.target; if(el.getAttribute('data-f')!=='pres') return; var pid=el.closest('tr').getAttribute('data-p'); aj(pid).falta=!el.checked; update(pid); });
+  $('q').addEventListener('input',function(){ q=this.value.trim(); draw(); });
+  $('rOk').addEventListener('click',function(){ if(!remId) return;
+    var i=S.add.indexOf(remId); if(i>=0) S.add.splice(i,1); else if(S.rem.indexOf(remId)<0) S.rem.push(remId);
+    GK.close('ovR'); GK.toast(P.pes(remId).nome+' saiu da equipe'); remId=null; draw(); });
+
+  /* adicionar ou editar pessoa: área, entrada, saída e intervalo informados pela líder */
+  var NOMES={}, sA=null, aArea='S', edPid=null, hm=/^([01]\d|2[0-3]):[0-5]\d$/;
+  var toHM=function(m){ return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); };
+  document.querySelectorAll('.crm-hm').forEach(function(el){ el.addEventListener('input',function(){ var d=el.value.replace(/\D/g,'').slice(0,4); el.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d; el.closest('.gk-field').classList.remove('is-error'); $('aHint').textContent=''; }); });
+  function setArea(a){ aArea=a; $('aArea').querySelectorAll('button').forEach(function(b){ b.classList.toggle('is-active',b.getAttribute('data-a')===a); }); }
+  $('aArea').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) setArea(b.getAttribute('data-a')); });
+  function abrirPessoa(pid){
+    edPid=pid||null; $('aHint').textContent=''; ['fA','fEnt','fSai','fInt'].forEach(function(f){ $(f).classList.remove('is-error'); });
+    $('aT').textContent=pid?'Editar pessoa':'Adicionar pessoa'; $('aOk').textContent=pid?'Salvar':'Adicionar';
+    $('aBox').hidden=!!pid; $('aNome').hidden=!pid;
+    if(pid){
+      var p=P.pessoas(tAtual(),S).filter(function(x){ return x.id===pid; })[0];
+      $('aNome').value=p.nome; $('aEnt').value=p.ent; $('aSai').value=p.sai; $('aInt').value=toHM(p.int); setArea(p.area);
+    } else {
+      var dentro={}; P.pessoas(tAtual(),S).forEach(function(p){ dentro[p.id]=1; });
+      var op=window.CRM_PES.filter(function(p){ return !dentro[p.id]; }).sort(function(a,b){ return a.nome.localeCompare(b.nome,'pt-BR'); });
+      NOMES={}; op.forEach(function(p){ NOMES[p.nome]=p.id; });
+      $('aBox').innerHTML=GK.ssHTML('aSel','Selecione','Buscar pessoa',Object.keys(NOMES));
+      sA=GK.searchSelect($('aSel'),function(){ $('fA').classList.remove('is-error'); $('aHint').textContent=''; });
+      var btn=$('aSel').querySelector('.gk-ss-btn'), menu=$('aSel').querySelector('.gk-ss-menu');   /* abre para baixo */
+      btn.addEventListener('click',function(){ if(!menu.classList.contains('is-open')) return; var r=btn.getBoundingClientRect(), m=btn.closest('.gk-modal'), ot=m?m.getBoundingClientRect().top:0; menu.style.bottom='auto'; menu.style.top=(r.bottom-ot+4)+'px'; });
+      $('aEnt').value=''; $('aSai').value=''; $('aInt').value=''; setArea('S');
+    }
+    GK.open('ovA');
+  }
+  $('btnAdd').addEventListener('click',function(){ abrirPessoa(null); });
+  $('aOk').addEventListener('click',function(){
+    var pid=edPid||NOMES[sA&&sA.get()], ok=true;
+    if(!pid){ $('fA').classList.add('is-error'); ok=false; }
+    [['aEnt','fEnt'],['aSai','fSai'],['aInt','fInt']].forEach(function(x){ if(!hm.test($(x[0]).value)){ $(x[1]).classList.add('is-error'); ok=false; } });
+    if(!ok){ $('aHint').textContent=pid?'Informe entrada, saída e intervalo':'Selecione a pessoa'; return; }
+    if(!edPid){ var i=S.rem.indexOf(pid); if(i>=0) S.rem.splice(i,1); else if(P.pes(pid).eq!==D.eq) S.add.push(pid); }
+    var iv=$('aInt').value.split(':'); aj(pid).area=aArea; aj(pid).ent=$('aEnt').value; aj(pid).sai=$('aSai').value; aj(pid).int=(+iv[0])*60+(+iv[1]);
+    GK.close('ovA'); GK.toast(P.pes(pid).nome+(edPid?' atualizada':' adicionada à equipe')); if(edPid) update(pid); else draw();
+  });
+
+  /* salvar: grava e abre a visualização do lançamento */
+  $('btnSave').addEventListener('click',function(){
+    var e=P.eq(D.eq);
+    if(!e){ $('fEq').classList.add('is-error'); hint('Selecione a equipe'); return; }
+    if(!D.ini){ $('fIni').classList.add('is-error'); dI.erro(true); hint('Informe o início'); return; }
+    if(!D.fim){ $('fFim').classList.add('is-error'); dF.erro(true); hint('Informe o término'); return; }
+    if(D.fim<=D.ini){ $('fFim').classList.add('is-error'); hint('O término precisa ser depois do início'); return; }
+    var nid=id;
+    if(id) P.editar(id,{eq:e.id,t:e.t,ini:D.ini,fim:D.fim});
+    else { nid=D.ini.slice(0,10)+'-'+e.id+'-'+Date.now().toString(36); P.criar({id:nid, dia:D.ini.slice(0,10), ini:D.ini, fim:D.fim, eq:e.id, t:e.t}); }
+    P.salvar(nid,S);
+    P.ok('Lançamento salvo',e.nome+' – '+P.periodo({ini:D.ini,fim:D.fim}),'produtividade.html');
+  });
+
+  draw(); GK.popovers();
+})();
+</script>
+</body>
+</html>

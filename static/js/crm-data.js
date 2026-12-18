@@ -44,3 +44,38 @@ window.CRM_T=[
     {n:39088,c:'Ortopédico – HOG',r:'hospitalar',t:new Date('2026-12-16T09:26').getTime(),p:28.00,v:5,lx:true}
 ];
 window.CRM_T.sort(function(a,b){ return a.t-b.t; });
+
+/* ===== Produtividade p/ Equipe (nomes fictícios) ===== */
+/* equipes: turno D = diurno 07:00–19:00, N = noturno 19:00–07:00 (atravessa a meia-noite) */
+window.CRM_EQ=[
+  {id:'alpha', nome:'Alpha Diurno', lider:'Luciene Pereira Souza', t:'D'},
+  {id:'fenix', nome:'Fênix Diurno', lider:'Julio Cesar Santos Zoccoli Junior', t:'D'},
+  {id:'aguia', nome:'Águia Noturno', lider:'Rogério Alves', t:'N'},
+  {id:'lobo',  nome:'Lobo Noturno',  lider:'Rogério Alves', t:'N'}
+];
+/* pessoas do cadastro: equipe, área fixa (S = área suja, L = área limpa) e intervalo (min) vindo do cadastro */
+window.CRM_PES=(function(){
+  var N={
+    alpha:['Ana Beatriz Lopes','Bruno Henrique Dias','Camila Ferreira','Daniela Rocha','Eduardo Nunes','Fabiana Teixeira','Gabriel Martins','Helena Barros','Igor Santana','Juliana Pires','Karen Matos','Lucas Prado','Márcia Vieira','Natália Gomes'],
+    fenix:['Adriana Campos','Bianca Ribeiro','Carlos Eduardo Reis','Denise Araújo','Elaine Batista','Fernando Lima','Gisele Cardoso','Heitor Monteiro','Isabela Freitas','Jéssica Moraes','Leandro Castro','Mariana Duarte','Otávio Pacheco'],
+    aguia:['Alessandra Brito','Cláudio Mendes','Débora Silveira','Everton Paiva','Flávia Coutinho','Gustavo Rezende','Ingrid Sales','João Pedro Farias','Larissa Neves','Marcelo Tavares','Priscila Andrade'],
+    lobo:['Amanda Correia','Caio Fonseca','Diego Assis','Érica Lacerda','Francisco Melo','Giovana Pinto','Hugo Damasceno','Jaqueline Rangel','Kleber Siqueira','Mônica Valente','Rafael Quintela']
+  }, out=[];
+  Object.keys(N).forEach(function(eq){ N[eq].forEach(function(n,i){ out.push({id:eq+'-'+i, nome:n, eq:eq, area:(i%5===0||i%5===3)?'L':'S', int:(i%4===1)?100:80}); }); });
+  return out;
+})();
+/* turnos já lançados (dia do plantão = dia em que o turno começa): os dias passados estão todos finalizados;
+   o de hoje é o único em andamento (os kg dele saem do período, até agora) */
+window.CRM_TURNOS=(function(){
+  var out=[], k=0, base=new Date('2026-12-10T00:00');
+  for(var d=0; d<8; d++){
+    var dia=new Date(base.getTime()+d*86400000), ds=dia.getFullYear()+'-'+('0'+(dia.getMonth()+1)).slice(-2)+'-'+('0'+dia.getDate()).slice(-2);
+    var eqD=d%2?'fenix':'alpha', eqN=d%2?'lobo':'aguia', r=function(a,b){ k++; return +(a+((k*7919)%1000)/1000*(b-a)).toFixed(2); };
+    /* triado um pouco abaixo do conferido e expedido um pouco abaixo do triado */
+    var cD=r(9800,14200), tD=+(cD*r(0.90,0.97)).toFixed(2), cN=r(3900,7100), tN=+(cN*r(0.86,0.95)).toFixed(2);
+    out.push({id:ds+'-D', dia:ds, eq:eqD, t:'D', conf:cD, tri:tD, exp:+(tD*r(0.88,0.97)).toFixed(2), fin:true});
+    out.push({id:ds+'-N', dia:ds, eq:eqN, t:'N', conf:cN, tri:tN, exp:+(tN*r(0.85,0.96)).toFixed(2), fin:true});
+  }
+  out.push({id:'2026-12-18-D', dia:'2026-12-18', eq:'alpha', t:'D', fin:false});
+  return out.reverse();
+})();
