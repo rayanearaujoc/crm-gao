@@ -437,4 +437,31 @@ html:root[data-theme="dark"]{--accent:#4f7fd9;--info-bg:#1f2735;--info-ink:#b9cb
 .crm-hname{display:flex;align-items:center;gap:var(--space-3);min-width:0}
 .crm-hname .gk-h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crm-tprod{table-layout:fixed}
-.crm-tprod td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-tprod td .gk-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-tnum{font-variant-numeric:tabular-nums}
+/* expedição: cabine de leitura e linha do tempo da comanda */
+.crm-cab-b{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-top:var(--space-4);padding-bottom:var(--space-4)}
+.crm-cab-t{display:grid;gap:2px;min-width:0}
+.crm-cab-t b{font-size:15px;line-height:22px;font-weight:600}
+.crm-cab.is-warn{background:var(--warn-bg);border-color:transparent}
+.crm-cab.is-warn .crm-cab-t b{color:var(--warn-ink)}
+.crm-cabs{grid-template-columns:1fr;display:grid;gap:var(--space-2)}
+.crm-cabs .gk-radio span{display:grid;gap:2px}
+.crm-cabs .gk-radio small{font-size:12px;color:var(--muted)}
+.crm-tl{overflow-x:auto}
+.crm-tl-l{display:flex;gap:0;margin:0;padding:0;list-style:none}
+.crm-tl-i{display:flex;align-items:flex-start;gap:var(--space-2);padding-right:var(--space-4);flex:1 1 0;min-width:120px}
+.crm-tl-i .gk-step{width:20px;height:20px;font-size:11px;flex:none;background:var(--line-strong);color:#fff}
+.crm-tl-i .gk-step .gk-ic{width:12px;height:12px}
+.crm-tl-i.is-done .gk-step{background:var(--ok)}
+.crm-tl-i.is-now .gk-step{background:var(--primary)}
+.crm-tl-i div{display:grid;gap:1px;min-width:0}
+.crm-tl-i b{font-size:12px;line-height:20px;font-weight:600}
+.crm-tl-i span{font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}
+.crm-tl-i:not(.is-done):not(.is-now) b{color:var(--muted);font-weight:500}
+.crm-scale-tl{display:flex;align-items:center;gap:0;margin-top:var(--space-3);font-size:13px;color:var(--muted)}
+.crm-scale-tl b{color:var(--fg);font-weight:600}
+.crm-xtop{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5);margin-bottom:var(--space-5)}
+.crm-conf-main>*{min-width:0}
+.crm-x3 .gk-table td.gk-col-actions,.crm-x3 .gk-table th.gk-col-actions{width:152px;min-width:152px;position:static}
+.crm-x3 .gk-table td.crm-num{white-space:nowrap}

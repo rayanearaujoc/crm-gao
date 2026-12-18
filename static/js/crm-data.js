@@ -44,6 +44,30 @@ window.CRM_T=[
     {n:39088,c:'Ortopédico – HOG',r:'hospitalar',t:new Date('2026-12-16T09:26').getTime(),p:28.00,v:5,lx:true}
 ];
 window.CRM_T.sort(function(a,b){ return a.t-b.t; });
+/* itens do contrato de cada cliente da triagem (protótipo: hospital ou hotel; Clínica CRI e Allegro Hotel têm um item só) */
+(function(){
+  var HOSP=['Cirúrgico','Privativo','Capote','Lençol Hospitalar Leve','Lençol Hospitalar Pesado','Fronha','Cobertor','Piso','Industrial Branco','Industrial Colorido','Traçado Branco'];
+  var HOTEL=['Toalha','Toalha Preta','Lençol Hotel','Fronha','Duvet','Manta Piquet','Piso','Enxoval Variado','Degoma','Cobertor'];
+  window.CRM_T.forEach(function(x){ x.it = (x.c==='Clínica CRI'||x.c==='Allegro Hotel') ? ['Enxoval Variado'] : (x.r==='hotel' ? HOTEL : HOSP); });
+})();
+
+/* fila da expedição: comandas com triagem finalizada; t = quando a triagem foi finalizada, p = peso triado, it = itens do contrato */
+window.CRM_X=[
+    {n:38053,c:'CDS',r:'gao',t:new Date('2026-12-16T08:59').getTime(),p:113.90,qc:0,qd:0,it:['Higienização de enxoval'],
+      w0:[{eq:'Alpha Diurno',tr:'Gaiola 32 kg',rc:'Higienização de enxoval',b:80,t:new Date('2026-12-18T09:23').getTime()},{eq:'Alpha Diurno',tr:'Gaiola 32 kg',rc:'Higienização de enxoval',b:80,t:new Date('2026-12-18T11:58').getTime()}]},
+    {n:38583,c:'CDS',r:'gao',t:new Date('2026-12-16T09:40').getTime(),p:136.00,it:['Higienização de enxoval']},
+    {n:38716,c:'Golden Tulip',r:'hotel',t:new Date('2026-12-16T10:12').getTime(),p:302.40,qc:4,qd:4,it:['Higienização de enxoval','Edredom']},
+    {n:38760,c:'Ibis Styles Goiânia',r:'hotel',t:new Date('2026-12-16T11:05').getTime(),p:93.76,qc:2,qd:2,it:['Higienização de enxoval','Edredom']},
+    {n:38784,c:'HMAP',r:'hospitalar',t:new Date('2026-12-16T13:30').getTime(),p:512.30,it:['Higienização de enxoval']},
+    {n:38814,c:'Instituto – IOG',r:'hospitalar',t:new Date('2026-12-16T15:18').getTime(),p:221.60,it:['Higienização de enxoval']},
+    {n:38851,c:'Holiday Inn',r:'hotel',t:new Date('2026-12-16T17:42').getTime(),p:268.90,it:['Higienização de enxoval','Edredom']},
+    {n:38877,c:'HEAPA',r:'hospitalar',t:new Date('2026-12-17T07:55').getTime(),p:1084.20,it:['Higienização de enxoval']},
+    {n:38893,c:'SJ Hotel',r:'hotel',t:new Date('2026-12-17T09:21').getTime(),p:447.10,it:['Higienização de enxoval','Edredom']},
+    {n:38910,c:'Clínica CRI',r:'itumbiara',t:new Date('2026-12-17T10:48').getTime(),p:40.60,it:['Higienização de enxoval']},
+    {n:38925,c:'HMIAB',r:'rioverde',t:new Date('2026-12-17T14:06').getTime(),p:258.30,it:['Higienização de enxoval']},
+    {n:38941,c:'Allegro Hotel',r:'hotel',t:new Date('2026-12-17T16:33').getTime(),p:115.80,it:['Higienização de enxoval','Edredom']}
+];
+window.CRM_X.sort(function(a,b){ return a.t-b.t; });
 
 /* ===== Produtividade p/ Equipe (nomes fictícios) ===== */
 /* equipes: turno D = diurno 07:00–19:00, N = noturno 19:00–07:00 (atravessa a meia-noite) */

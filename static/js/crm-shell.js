@@ -15,8 +15,7 @@ window.GAO_SHELL={
       {label:'Lançamento de equipe',  icon:'users-round',  href:'produtividade.html', key:'produtividade'},  /* primeira etapa: o líder lança o turno */
       {label:'Conferência',              icon:'square-check', href:'index.html', key:'conferencia'},
       {label:'Triagem',                  icon:'layers',       href:'triagem.html', key:'triagem'},
-      {label:'Montagem de Carga',        icon:'boxes',        href:'#', key:'montagem'},
-      {label:'Expedição',                icon:'truck',        href:'#', key:'expedicao'},
+      {label:'Expedição',                icon:'truck',        href:'expedicao.html', key:'expedicao'},
       {label:'Liberação para Transporte',icon:'send',         href:'#', key:'liberacao'},
       {label:'Controle de Qualidade',    icon:'shield-check', href:'#', key:'qualidade'},
       {label:'Comandas',                 icon:'file-text',    href:'#', key:'comandas'}

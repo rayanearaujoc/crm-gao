@@ -45,7 +45,8 @@
         <div class="gk-table-wrap">
           <div class="gk-tabs" id="tabs"><button class="gk-tab is-active" type="button" data-t="pes">Equipe<span class="gk-count" id="cP"></span></button><button class="gk-tab" type="button" data-t="prod">Produção<span class="gk-count" id="cPr"></span></button></div>
           <div data-panel="pes">
-            <table class="gk-table is-compact is-light">
+            <table class="gk-table is-compact is-light crm-tprod">
+              <colgroup><col style="width:25%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
               <thead id="thP"><tr><th data-s="nome" data-l="Nome"></th><th data-s="area" data-l="Área"></th><th>Entrada</th><th>Saída</th><th>Intervalo</th><th>Presença</th></tr></thead>
               <tbody id="pBody"></tbody>
             </table>
@@ -53,8 +54,8 @@
           </div>
           <div data-panel="prod" hidden>
             <table class="gk-table is-compact is-light crm-tprod">
-              <colgroup><col style="width:12%"><col style="width:24%"><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup>
-              <thead><tr><th>Comanda</th><th>Cliente</th><th class="crm-num">Kg lançado</th><th class="crm-num">Kg conferido</th><th class="crm-num">Kg triado</th><th class="crm-num">Kg expedido</th></tr></thead>
+              <colgroup><col style="width:10%"><col style="width:30%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
+              <thead><tr><th>Comanda</th><th>Cliente</th><th>Kg lançado</th><th>Kg conferido</th><th>Kg triado</th><th>Kg expedido</th></tr></thead>
               <tbody id="prBody"></tbody>
             </table>
             <div class="gk-empty" id="prEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhuma comanda no período</b></div>
@@ -114,7 +115,7 @@
   (function(){
     var W=[.18,.15,.14,.13,.12,.11,.09,.08], L=[1.04,0.97,1.06,1.01,0.95,1.08,1.02,0.99];
     var rows=(k.conf>0)?(window.CRM_T||[]).slice(0,8).map(function(o,i){ return [o.n,o.c,k.conf*W[i]*L[i],k.conf*W[i],k.tri*W[i],k.exp*W[i]]; }):[];
-    $('prBody').innerHTML=rows.map(function(r){ return '<tr><td class="crm-cod">#'+r[0]+'</td><td class="gk-c-title"><div class="gk-name">'+esc(r[1])+'</div></td><td class="crm-num">'+kg(r[2])+'</td><td class="crm-num">'+kg(r[3])+'</td><td class="crm-num">'+kg(r[4])+'</td><td class="crm-num">'+kg(r[5])+'</td></tr>'; }).join('');
+    $('prBody').innerHTML=rows.map(function(r){ return '<tr><td class="crm-cod">#'+r[0]+'</td><td class="gk-c-title"><div class="gk-cell-main"><div class="gk-name">'+esc(r[1])+'</div></div></td><td class="crm-tnum">'+kg(r[2])+'</td><td class="crm-tnum">'+kg(r[3])+'</td><td class="crm-tnum">'+kg(r[4])+'</td><td class="crm-tnum">'+kg(r[5])+'</td></tr>'; }).join('');
     $('prEmpty').hidden=rows.length>0; $('prBody').closest('table').hidden=!rows.length; $('cPr').textContent=rows.length; $('sConfL').textContent=rows.length+(rows.length===1?' comanda':' comandas');
   })();
   $('tabs').addEventListener('click',function(e){ var b=e.target.closest('.gk-tab'); if(!b) return;

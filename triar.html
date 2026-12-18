@@ -127,7 +127,9 @@
   /* cadastros do CRM: volumes (opcional na triagem) e itens */
   var TR=[['Sem volume',0],['Gaiola 42 kg',42],['Gaiola 32 kg',32],['Gaiola azul 45,5 kg',45.5],['Saco hamper 13',0.33],['Sacola',0],['Avulso',0]];
   var TARA={}; TR.forEach(function(t){ TARA[t[0]]=t[1]; });
-  var RC=['Cirúrgico','Industrial Colorido','Cobertor','Toalha','Lençol Hotel','Piso','Toalha Preta','Lençol Hospitalar Leve','Lixo','Industrial Branco','Privativo','Capote','Enxoval Variado','Lençol Hospitalar Pesado','Fronha','Duvet','Manta Piquet','Traçado Branco','Degoma'];
+  var RC0=['Cirúrgico','Industrial Colorido','Cobertor','Toalha','Lençol Hotel','Piso','Toalha Preta','Lençol Hospitalar Leve','Lixo','Industrial Branco','Privativo','Capote','Enxoval Variado','Lençol Hospitalar Pesado','Fronha','Duvet','Manta Piquet','Traçado Branco','Degoma'];
+  /* item: só os itens do contrato do cliente, na ordem do cadastro; Lixo só quando o contrato tem controle de lixo; com um item só, ele já vem marcado */
+  var RC=RC0.filter(function(r){ return o.it.indexOf(r)>=0 || (r==='Lixo' && o.lx); });
   var FX=[98,102];   /* faixa aceita: triado entre 98% e 102% do conferido */
 
   var kg=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
@@ -140,6 +142,7 @@
   var KEY='gao_crm_tri_'+n, S=null;
   try{ S=JSON.parse(sessionStorage.getItem(KEY)||'null'); }catch(e){}
   if(!S) S={tr:'Sem volume', rc:'', obs:'', w:[]};
+  if(!S.rc && RC.length===1) S.rc=RC[0];
   function save(){ try{ sessionStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
   var liq=function(w){ return Math.max(0,+(w.b-TARA[w.tr]).toFixed(2)); };
   var tot=function(){ return S.w.reduce(function(a,x){ return a+liq(x); },0); };
@@ -201,11 +204,11 @@
       busy=false; sc.tries++;
       if(BAL==='erro' && sc.tries===1){ sc.st='erro'; sc.b=null; }
       else {
-        /* simulação: carrinhos que fecham perto do conferido (o último cai dentro da faixa) */
+        /* simulação: a 1ª pesagem pega uns 60% e a 2ª fecha dentro da faixa */
         var rest=Math.max(0,o.p-tot()), r=Math.random(), b;
         if(S.rc==='Lixo') b=Math.max(0.5,Math.min(rest*0.1,12));
-        else if(rest>20) b=Math.min(rest*(0.4+r*0.2),120);
-        else b=rest>0?rest*(0.99+r*0.02):o.p*0.2;
+        else if(tot()<o.p*0.5) b=rest*(0.55+r*0.1);   /* protótipo: 2 pesagens já chegam na faixa para finalizar */
+        else b=rest>0?rest*(0.995+r*0.01):o.p*0.2;
         b=+b.toFixed(1);
         if(BAL==='vazia' && sc.tries===1) b=0.35;
         sc.b=+(b+TARA[S.tr]).toFixed(2); sc.at=Date.now(); sc.st='lido';
@@ -242,7 +245,7 @@
     GK.toast('Pesagem '+S.w.length+' salva – '+w.rc+' – '+kg(liq(w))+' kg');
     /* o volume fica guardado como "último usado"; o item é escolhido de novo a cada carrinho; o peso volta a zero */
     try{ localStorage.setItem('gao_crm_tri_lastvol',S.tr); }catch(e){} LAST=S.tr; lastHint();
-    S.rc=''; sRc.set(''); save(); drawAll(true);
+    if(RC.length>1){ S.rc=''; sRc.set(''); } save(); drawAll(true);
     sc.b=null; if(!manual()) sc.st='pronta';
     drawScale(); check(); if(manual()){ var i=$('scIn'); if(i) i.focus(); }
   });
@@ -284,7 +287,7 @@
   $('wBody').addEventListener('click',function(e){
     var eb=e.target.closest('[data-ed]'); if(eb){ editar(+eb.getAttribute('data-ed')); return; }
     var b=e.target.closest('[data-del]'); if(!b) return; del=+b.getAttribute('data-del'); var x=S.w[del];
-    $('xP').innerHTML='Pesagem '+(del+1)+GK.sep+esc(x.rc)+GK.sep+kg(liq(x))+' kg'; GK.open('ovX');
+    $('xP').innerHTML='Pesagem '+(del+1)+GK.sep+esc(x.rc)+GK.sep+kg(liq(x))+' kg'; $('xOk').click();  /* pesagem errada se exclui direto, sem confirmação (refaz pesando de novo) */
   });
   $('xOk').addEventListener('click',function(){ if(del<0) return; if(ed>=0) sairEdicao(); S.w.splice(del,1); save(); GK.close('ovX'); GK.toast('Pesagem excluída'); del=-1; drawAll(); });
 

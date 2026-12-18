@@ -27,11 +27,11 @@
         <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnTu" data-pop="popTu"><i data-lucide="sun-moon" class="gk-ic"></i><span>Turno</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popTu"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="D">Diurno</label><label class="gk-check"><input type="checkbox" value="N">Noturno</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
         <button class="gk-btn gk-btn-ghost" id="clearAll" hidden>Limpar filtros</button>
         <span class="gk-spacer"></span>
-        <button class="gk-btn gk-btn-secondary" id="btnExp" type="button"><i data-lucide="download" class="gk-ic"></i>Exportar</button>
+        <button class="gk-btn gk-btn-secondary" id="btnExp" type="button" disabled title="Selecione os lançamentos para exportar"><i data-lucide="download" class="gk-ic"></i><span id="expL">Exportar</span></button>
         <a class="gk-btn gk-btn-primary" id="btnNovo" href="lancamento.html"><i data-lucide="plus" class="gk-ic"></i>Novo lançamento</a>
       </div>
       <table class="gk-table crm-plist">
-        <thead id="thL"><tr><th data-s="ini" data-l="Início" data-d="desc"></th><th data-s="eq" data-l="Equipe"></th><th data-s="li" data-l="Líder"></th><th>Turno</th><th>Status</th><th class="gk-col-actions"></th></tr></thead>
+        <thead id="thL"><tr><th class="gk-col-check"><label class="gk-check" aria-label="Selecionar todos da página"><input type="checkbox" id="selAll"></label></th><th data-s="ini" data-l="Início" data-d="desc"></th><th data-s="eq" data-l="Equipe"></th><th data-s="li" data-l="Líder"></th><th>Turno</th><th>Status</th><th class="gk-col-actions"></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="gk-empty" id="empty" hidden><i data-lucide="search" class="gk-ic"></i><b>Nenhum lançamento encontrado</b>Tente mudar o período ou remover os filtros.</div>
@@ -67,9 +67,19 @@
   var LIDERES=[]; window.CRM_EQ.forEach(function(e){ if(LIDERES.indexOf(e.lider)<0) LIDERES.push(e.lider); });
   $('liOpts').innerHTML=LIDERES.map(function(l){ return '<label class="gk-check"><input type="checkbox" value="'+l+'">'+l+'</label>'; }).join('');
 
+  /* seleção para exportar: vale entre páginas e filtros */
+  var SEL={}, SHOWN=[];
+  function nSel(){ return Object.keys(SEL).length; }
+  function selUI(){
+    var n=nSel(); $('btnExp').disabled=!n; $('btnExp').title=n?'':'Selecione os lançamentos para exportar';
+    $('expL').textContent=n?'Exportar '+n+(n===1?' selecionado':' selecionados'):'Exportar';
+    var on=SHOWN.filter(function(id){ return SEL[id]; }).length, a=$('selAll');
+    a.checked=!!SHOWN.length&&on===SHOWN.length; a.indeterminate=on>0&&on<SHOWN.length;
+  }
   function row(t){
     var e=P.eq(t.eq);
-    return '<tr class="crm-row" data-id="'+t.id+'">'
+    return '<tr class="crm-row'+(SEL[t.id]?' is-selected':'')+'" data-id="'+t.id+'">'
+      +'<td class="gk-col-check"><label class="gk-check" aria-label="Selecionar"><input type="checkbox" data-sel'+(SEL[t.id]?' checked':'')+'></label></td>'
       +'<td class="crm-per">'+P.diaFmt(t.ini.slice(0,10))+' '+t.ini.slice(11)+'</td>'
       +'<td><b class="crm-eqn">'+e.nome+'</b></td><td>'+e.lider+'</td><td>'+P.turnoLabel(t.t)+'</td>'
       +'<td>'+(P.finalizado(t)?'<span class="gk-badge gk-badge-plain gk-badge-ok">Finalizado</span>':'<span class="gk-badge gk-badge-plain gk-badge-warn">Não finalizado</span>')+'</td>'
@@ -77,17 +87,17 @@
   }
   function filtrados(){ return P.turnos().filter(function(t){ var d=t.ini.slice(0,10), e=P.eq(t.eq);
       return d>=state.per.de&&d<=state.per.ate&&(!state.eq.length||state.eq.indexOf(t.eq)>=0)&&(!state.li.length||state.li.indexOf(e.lider)>=0)&&(!state.tu.length||state.tu.indexOf(t.t)>=0); }); }
-  /* exportar: a planilha leva tudo que saiu da tabela (kg e pessoa-hora), respeitando os filtros */
+  /* exportar: a planilha leva só os lançamentos selecionados (kg e pessoa-hora) */
   $('btnExp').addEventListener('click',function(){
-    var L=filtrados(); if(!L.length){ GK.toast('Nenhum lançamento para exportar'); return; }
+    var L=P.turnos().filter(function(t){ return SEL[t.id]; }); if(!L.length) return;
     var q=function(v){ v=String(v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
     var rows=[['Início','Término','Equipe','Líder','Turno','Pessoas','Presentes','Kg conferido','Kg triado','Kg expedido','Kg/pessoa-hora geral','Kg/pessoa-hora área limpa','Kg/pessoa-hora área suja','Finalizado']];
     L.forEach(function(t){ var e=P.eq(t.eq), m=P.metricas(t), k=P.producao(t), i=t.ini.split('T'), f=t.fim.split('T');
       rows.push([P.diaFmt(i[0])+' '+i[1],P.diaFmt(f[0])+' '+f[1],e.nome,e.lider,P.turnoLabel(t.t),m.pessoas,m.pres,P.kg(k.conf),P.kg(k.tri),P.kg(k.exp),P.kg(m.hhG),P.kg(m.hhL),P.kg(m.hhS),P.finalizado(t)?'Sim':'Não']); });
     var csv='\ufeff'+rows.map(function(r){ return r.map(q).join(';'); }).join('\r\n');
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    a.download='produtividade-'+state.per.de+'-a-'+state.per.ate+'.csv'; document.body.appendChild(a); a.click(); a.remove();
-    GK.toast(L.length+' lançamentos exportados');
+    a.download='lancamentos-de-equipe.csv'; document.body.appendChild(a); a.click(); a.remove();
+    GK.toast(L.length+(L.length===1?' lançamento exportado':' lançamentos exportados'));
   });
   var SORT={k:'ini',d:'desc'};
   P.sortHeads($('thL'),SORT,function(){ state.page=1; apply(); });
@@ -97,7 +107,8 @@
     list=P.ordena(list,SORT,function(t,k){ var e=P.eq(t.eq); return k==='ini'?t.ini:k==='eq'?e.nome:k==='li'?e.lider:k==='tu'?P.turnoLabel(t.t):k==='st'?(P.finalizado(t)?1:0):t.ini; });
     var total=list.length, pages=Math.max(1,Math.ceil(total/PAGE)); if(state.page>pages) state.page=pages;
     var start=(state.page-1)*PAGE, shown=list.slice(start,start+PAGE);
-    $('tbody').innerHTML=shown.map(row).join('');
+    SHOWN=shown.map(function(t){ return t.id; });
+    $('tbody').innerHTML=shown.map(row).join(''); selUI();
     $('empty').hidden=total>0; $('tbody').closest('table').hidden=total===0;
     $('cnt').textContent=total?('Mostrando '+(start+1)+'–'+Math.min(start+PAGE,total)+' de '+total):'';
     var pg=$('pager'); pg.innerHTML='';
@@ -136,11 +147,14 @@
   var delId=null;
   $('tbody').addEventListener('click',function(e){
     var tr=e.target.closest('tr[data-id]'); if(!tr) return; var id=tr.getAttribute('data-id');
+    if(e.target.closest('.gk-col-check')){ var cb=e.target.closest('[data-sel]'); if(cb){ if(cb.checked) SEL[id]=1; else delete SEL[id]; tr.classList.toggle('is-selected',cb.checked); selUI(); } return; }
     if(e.target.closest('[data-ed]')){ location.href='lancamento.html?id='+encodeURIComponent(id); return; }
     if(e.target.closest('[data-del]')){ delId=id; var t=P.turno(id); $('xP').textContent=P.textoDel(P.turno(id)); GK.open('ovX'); return; }
     location.href='turno.html?id='+encodeURIComponent(id);
   });
-  $('xOk').addEventListener('click',function(){ if(!delId) return; var t=P.turno(delId); P.excluir(delId); GK.close('ovX'); P.ok('Lançamento excluído',P.eq(t.eq).nome+' – '+P.periodo(t)); delId=null; apply(); });
+  $('xOk').addEventListener('click',function(){ if(!delId) return; var t=P.turno(delId); P.excluir(delId); delete SEL[delId]; GK.close('ovX'); P.ok('Lançamento excluído',P.eq(t.eq).nome+' – '+P.periodo(t)); delId=null; apply(); });
+
+  $('selAll').addEventListener('change',function(){ var on=this.checked; SHOWN.forEach(function(id){ if(on) SEL[id]=1; else delete SEL[id]; }); apply(); });
 
   apply(); GK.popovers();
 })();

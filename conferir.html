@@ -280,7 +280,7 @@
   $('wBody').addEventListener('click',function(e){
     var eb=e.target.closest('[data-ed]'); if(eb){ editar(+eb.getAttribute('data-ed')); return; }
     var b=e.target.closest('[data-del]'); if(!b) return; del=+b.getAttribute('data-del'); var x=S.w[del];
-    $('xP').innerHTML='Pesagem '+(del+1)+GK.sep+esc(x.sv)+GK.sep+kg(liq(x))+' kg'; GK.open('ovX');
+    $('xP').innerHTML='Pesagem '+(del+1)+GK.sep+esc(x.sv)+GK.sep+kg(liq(x))+' kg'; $('xOk').click();  /* pesagem errada se exclui direto, sem confirmação (refaz pesando de novo) */
   });
   $('xOk').addEventListener('click',function(){ if(del<0) return; if(ed>=0) sairEdicao(); S.w.splice(del,1); save(); GK.close('ovX'); GK.toast('Pesagem excluída'); del=-1; drawAll(); });
 
