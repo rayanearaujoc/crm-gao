@@ -35,6 +35,7 @@
   P.finalizado=function(t){ return !!t.fim&&toD(t.fim).getTime()<=AGORA; };
 
   var min=function(h){ var a=h.split(':'); return (+a[0])*60+(+a[1]); };
+  P.somaH=function(hm,n){ var x=(min(hm)+n*60)%1440; return ('0'+Math.floor(x/60)).slice(-2)+':'+('0'+x%60).slice(-2); };
   P.horasMin=function(ent,sai,int){ var d=min(sai)-min(ent); if(d<=0) d+=1440; return Math.max(0,d-int); };
   P.fmtH=function(m){ return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2); };
 
@@ -47,7 +48,7 @@
       var p=PES[id], a=s.aj[id]||{};
       /* entrada, saída e intervalo vêm do padrão do turno e do cadastro; quem é adicionado à mão tem os seus */
       var r={id:id, nome:p.nome, eqOrig:p.eq, extra:p.eq!==t.eq, areaCad:p.area, area:a.area||p.area, int:a.int!=null?a.int:p.int,
-        ent:a.ent||h[0], sai:a.sai||h[1], falta:!!a.falta};
+        ent:a.ent||(p.tarde?P.somaH(h[0],2):h[0]), sai:a.sai||h[1], falta:!!a.falta};
       r.min=r.falta?0:P.horasMin(r.ent,r.sai,r.int);
       return r;
     }).sort(function(a,b){ return a.nome.localeCompare(b.nome,'pt-BR'); });

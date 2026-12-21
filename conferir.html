@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="static/css/app.css">
 <link rel="stylesheet" href="static/css/gestor.css">
 <link rel="stylesheet" href="static/css/kit.css">
-<link rel="stylesheet" href="static/css/crm.css">
+<link rel="stylesheet" href="static/css/crm.css?v=1218b">
 </head>
 <body data-page="conferencia" class="crm-detail crm-va">
 <script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
@@ -97,11 +97,11 @@
     c.toggle('crm-vb',b); c.toggle('crm-va',!b); var x=document.getElementById(b?'backA':'backB'); if(x) x.remove(); })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
-<script src="static/js/crm-data.js"></script>
-<script src="static/js/crm-shell.js"></script>
+<script src="static/js/crm-data.js?v=1218b"></script>
+<script src="static/js/crm-shell.js?v=1218b"></script>
 <script src="static/js/shell.js"></script>
 <script src="static/js/kit-ui.js"></script>
-<script src="static/js/crm-ok.js"></script>
+<script src="static/js/crm-ok.js?v=1218b"></script>
 <script src="static/js/kit-icons.js"></script>
 <script>
   document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
@@ -182,7 +182,7 @@
     }
     el.className='crm-scale is-'+sc.st; el.innerHTML=h; GK.icons();
     var man=$('scMan'), use=$('scUse'), inp=$('scIn'), pes=$('scPesar');
-    if(pes) pes.addEventListener('click',pesar);
+    if(pes) pes.addEventListener('click',function(){ pesar(); });
     if(man) man.addEventListener('click',function(){ if(busy) return; sc.st='manual'; sc.b=null; drawScale(); check(); setTimeout(function(){ var i=$('scIn'); if(i) i.focus(); },0); });
     if(use) use.addEventListener('click',function(){ sc.st='pronta'; sc.b=null; drawScale(); check(); });
     if(inp){
@@ -196,13 +196,14 @@
     }
   }
   /* lê a balança no momento do clique e mostra o peso; nada é gravado aqui */
-  function pesar(){
+  function pesar(after){
     busy=true; sc.st='lendo'; sc.b=null; drawScale(); check();
     setTimeout(function(){
       busy=false; sc.tries++;
       if(BAL==='erro' && sc.tries===1){ sc.st='erro'; sc.b=null; }
       else { var b=[80,86.4,90,95.2,101.6,112.8,124][Math.floor(Math.random()*7)]; if(BAL==='vazia' && sc.tries===1) b=0.35; sc.b=b; sc.at=Date.now(); sc.st='lido'; }
       drawScale(); check();
+      if(typeof after==='function' && sc.st==='lido') after();
     },900);
   }
 
@@ -229,6 +230,8 @@
   }
   $('btnSave').addEventListener('click',function(){
     var f=falta();
+    /* sem peso lido: o próprio Salvar pede o peso à balança e salva assim que ler */
+    if(f && f[0]==='peso' && !manual()){ if(!busy) pesar(function(){ $('btnSave').click(); }); return; }
     if(f){ tried=f[0]; check();
       if(f[0]==='peso'){ var x=$('scPesar')||$('scIn'); if(x) x.focus(); }
       else if(f[0]==='tr'||f[0]==='sv'){ var bt=$(f[0]==='tr'?'ssTr':'ssSv').querySelector('.gk-ss-btn'); bt.focus(); }

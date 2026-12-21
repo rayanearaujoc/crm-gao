@@ -85,7 +85,8 @@ window.CRM_PES=(function(){
     aguia:['Alessandra Brito','Cláudio Mendes','Débora Silveira','Everton Paiva','Flávia Coutinho','Gustavo Rezende','Ingrid Sales','João Pedro Farias','Larissa Neves','Marcelo Tavares','Priscila Andrade'],
     lobo:['Amanda Correia','Caio Fonseca','Diego Assis','Érica Lacerda','Francisco Melo','Giovana Pinto','Hugo Damasceno','Jaqueline Rangel','Kleber Siqueira','Mônica Valente','Rafael Quintela']
   }, out=[];
-  Object.keys(N).forEach(function(eq){ N[eq].forEach(function(n,i){ out.push({id:eq+'-'+i, nome:n, eq:eq, area:(i%5===0||i%5===3)?'L':'S', int:(i%4===1)?100:80}); }); });
+  /* horário de cada pessoa: a maioria entra no começo do turno, algumas 2 h depois (ex.: 09:00 no diurno); intervalo de 1h20, 1h40 ou 1h */
+  Object.keys(N).forEach(function(eq){ N[eq].forEach(function(n,i){ out.push({id:eq+'-'+i, nome:n, eq:eq, area:(i%5===0||i%5===3)?'L':'S', int:[80,100,60][i%3], tarde:(i%4===2)}); }); });
   return out;
 })();
 /* turnos já lançados (dia do plantão = dia em que o turno começa): os dias passados estão todos finalizados;

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="static/css/app.css">
 <link rel="stylesheet" href="static/css/gestor.css">
 <link rel="stylesheet" href="static/css/kit.css">
-<link rel="stylesheet" href="static/css/crm.css">
+<link rel="stylesheet" href="static/css/crm.css?v=1218b">
 </head>
 <body data-page="triagem" class="crm-detail crm-va">
 <script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
@@ -106,11 +106,11 @@
     c.toggle('crm-vb',b); c.toggle('crm-va',!b); var x=document.getElementById(b?'backA':'backB'); if(x) x.remove(); })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
-<script src="static/js/crm-data.js"></script>
-<script src="static/js/crm-shell.js"></script>
+<script src="static/js/crm-data.js?v=1218b"></script>
+<script src="static/js/crm-shell.js?v=1218b"></script>
 <script src="static/js/shell.js"></script>
 <script src="static/js/kit-ui.js"></script>
-<script src="static/js/crm-ok.js"></script>
+<script src="static/js/crm-ok.js?v=1218b"></script>
 <script src="static/js/kit-icons.js"></script>
 <script>
   document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
@@ -129,7 +129,7 @@
   var TARA={}; TR.forEach(function(t){ TARA[t[0]]=t[1]; });
   var RC0=['Cirúrgico','Industrial Colorido','Cobertor','Toalha','Lençol Hotel','Piso','Toalha Preta','Lençol Hospitalar Leve','Lixo','Industrial Branco','Privativo','Capote','Enxoval Variado','Lençol Hospitalar Pesado','Fronha','Duvet','Manta Piquet','Traçado Branco','Degoma'];
   /* item: só os itens do contrato do cliente, na ordem do cadastro; Lixo só quando o contrato tem controle de lixo; com um item só, ele já vem marcado */
-  var RC=RC0.filter(function(r){ return o.it.indexOf(r)>=0 || (r==='Lixo' && o.lx); });
+  var RC=RC0.filter(function(r){ return (o.it||RC0).indexOf(r)>=0 || (r==='Lixo' && o.lx); });
   var FX=[98,102];   /* faixa aceita: triado entre 98% e 102% do conferido */
 
   var kg=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
@@ -185,7 +185,7 @@
     }
     el.className='crm-scale is-'+sc.st; el.innerHTML=h; GK.icons();
     var man=$('scMan'), use=$('scUse'), inp=$('scIn'), pes=$('scPesar');
-    if(pes) pes.addEventListener('click',pesar);
+    if(pes) pes.addEventListener('click',function(){ pesar(); });
     if(man) man.addEventListener('click',function(){ if(busy) return; sc.st='manual'; sc.b=null; drawScale(); check(); setTimeout(function(){ var i=$('scIn'); if(i) i.focus(); },0); });
     if(use) use.addEventListener('click',function(){ sc.st='pronta'; sc.b=null; drawScale(); check(); });
     if(inp){
@@ -198,7 +198,7 @@
       inp.addEventListener('keydown',function(e){ if(e.key==='Enter') $('btnSave').click(); });
     }
   }
-  function pesar(){
+  function pesar(after){
     busy=true; sc.st='lendo'; sc.b=null; drawScale(); check();
     setTimeout(function(){
       busy=false; sc.tries++;
@@ -214,6 +214,7 @@
         sc.b=+(b+TARA[S.tr]).toFixed(2); sc.at=Date.now(); sc.st='lido';
       }
       drawScale(); check();
+      if(typeof after==='function' && sc.st==='lido') after();
     },900);
   }
 
@@ -239,6 +240,8 @@
   }
   $('btnSave').addEventListener('click',function(){
     var f=falta();
+    /* sem peso lido: o próprio Salvar pede o peso à balança e salva assim que ler */
+    if(f && f[0]==='peso' && !manual()){ if(!busy) pesar(function(){ $('btnSave').click(); }); return; }
     if(f){ tried=f[0]; check(); if(f[0]==='peso'){ var x=$('scPesar')||$('scIn'); if(x) x.focus(); } return; }
     if(ed>=0){ salvaEdicao(); return; }
     var w={tr:S.tr,rc:S.rc,b:+sc.b,t:Date.now()}; S.w.push(w);

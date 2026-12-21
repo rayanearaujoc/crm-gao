@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="static/css/app.css">
 <link rel="stylesheet" href="static/css/gestor.css">
 <link rel="stylesheet" href="static/css/kit.css">
-<link rel="stylesheet" href="static/css/crm.css">
+<link rel="stylesheet" href="static/css/crm.css?v=1218b">
 </head>
 <body data-page="expedicao">
 <script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
@@ -38,17 +38,17 @@
   </main>
   <div class="gk-overlay" id="ovCab"><div class="gk-scrim" data-close="ovCab"></div>
     <div class="gk-modal is-form" role="dialog" aria-labelledby="cabT">
-      <div class="gk-modal-head"><div><h2 class="gk-h2" id="cabT">Cabine de leitura</h2><p class="gk-caption" style="margin-top:2px">A balança e a impressora da expedição vêm da cabine</p></div><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovCab" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
-      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-radios crm-cabs" id="cabBox" role="radiogroup" aria-label="Cabine"></div></div>
-      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovCab">Cancelar</button><button class="gk-btn gk-btn-primary" id="cabOk">Usar cabine</button></div>
+      <div class="gk-modal-head"><h2 class="gk-h2" id="cabT">Selecionar cabine</h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovCab" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-field"><label class="gk-label">Cabine</label><div class="gk-radios crm-rc crm-rc2" id="cabBox" role="radiogroup" aria-label="Cabine"></div></div></div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovCab">Cancelar</button><button class="gk-btn gk-btn-primary" id="cabOk">Confirmar</button></div>
     </div>
   </div>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
-<script src="static/js/crm-data.js"></script>
-<script src="static/js/crm-shell.js"></script>
+<script src="static/js/crm-data.js?v=1218b"></script>
+<script src="static/js/crm-shell.js?v=1218b"></script>
 <script src="static/js/shell.js"></script>
 <script src="static/js/kit-ui.js"></script>
-<script src="static/js/crm-ok.js"></script>
+<script src="static/js/crm-ok.js?v=1218b"></script>
 <script src="static/js/kit-icons.js"></script>
 <script>
   /* itens ainda sem tela: não navegam */
@@ -82,7 +82,7 @@
   function row(o){
     return '<tr class="crm-row" data-n="'+o.n+'">'
       +'<td class="crm-cod">#'+o.n+'</td>'
-      +'<td class="gk-c-title"><div class="crm-cli"><span class="gk-name">'+o.c+'</span>'+(andam(o)?AND:'')+'</div></td>'
+      +'<td class="gk-c-title"><div class="crm-cli"><span class="gk-name">'+o.c+'</span>'+'</div></td>'
       +'<td>'+dt(o.t)+'</td>'
       +'<td class="crm-num">'+kg(o.p)+'</td><td class="crm-num">'+vols(o)+'</td>'
       +'<td class="gk-col-actions"><button class="gk-btn gk-btn-primary gk-btn-sm" type="button"><i data-lucide="truck" class="gk-ic"></i>Expedir</button></td></tr>';
@@ -90,7 +90,7 @@
   function card(o){
     return '<div class="gk-card crm-card" data-n="'+o.n+'">'
       +'<div class="crm-card-h"><b>#'+o.n+'</b><span>'+dt(o.t)+'</span></div>'
-      +'<div class="crm-cli"><span class="crm-card-c">'+o.c+'</span>'+(andam(o)?AND:'')+'</div>'
+      +'<div class="crm-cli"><span class="crm-card-c">'+o.c+'</span>'+'</div>'
       +'<div class="crm-card-p">'+kg(o.p)+' triado – '+vols(o)+(vols(o)===1?' volume':' volumes')+'</div>'
       +'<button class="gk-btn gk-btn-primary" type="button"><i data-lucide="truck" class="gk-ic"></i>Expedir</button></div>';
   }
@@ -157,13 +157,14 @@
     },700);
   });
   /* cabine de leitura: escolhida aqui vale para todas as comandas expedidas */
-  var CABS=[['mercado','Expedição Mercado','8 antenas'],['cliente','Expedição Cliente','8 antenas']], cab=null;
+  var CABS=[['mercado','Expedição Mercado'],['cliente','Expedição Cliente']], cab=null;
   try{ cab=localStorage.getItem('gao_crm_cabine'); }catch(e){}
   function cabL(){ var c=CABS.filter(function(x){ return x[0]===cab; })[0]; $('cabL').textContent=c?c[1]:'Cabine'; }
-  $('cabBox').innerHTML=CABS.map(function(c){ return '<label class="gk-radio"><input type="radio" name="cab" value="'+c[0]+'"><span><b>'+c[1]+'</b><small>'+c[2]+'</small></span></label>'; }).join('');
+  $('cabBox').innerHTML=CABS.map(function(c){ return '<label class="gk-radio"><input type="radio" name="cab" value="'+c[0]+'">'+c[1]+'</label>'; }).join('');
   $('btnCab').addEventListener('click',function(){ $('cabBox').querySelectorAll('input').forEach(function(i){ i.checked=i.value===cab; }); GK.open('ovCab'); });
   $('cabOk').addEventListener('click',function(){ var i=$('cabBox').querySelector('input:checked'); if(!i) return; cab=i.value; try{ localStorage.setItem('gao_crm_cabine',cab); }catch(e){} GK.close('ovCab'); cabL(); });
   cabL();
+  if(!CABS.some(function(c){ return c[0]===cab; })) setTimeout(function(){ $('btnCab').click(); },150);  /* primeira coisa: escolher a cabine */
   hora();
   apply(); GK.popovers();
   try{

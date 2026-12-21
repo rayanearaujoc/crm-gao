@@ -437,9 +437,34 @@
 
   window.GAO = { open:openMenu, close:closeMenu, icons:icons, renderFlow:renderFlow, flowHTML:flowHTML, getTrip:getTrip, setTrip:setTrip, clearTrip:clearTrip, save:save, load:load, remove:remove, shrink:shrink, startCamera:startCamera, truck:TRUCK_SVG };
 
-  if(document.readyState !== 'loading') build();
-  else document.addEventListener('DOMContentLoaded', build);
+  // o estado do menu já veio do <head>/início do body; aqui o body assume e as transições só ligam depois do 1º desenho
+  function revela(){ var h=document.documentElement; h.classList.remove('gao-pre-col'); h.classList.add('gao-ready'); requestAnimationFrame(function(){ requestAnimationFrame(function(){ h.classList.add('gao-anim'); }); }); }
+  function inicia(){ try{ build(); } finally{ revela(); } }
+  if(document.readyState !== 'loading') inicia();
+  else document.addEventListener('DOMContentLoaded', inicia);
 })();
 
 /* ?novo=1 abre o modal de cadastro da tela (usado pelos Primeiros passos do Início) */
 window.addEventListener('load',function(){ if(!/[?&]novo=1/.test(location.search)) return; setTimeout(function(){ var b=document.getElementById('btnNovo')||document.getElementById('btnNova'); if(b) b.click(); try{ history.replaceState(null,'',location.pathname); }catch(e){} },250); });
+
+/* menu recolhido (desktop): ao passar o mouse ele abre por cima da página; ao sair, ou ao escolher um item, volta a ficar recolhido */
+(function(){
+  var B=document.body, peek=false, tOpen=null, tClose=null, lock=false;
+  /* ao escolher um item o menu recolhe e só volta a abrir depois que o mouse sair de cima dele (vale também na página seguinte) */
+  try{ if(sessionStorage.getItem('gao_peek_lock')==='1') lock=true; }catch(x){}
+  function destrava(){ lock=false; try{ sessionStorage.removeItem('gao_peek_lock'); }catch(x){} }
+  function desk(){ return window.matchMedia('(min-width:900px)').matches; }
+  function abre(){ if(lock||peek||!B.classList.contains('gao-col')||!desk()) return; peek=true; B.classList.add('gao-peek'); B.classList.remove('gao-col'); }
+  function fecha(){ if(!peek) return; peek=false; B.classList.add('gao-col'); B.classList.remove('gao-peek'); }
+  document.addEventListener('mouseover',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s) return;
+    clearTimeout(tClose); if(!peek&&!tOpen) tOpen=setTimeout(function(){ tOpen=null; abre(); },120); });
+  document.addEventListener('mouseout',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s) return;
+    if(e.relatedTarget&&s.contains(e.relatedTarget)) return;
+    clearTimeout(tOpen); tOpen=null; clearTimeout(tClose); tClose=setTimeout(fecha,180); destrava(); });
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('.gao-side a.gao-nav'); if(!a||!peek) return;
+    lock=true; try{ sessionStorage.setItem('gao_peek_lock','1'); }catch(x){} clearTimeout(tOpen); tOpen=null; clearTimeout(tClose); fecha(); });
+  /* com o menu aberto pelo mouse, o botão de recolher/expandir fixa o menu aberto */
+  document.addEventListener('click',function(e){ if(!peek) return; var tg=e.target.closest&&e.target.closest('#gaoTg,.gao-burger,.gk-menu-btn'); if(!tg) return;
+    e.stopPropagation(); e.preventDefault(); peek=false; B.classList.remove('gao-peek'); try{ localStorage.setItem('gao_side_collapsed','false'); }catch(x){}
+    if(window.lucide) lucide.createIcons(); },true);
+})();

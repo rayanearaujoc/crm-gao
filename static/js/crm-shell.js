@@ -25,23 +25,6 @@ window.GAO_SHELL={
   user:{name:'Admin', short:'Olá, Admin', role:'admin@gao.com', initials:'AD', photo:''}
 };
 
-/* menu recolhido: ao passar o mouse ele abre por cima da página para escolher; ao sair (ou ao escolher) volta a ficar recolhido */
-(function(){
-  var B=document.body, peek=false, tOpen=null, tClose=null;
-  function desk(){ return window.matchMedia('(min-width:900px)').matches; }
-  function abre(){ if(peek||!B.classList.contains('gao-col')||!desk()) return; peek=true; B.classList.add('crm-peek'); B.classList.remove('gao-col'); }
-  function fecha(){ if(!peek) return; peek=false; B.classList.add('gao-col'); B.classList.remove('crm-peek'); }
-  document.addEventListener('mouseover',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s) return;
-    clearTimeout(tClose); if(!peek&&!tOpen) tOpen=setTimeout(function(){ tOpen=null; abre(); },120); });
-  document.addEventListener('mouseout',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s) return;
-    if(e.relatedTarget&&s.contains(e.relatedTarget)) return;
-    clearTimeout(tOpen); tOpen=null; clearTimeout(tClose); tClose=setTimeout(fecha,180); });
-  /* com o menu aberto pelo mouse, o botão de recolher/expandir fixa o menu aberto */
-  document.addEventListener('click',function(e){ if(!peek) return; var tg=e.target.closest&&e.target.closest('#gaoTg,.gao-burger'); if(!tg) return;
-    e.stopPropagation(); e.preventDefault(); peek=false; B.classList.remove('crm-peek'); try{ localStorage.setItem('gao_side_collapsed','false'); }catch(x){}
-    if(window.lucide) lucide.createIcons(); },true);
-})();
-
 /* abre a página já no estado certo do menu, sem animar a troca */
 requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.classList.remove('crm-noanim'); }); });
 

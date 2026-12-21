@@ -1,6 +1,6 @@
-/* GAO CRM — seletor de data e hora, como no CRM: primeiro o dia, depois a hora.
-   O campo começa vazio. Ao escolher o dia, ele já fica com a hora padrão (00:00) e o seletor passa para Hora e Min;
-   escolher o minuto (ou clicar fora) fecha. Pela data no topo dá para voltar ao calendário.
+/* GAO CRM — seletor de data e hora. O campo começa vazio.
+   Ao escolher o dia, ele já fica com a hora padrão (Início 00:00, Término 23:59) e o seletor fecha.
+   Para mudar a hora, a pessoa abre de novo e usa "Alterar hora" (Hora e Min); escolher o minuto fecha.
    CRM_DTP(root, {value:'AAAA-MM-DDTHH:MM' ou '', horaPadrao:'00:00', onChange:fn}) → {get, set, erro} */
 (function(){
   var MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -18,7 +18,8 @@
     root.innerHTML='<button type="button" class="gk-input crm-dtp-btn"><span class="crm-dtp-v"></span><i data-lucide="calendar" class="gk-ic"></i></button>'
       +'<div class="crm-dtp-pop" hidden>'
       +'<div class="crm-dtp-cal"><div class="crm-dtp-hd"><button type="button" class="gk-btn gk-btn-ghost gk-btn-icon gk-btn-sm" data-m="-1" aria-label="Mês anterior"><i data-lucide="chevron-left" class="gk-ic"></i></button><b class="crm-dtp-mes"></b><button type="button" class="gk-btn gk-btn-ghost gk-btn-icon gk-btn-sm" data-m="1" aria-label="Próximo mês"><i data-lucide="chevron-right" class="gk-ic"></i></button></div>'
-      +'<div class="crm-dtp-sem"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="crm-dtp-dias"></div></div>'
+      +'<div class="crm-dtp-sem"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="crm-dtp-dias"></div>'
+      +'<div class="crm-dtp-ft" hidden><span>Hora:&nbsp;<b class="crm-dtp-hv"></b></span><button type="button" class="crm-dtp-eh">Alterar hora</button></div></div>'
       +'<div class="crm-dtp-hr" hidden><button type="button" class="crm-dtp-volta" aria-label="Voltar ao calendário"><i data-lucide="chevron-left" class="gk-ic"></i><b class="crm-dtp-dia"></b></button>'
       +'<div class="crm-dtp-cols"><div class="crm-dtp-cl"><span class="crm-dtp-ct">Hora</span><div class="crm-dtp-col" data-c="h"></div></div><div class="crm-dtp-cl"><span class="crm-dtp-ct">Min</span><div class="crm-dtp-col" data-c="m"></div></div></div></div>'
       +'</div>';
@@ -46,7 +47,7 @@
         colH.scrollTop=a?Math.max(0,a.offsetTop-colH.offsetTop-8):0; colM.scrollTop=b?Math.max(0,b.offsetTop-colM.offsetTop-8):0; }
     }
     function passo(qual){ vCal.hidden=qual!=='cal'; vHr.hidden=qual!=='hora';
-      if(qual==='cal') cal(); else { root.querySelector('.crm-dtp-dia').textContent=br(dia); marcaHora(true); } }
+      if(qual==='cal'){ cal(); var ft=root.querySelector('.crm-dtp-ft'); ft.hidden=!dia; root.querySelector('.crm-dtp-hv').textContent=hora; } else { root.querySelector('.crm-dtp-dia').textContent=br(dia); marcaHora(true); } }
     function muda(){ txt(); btn.classList.remove('is-error'); if(o.onChange) o.onChange(api.get()); }
     function abre(){ ref=dia?new Date(+dia.slice(0,4),+dia.slice(5,7)-1,1):new Date(); ref.setDate(1);
       pop.hidden=false; root.classList.add('is-open'); passo('cal'); if(window.lucide) lucide.createIcons(); }
@@ -56,9 +57,10 @@
     pop.addEventListener('click',function(e){ e.stopPropagation(); });
     abertos.push(function(e){ if(!pop.hidden&&!root.contains(e.target)) fecha(); });
     root.querySelector('.crm-dtp-hd').addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(!b) return; ref.setMonth(ref.getMonth()+(+b.getAttribute('data-m'))); cal(); });
-    /* 1. o dia: já vale com a hora padrão; segue para a hora */
+    /* 1. o dia: já vale com a hora padrão e fecha */
     root.querySelector('.crm-dtp-dias').addEventListener('click',function(e){ var b=e.target.closest('[data-d]'); if(!b) return;
-      var novo=!dia; dia=b.getAttribute('data-d'); if(novo) hora=HP; muda(); passo('hora'); });
+      var novo=!dia; dia=b.getAttribute('data-d'); if(novo) hora=HP; muda(); fecha(); });
+    root.querySelector('.crm-dtp-eh').addEventListener('click',function(){ passo('hora'); });
     root.querySelector('.crm-dtp-volta').addEventListener('click',function(){ passo('cal'); });
     /* 2. a hora e o minuto */
     colH.addEventListener('click',function(e){ var b=e.target.closest('[data-h]'); if(!b) return; hora=b.getAttribute('data-h')+hora.slice(2); marcaHora(false); muda(); });

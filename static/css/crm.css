@@ -406,18 +406,8 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 /* indicadores: 6 (presentes, horas trabalhadas, kg conferido, triado, expedido, kg/pessoa-hora) */
 .crm-tstats{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 
-/* ===== modo escuro do CRM: cinza neutro (sem o azul-marinho), superfícies separadas pelo tom e não por borda,
-   cores de status e azul dessaturados, texto em cinza claro. Vale só para o CRM; o design system não muda. ===== */
-html:root[data-theme="dark"]{--accent:#4f7fd9;--info-bg:#1f2735;--info-ink:#b9cbef;--coleta:#c9963f;--coleta-ink:#ddb878;--shadow:0 2px 6px -1px rgba(0,0,0,.35);--bg:#141414;--card:#1c1c1c;--row:#242424;--fg:#e2e2e2;--muted:#9a9a9a;--ph:#6b6b6b;--line:#2a2a2a;--line-strong:#3a3a3a;
-  --primary:#4f7fd9;--primary-hover:#6a93e0;--primary-soft:#1f2735;--primary-ink:#b9cbef;--read:#4f7fd9;
-  --ok:#4fa06c;--ok-bg:#1c2a21;--ok-ink:#8cc5a0;--warn:#c9963f;--warn-bg:#2d2618;--warn-ink:#ddb878;--bad:#d46a6a;--bad-bg:#2e1d1d;--bad-ink:#e5a0a0;
-  --shadow-card:none;--shadow-pop:0 8px 24px rgba(0,0,0,.5);--shadow-panel:0 12px 40px rgba(0,0,0,.6)}
-[data-theme="dark"] .gao-side,[data-theme="dark"] .gao-topbar{--sb:#101010;background:#101010;border-color:#232323}
-[data-theme="dark"] .gao-pop{background:#1c1c1c}
-[data-theme="dark"] .gao-nav.active{background:rgba(255,255,255,.06)}
-[data-theme="dark"] .gk-card{border-color:transparent}
+/* modo escuro: segue a paleta do design system (kit.css) */
 [data-theme="dark"] .crm-tstats-in .gk-stat{border-color:transparent!important;background:var(--row)}
-[data-theme="dark"] .gk-h1,[data-theme="dark"] .gk-h2,[data-theme="dark"] .gk-stat-v{font-weight:600}
 .crm-tstats-in .gk-stat{justify-content:flex-start!important;padding-top:var(--space-3)!important}
 .crm-tstats-in .gk-stat-l+.gk-stat-l,.crm-tstats-in #sHrsA,.crm-tstats-in #sHHa{font-size:11px;line-height:15px;white-space:pre-line}
 /* cards de indicadores com a mesma estrutura: rótulo, valor e uma linha de apoio (vazia quando não tem), todos alinhados */
@@ -463,5 +453,56 @@ html:root[data-theme="dark"]{--accent:#4f7fd9;--info-bg:#1f2735;--info-ink:#b9cb
 .crm-scale-tl b{color:var(--fg);font-weight:600}
 .crm-xtop{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5);margin-bottom:var(--space-5)}
 .crm-conf-main>*{min-width:0}
-.crm-x3 .gk-table td.gk-col-actions,.crm-x3 .gk-table th.gk-col-actions{width:152px;min-width:152px;position:static}
+.crm-x3 .gk-table td.gk-col-actions,.crm-x3 .gk-table th.gk-col-actions{width:150px;min-width:150px;position:static}
 .crm-x3 .gk-table td.crm-num{white-space:nowrap}
+/* expedir: etapas do volume (peso, RFID, etiqueta) e link de trocar cabine */
+.crm-link{margin-left:var(--space-2);padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--primary);cursor:pointer}
+.crm-xsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;padding:0;list-style:none}
+.crm-xstep{display:grid;grid-template-columns:20px 1fr;column-gap:var(--space-2);row-gap:2px;align-items:center;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md)}
+.crm-xstep b{font-size:13px;font-weight:600}
+.crm-xstep span:last-child{grid-column:2;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.crm-xstep-ic{grid-row:span 2;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--line-strong);color:#fff}
+.crm-xstep-ic .gk-ic{width:12px;height:12px}
+.crm-xstep.is-ok .crm-xstep-ic{background:var(--ok)}
+.crm-xstep.is-run .crm-xstep-ic{background:var(--primary)}
+.crm-xstep.is-bad .crm-xstep-ic{background:var(--bad)}
+.crm-xstep.is-todo b{color:var(--muted);font-weight:500}
+.crm-bad{color:var(--bad);font-weight:600}
+.crm-rc.crm-rc2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* expedir: ações do volume mais visíveis (operador precisa achar ler RFID e etiqueta) */
+.crm-x3 .gk-act{width:36px!important;height:36px!important;color:var(--fg);border-color:var(--line-strong)}
+.crm-x3 .gk-act .gk-ic{width:16px;height:16px;stroke-width:1.75}
+.crm-x3 .gk-act.is-danger{color:var(--bad)}
+.crm-pcb{border-top:1px solid var(--line);padding:0}
+.crm-pcb .gk-table th:first-child,.crm-pcb .gk-table td:first-child{padding-left:var(--space-6)}
+.crm-pcb .gk-table th:last-child,.crm-pcb .gk-table td:last-child{padding-right:var(--space-6)}
+.crm-pcb tfoot td{border-top:1px solid var(--line)}
+/* volume com peças lidas: chevron expande a linha */
+.crm-x3 .gk-table th.crm-exp-c,.crm-x3 .gk-table td.crm-exp-c{width:48px;padding-right:0!important}
+.crm-exp-tr{cursor:pointer}
+.crm-exp-btn{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--radius-sm);background:none;color:var(--muted);cursor:pointer}
+.crm-exp-btn .gk-ic{width:16px;height:16px;transition:transform .15s}
+.crm-exp-tr.is-open .crm-exp-btn .gk-ic{transform:rotate(90deg)}
+.crm-exp-tr.is-open td{border-bottom-color:transparent}
+.crm-x3 .gk-table tr.crm-exp-row td{height:auto;padding-top:0;padding-bottom:var(--space-4);background:var(--card)}
+.crm-pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--space-2)}
+.crm-pc{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-2) var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);font-size:13px}
+.crm-pc b{font-weight:600;font-variant-numeric:tabular-nums}
+.crm-pct{width:100%;max-width:420px;border-collapse:collapse;font-size:13px;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
+.crm-pct th{height:32px;padding:0 var(--space-3);text-align:left;font-weight:500;color:var(--muted);background:var(--row);border-bottom:1px solid var(--line)}
+.crm-pct td{height:36px;padding:0 var(--space-3);border-bottom:1px solid var(--line)}
+.crm-pct tr:last-child td{border-bottom:0}
+.crm-pct .crm-num{text-align:right;font-variant-numeric:tabular-nums}
+.crm-x3 .gk-table tr.crm-exp-row td{height:36px;padding-top:0;padding-bottom:0;font-size:13px;color:var(--muted);background:var(--card);border-bottom:0}
+.crm-x3 .gk-table tr.crm-exp-row td:nth-child(5){color:var(--fg)}
+.crm-x3 .gk-table tr.crm-exp-row + tr.crm-exp-tr td{border-top:1px solid var(--line)}
+.crm-pend{cursor:pointer}
+.crm-pend td{color:var(--muted)}
+.crm-pend.is-cur td{background:var(--row);color:var(--fg)}
+.crm-x3 .gk-table th,.crm-x3 .gk-table td{padding-left:var(--space-3);padding-right:var(--space-3)}
+/* o kit agora fixa o .gk-page-head sozinho; no CRM quem decide o que fica fixo é o crm-shell (lista: título; detalhe: Voltar; lançar: Cancelar/Salvar) */
+.gpage>.gk-page-head:not(.crm-stick){position:static;top:auto;z-index:auto;background:none;margin:0 0 var(--space-5);padding:0}
+.gpage>.gk-page-head.crm-stick{margin:0 -8px var(--space-5);padding:var(--space-3) 8px}
+.crm-dtp-ft{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-2);padding-top:var(--space-3);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.crm-dtp-ft b{color:var(--fg);font-weight:600}
+.crm-dtp-eh{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--primary);cursor:pointer}
