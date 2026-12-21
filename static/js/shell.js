@@ -456,7 +456,7 @@ window.addEventListener('load',function(){ if(!/[?&]novo=1/.test(location.search
   function desk(){ return window.matchMedia('(min-width:900px)').matches; }
   function abre(){ if(lock||peek||!B.classList.contains('gao-col')||!desk()) return; peek=true; B.classList.add('gao-peek'); B.classList.remove('gao-col'); }
   function fecha(){ if(!peek) return; peek=false; B.classList.add('gao-col'); B.classList.remove('gao-peek'); }
-  document.addEventListener('mouseover',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s) return;
+  document.addEventListener('mouseover',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s){ if(lock) destrava(); return; }  /* a trava (depois de escolher um item) solta assim que o mouse passa pela página */
     clearTimeout(tClose); if(!peek&&!tOpen) tOpen=setTimeout(function(){ tOpen=null; abre(); },120); });
   document.addEventListener('mouseout',function(e){ var s=e.target.closest&&e.target.closest('.gao-side'); if(!s) return;
     if(e.relatedTarget&&s.contains(e.relatedTarget)) return;
