@@ -699,13 +699,15 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 /* estado vazio ocupa o resto da tela */
 .crm-sp-vazio{min-height:max(280px,calc(100vh - 360px));display:flex;align-items:center;justify-content:center}
 .crm-sp-vazio[hidden]{display:none}
-/* telas sem menu lateral: concluir numa barra fixa embaixo */
+/* telas sem menu lateral (tablet em pé, celular): concluir continua no card do topo, fixo logo abaixo da barra */
 @media(max-width:899px){
-  .crm-sp-stk{position:static;box-shadow:var(--shadow-card)}
-  .crm-sp-fim{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;padding:var(--space-3) var(--space-4);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(16,24,40,.06);gap:var(--space-4)}
-  .crm-sp-fim[hidden]{display:none}
-  body.crm-sep-main .gpage{padding-bottom:110px}
+  .crm-sp-stk{top:calc(var(--crumb-h,46px) + 8px)}
   .crm-sp-fim-b .crm-n-hint:empty{display:none}
+  /* categorias em abas: mais respiro e sem a barra de rolagem aparecendo */
+  .crm-sp2-cat{scrollbar-width:none}
+  .crm-sp2-cat::-webkit-scrollbar{display:none}
+  .crm-sp2-cat .crm-sp-c,.crm-sp2-cat .crm-sp-c.is-on{padding:var(--space-5) var(--space-6)}
+  .crm-sp2-cat .crm-sp-c-n{align-items:baseline}
 }
 @media(max-width:640px){
   .crm-sp-sel{flex-direction:column;align-items:stretch}
@@ -755,7 +757,7 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 @media(max-width:899px){
   .crm-kp{left:0;right:0;top:auto;bottom:0;width:auto;height:min(58vh,440px);border-radius:var(--radius-lg) var(--radius-lg) 0 0;z-index:25}
   body.crm-kp-on .gpage{padding-right:16px;padding-bottom:min(58vh,440px)}
-  body.crm-kp-on .crm-sp-fim{display:none}
+
 }
 /* com o teclado aberto: o estoque aparece no próprio teclado, a lista fica mais estreita */
 @media(min-width:900px){
@@ -788,3 +790,4 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 .crm-sp2-r.is-ok .crm-sp2-n>b,.crm-sp2-r.is-ok .crm-sp2-e,.crm-sp2-r.is-ok .crm-sp2-s{color:var(--muted)}
 .crm-sp2-r.is-ok .crm-sp-q{background:var(--row);color:var(--muted)}
 .crm-sp2-r.is-ok.is-edit{background:var(--primary-soft);box-shadow:-16px 0 0 var(--primary-soft),16px 0 0 var(--primary-soft)}
+.crm-sp2-r.is-ok .crm-sp-step .gk-btn{background:transparent;color:var(--muted)}
