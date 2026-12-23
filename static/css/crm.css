@@ -274,7 +274,7 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 .crm-dtp-v.is-ph{color:var(--ph)}
 .crm-dtp.is-open .crm-dtp-btn{border-color:var(--primary)}
 .crm-dtp-btn.is-error{border-color:var(--bad)}
-.crm-dtp-pop{position:absolute;top:calc(100% + 4px);left:0;z-index:60;display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop)}
+.crm-dtp-pop{position:absolute;top:calc(100% + 4px);left:0;z-index:60;display:flex;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
 .crm-dtp-pop[hidden]{display:none}
 .crm-dtp-cal{padding:var(--space-3);width:264px}
 .crm-dtp-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2)}
@@ -738,7 +738,7 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 body.crm-sep-main .gpage>.gk-page-head:not(.crm-stick){position:relative;z-index:7}
 .crm-sp2-r:last-child{border-bottom:0}
 /* teclado numérico do tablet: fixo à direita, abaixo do card de concluir (que continua fixo e visível) */
-.crm-kp{position:fixed;right:var(--space-6);top:var(--sp-top,200px);bottom:var(--space-6);width:300px;z-index:8;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop)}
+.crm-kp{position:fixed;right:var(--space-6);top:var(--sp-top,200px);bottom:var(--space-6);width:300px;z-index:8;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
 .crm-kp[hidden]{display:none}
 .crm-kp-h{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
 .crm-kp-p{display:grid;gap:2px;min-width:0}
@@ -1037,7 +1037,7 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 .crm-sp5 .crm-sp2{margin:0;border-top:1px solid var(--line);border-radius:0 0 var(--radius-lg) var(--radius-lg)}
 .crm-sp5 .crm-sp2[hidden]{display:none}
 .crm-sp5 .crm-sp-vazio{margin:0;border-top:1px solid var(--line);min-height:max(260px,calc(100vh - 420px))}
-.crm-sp5-bar{position:sticky;bottom:var(--space-4);z-index:6;margin-top:var(--space-4);display:flex;align-items:center;gap:var(--space-5);padding:var(--space-3) var(--space-5);box-shadow:var(--shadow-pop)}
+.crm-sp5-bar{position:sticky;bottom:var(--space-6);z-index:6;margin-top:var(--space-4);display:flex;align-items:center;gap:var(--space-5);padding:var(--space-3) var(--space-5);box-shadow:var(--shadow-pop)}
 .crm-sp5-env{flex:0 1 360px;min-width:160px}
 .crm-sp5-env[hidden],.crm-sp5-bar .crm-sp-env[hidden]{display:none}
 .crm-sp5-env .crm-sp-prog{width:auto}
