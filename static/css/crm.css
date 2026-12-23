@@ -735,3 +735,56 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 /* separar: os botões do cabeçalho ficam acima da máscara do card fixo (não cortam) */
 body.crm-sep-main .gpage>.gk-page-head:not(.crm-stick){position:relative;z-index:7}
 .crm-sp2-r:last-child{border-bottom:0}
+/* teclado numérico do tablet: fixo à direita, abaixo do card de concluir (que continua fixo e visível) */
+.crm-kp{position:fixed;right:var(--space-6);top:var(--sp-top,200px);bottom:var(--space-6);width:300px;z-index:8;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop)}
+.crm-kp[hidden]{display:none}
+.crm-kp-h{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
+.crm-kp-p{display:grid;gap:2px;min-width:0}
+.crm-kp-p b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-kp-p span{font-size:12px;color:var(--muted)}
+.crm-kp-v{height:56px;display:flex;align-items:center;justify-content:flex-end;padding:0 var(--space-4);border:1px solid var(--primary);border-radius:var(--radius-md);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.crm-kp-g{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(48px,1fr);gap:var(--space-2);min-height:0}
+.crm-kp-g button{border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--card);font:inherit;font-size:20px;font-weight:600;color:var(--fg);cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.crm-kp-g button:active{background:var(--row)}
+.crm-kp-g [data-k="c"]{font-size:13px;font-weight:500;color:var(--muted)}
+.crm-kp-g .gk-ic{width:20px;height:20px}
+.crm-kp-nx{width:100%;height:52px;justify-content:center}
+body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6))}
+.crm-sp2-r.is-edit{background:var(--primary-soft);box-shadow:-16px 0 0 var(--primary-soft),16px 0 0 var(--primary-soft)}
+.crm-sp2-r.is-edit .crm-sp-q{border-color:var(--primary)}
+@media(max-width:899px){
+  .crm-kp{left:0;right:0;top:auto;bottom:0;width:auto;height:min(58vh,440px);border-radius:var(--radius-lg) var(--radius-lg) 0 0;z-index:25}
+  body.crm-kp-on .gpage{padding-right:16px;padding-bottom:min(58vh,440px)}
+  body.crm-kp-on .crm-sp-fim{display:none}
+}
+/* com o teclado aberto: o estoque aparece no próprio teclado, a lista fica mais estreita */
+@media(min-width:900px){
+  body.crm-kp-on .crm-sp2{grid-template-columns:200px minmax(0,1fr)}
+  body.crm-kp-on .crm-sp2-hd,body.crm-kp-on .crm-sp2-r{grid-template-columns:minmax(0,1fr) 64px 184px;gap:var(--space-4)}
+  body.crm-kp-on .crm-sp2-e,body.crm-kp-on .crm-sp2-hd span:nth-child(2){display:none}
+  body.crm-kp-on .crm-sp2-cat .crm-sp-c-n{flex-direction:column;gap:2px}
+  .crm-kp{width:280px}
+  body.crm-kp-on .gpage{padding-right:calc(280px + var(--space-6) + var(--space-6))}
+}
+/* andamento por produto: barra + "6 de 11" / "Completo"; a linha fica marcada à esquerda */
+.crm-sp2-n{flex-direction:column;align-items:flex-start;gap:6px}
+.crm-sp2-n>b{font-weight:500}
+.crm-sp2-st{display:flex;align-items:center;gap:var(--space-2)}
+.crm-sp2-st:empty{display:none}
+.crm-sp2-bar{width:96px;height:4px;border-radius:var(--radius-full);background:var(--line);overflow:hidden}
+.crm-sp2-bar i{display:block;height:100%;border-radius:inherit;background:var(--primary)}
+.crm-sp2-tx{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
+.crm-sp2-tx .gk-ic{width:14px;height:14px}
+.crm-sp2-r{position:relative}
+.crm-sp2-r.is-parc::before,.crm-sp2-r.is-ok::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--primary)}
+.crm-sp2-r.is-ok::before{background:var(--ok)}
+.crm-sp2-r.is-ok .crm-sp2-bar i{background:var(--ok)}
+.crm-sp2-r.is-ok .crm-sp2-tx{color:var(--ok-ink)}
+.crm-sp2-r.is-parc::before,.crm-sp2-r.is-ok::before{display:none}
+/* sem barra por linha (a do topo já mostra o progresso): só o texto "6 de 13";
+   produto completo sai do foco: linha com fundo, textos apagados e "Completo" */
+.crm-sp2-bar{display:none}
+.crm-sp2-r.is-ok{background:var(--row);box-shadow:-24px 0 0 var(--row),24px 0 0 var(--row)}
+.crm-sp2-r.is-ok .crm-sp2-n>b,.crm-sp2-r.is-ok .crm-sp2-e,.crm-sp2-r.is-ok .crm-sp2-s{color:var(--muted)}
+.crm-sp2-r.is-ok .crm-sp-q{background:var(--row);color:var(--muted)}
+.crm-sp2-r.is-ok.is-edit{background:var(--primary-soft);box-shadow:-16px 0 0 var(--primary-soft),16px 0 0 var(--primary-soft)}
