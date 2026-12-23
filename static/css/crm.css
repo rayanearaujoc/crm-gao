@@ -800,3 +800,85 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 .crm-kp-p .crm-kp-sg{font-size:14px;color:var(--fg)}
 .crm-kp-p .crm-kp-sg b{color:var(--fg)}
 .crm-sp2-r{cursor:pointer}
+/* teclado: altura pelo conteúdo (não estica entre o topo e o fim da tela), preso embaixo à direita;
+   em tela baixa as teclas diminuem e nada se sobrepõe */
+@media(min-width:900px){
+  .crm-kp{top:auto;bottom:var(--space-4);max-height:calc(100vh - var(--sp-top,200px) - var(--space-4));overflow:auto}
+}
+.crm-kp>*{flex:none}
+.crm-kp-g{flex:none;grid-auto-rows:clamp(40px,7.5vh,60px)}
+/* teclado aberto em tela média (menu lateral aberto): categorias viram abas para a lista caber */
+@media(min-width:900px) and (max-width:1279px){
+  body.crm-kp-on .crm-sp2{grid-template-columns:minmax(0,1fr)}
+  body.crm-kp-on .crm-sp2-cat{border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  body.crm-kp-on .crm-sp2-cat::-webkit-scrollbar{display:none}
+  body.crm-kp-on .crm-sp2-catw{position:static;display:flex}
+  body.crm-kp-on .crm-sp2-cat .crm-sp-cat-h{display:none}
+  body.crm-kp-on .crm-sp2-cat #catList{display:flex}
+  body.crm-kp-on .crm-sp2-cat .crm-sp-c,body.crm-kp-on .crm-sp2-cat .crm-sp-c.is-on{width:auto;border-bottom:0;background:none;white-space:nowrap;padding:var(--space-4) var(--space-5)}
+  body.crm-kp-on .crm-sp2-cat .crm-sp-c.is-on{box-shadow:inset 0 -3px 0 var(--primary)}
+  body.crm-kp-on .crm-sp2-cat .crm-sp-c-n{flex-direction:row;gap:var(--space-3);align-items:baseline}
+}
+/* tela baixa: teclado mais compacto para o Próximo sempre caber */
+@media(max-height:760px){
+  .crm-kp{gap:var(--space-2);padding:var(--space-3)}
+  .crm-kp-v{height:44px;font-size:20px}
+  .crm-kp-g{grid-auto-rows:clamp(36px,7vh,52px);gap:6px}
+  .crm-kp-nx{height:44px}
+}
+/* produto completo: linha normal (sem fundo cinza nem textos apagados), só o "Completo" embaixo do nome */
+.crm-sp2-r.is-ok{background:none;box-shadow:none}
+.crm-sp2-r.is-ok .crm-sp2-n>b,.crm-sp2-r.is-ok .crm-sp2-s{color:var(--fg)}
+.crm-sp2-r.is-ok .crm-sp2-e{color:var(--muted)}
+.crm-sp2-r.is-ok .crm-sp-q{background:var(--card);color:var(--fg)}
+.crm-sp2-r.is-ok .crm-sp-step .gk-btn{background:var(--card);color:var(--fg)}
+.crm-sp2-r.is-ok.is-edit{background:var(--primary-soft);box-shadow:-16px 0 0 var(--primary-soft),16px 0 0 var(--primary-soft)}
+.crm-sp2-r.is-ok .crm-sp2-e.is-falta{color:var(--bad-ink)}
+/* teclado ao lado: ocupa a altura disponível (abaixo do card de concluir), teclas maiores; se faltar altura, as teclas diminuem até um mínimo */
+@media(min-width:900px){
+  .crm-kp{top:var(--sp-top,200px);bottom:var(--space-4);max-height:none}
+  .crm-kp-g{flex:1 1 auto;min-height:0;grid-template-rows:repeat(4,minmax(40px,1fr));grid-auto-rows:auto}
+}
+/* card do topo numa linha só: barra menor ao lado do total e do concluir */
+.crm-sp-top>.crm-sp-fim:only-child{flex-wrap:nowrap}
+.crm-sp-top>.crm-sp-fim:only-child .crm-sp-prog{flex:1 1 140px;min-width:120px;max-width:360px}
+/* tablet em pé: teclado também ao lado (não como bottom sheet); bottom sheet só no celular */
+@media(min-width:700px) and (max-width:899px){
+  .crm-kp{left:auto;right:var(--space-4);top:var(--sp-top,200px);bottom:var(--space-4);width:260px;height:auto;border-radius:var(--radius-lg);z-index:25}
+  .crm-kp-g{flex:1 1 auto;min-height:0;grid-template-rows:repeat(4,minmax(40px,1fr));grid-auto-rows:auto}
+  body.crm-kp-on .gpage{padding-right:calc(260px + var(--space-4) + var(--space-4));padding-bottom:var(--space-6)}
+  body.crm-kp-on .crm-sp2-hd,body.crm-kp-on .crm-sp2-r{grid-template-columns:minmax(0,1fr) 56px 168px;gap:var(--space-3)}
+  body.crm-kp-on .crm-sp2-e,body.crm-kp-on .crm-sp2-hd span:nth-child(2){display:none}
+  body.crm-kp-on .crm-sp-step .crm-sp-q{width:72px}
+  body.crm-kp-on .crm-sp-top>.crm-sp-fim:only-child{flex-wrap:wrap}
+  body.crm-kp-on .crm-sp-top>.crm-sp-fim:only-child .crm-sp-prog{flex:1 1 100%;max-width:none}
+}
+/* teclas com altura máxima: o teclado não vira uma coluna de teclas gigantes no tablet em pé */
+@media(min-width:700px){
+  .crm-kp{bottom:auto;max-height:calc(100vh - var(--sp-top,200px) - var(--space-4))}
+  .crm-kp-g{grid-template-rows:repeat(4,minmax(40px,80px))}
+}
+.crm-sp-c-n .crm-sp-c-ok,.crm-sp-c-ok{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ok-ink)}
+.crm-sp-c-ok .gk-ic{width:14px;height:14px}
+/* calculadora em modal (no celular o kit já abre como bottom sheet) */
+.crm-kpm{width:380px;padding:var(--space-5);gap:var(--space-3)}
+.crm-kpm.gk-modal{display:flex;flex-direction:column;max-height:none}
+.crm-kpm .crm-kp-g{flex:none;grid-template-rows:none;grid-auto-rows:clamp(48px,8vh,68px);gap:var(--space-2)}
+.crm-kpm .crm-kp-v{height:56px;font-size:24px}
+.crm-kpm .crm-kp-nx{height:52px}
+.crm-kp-p .crm-kp-ct{font-size:12px;color:var(--muted);margin-bottom:2px}
+.crm-kp-p .crm-kp-ct:empty{display:none}
+@media(max-height:700px){.crm-kpm .crm-kp-g{grid-auto-rows:44px}.crm-kpm{padding:var(--space-4)}}
+@media(max-width:640px){
+  .crm-sp-top>.crm-sp-fim:only-child{flex-wrap:wrap}
+  .crm-sp-top>.crm-sp-fim:only-child .crm-sp-prog{flex:1 1 100%;max-width:none}
+}
+/* calculadora: o nome do produto é o título; sugestão logo abaixo, menor que o nome */
+.crm-kp-p b#kpN{font-size:17px;font-weight:600;white-space:normal}
+.crm-kp-p .crm-kp-sg{font-size:13px;color:var(--fg)}
+.crm-kp-p .crm-kp-sg b{font-size:13px;font-weight:700}
+.crm-kp-p #kpS{margin-top:4px}
+/* categoria completa: só o check e o nome em verde */
+.crm-sp-c.is-ok .crm-sp-c-n b{color:var(--ok-ink)}
+.crm-sp-c-ck{width:16px;height:16px;color:var(--ok-ink);flex:none}
+.crm-sp-c-n b{display:inline-flex;align-items:center;gap:6px}

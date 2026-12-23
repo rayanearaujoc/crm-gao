@@ -39,12 +39,14 @@
   </main>
 
   <!-- teclado numérico do tablet: abre ao tocar na quantidade, sem o teclado do sistema -->
-  <aside class="crm-kp" id="kp" hidden aria-label="Teclado numérico">
-    <div class="crm-kp-h"><div class="crm-kp-p"><b id="kpN"></b><span id="kpS"></span></div><button type="button" class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" id="kpX" aria-label="Fechar teclado"><i data-lucide="x" class="gk-ic"></i></button></div>
-    <div class="crm-kp-v" id="kpV">0</div>
-    <div class="crm-kp-g" id="kpG"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="c" aria-label="Limpar">Limpar</button><button type="button" data-k="0">0</button><button type="button" data-k="b" aria-label="Apagar"><i data-lucide="delete" class="gk-ic"></i></button></div>
-    <button type="button" class="gk-btn gk-btn-primary gk-btn-lg crm-kp-nx" id="kpNx">Próximo<i data-lucide="arrow-down" class="gk-ic"></i></button>
-  </aside>
+  <div class="gk-overlay" id="ovKp"><div class="gk-scrim" data-close="ovKp"></div>
+    <div class="gk-modal crm-kpm" role="dialog" aria-labelledby="kpN">
+      <div class="crm-kp-h"><div class="crm-kp-p"><b id="kpN"></b><span id="kpS"></span></div><button type="button" class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovKp" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="crm-kp-v" id="kpV">0</div>
+      <div class="crm-kp-g" id="kpG"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="c" aria-label="Limpar">Limpar</button><button type="button" data-k="0">0</button><button type="button" data-k="b" aria-label="Apagar"><i data-lucide="delete" class="gk-ic"></i></button></div>
+      <button type="button" class="gk-btn gk-btn-primary gk-btn-lg crm-kp-nx" id="kpNx"><i data-lucide="check" class="gk-ic"></i>Confirmar</button>
+    </div>
+  </div>
 
   <!-- detalhes da comanda -->
   <div class="gk-overlay" id="ovDet"><div class="gk-scrim" data-close="ovDet"></div>
@@ -117,8 +119,8 @@
   function drawCat(){
     $('catList').innerHTML=SP.CAT.map(function(c){
       var L=PR.filter(function(p){ return p.cat===c.id; }), q=L.reduce(function(a,p){ return a+Math.min(Q[p.id]||0,p.sug); },0), sg=soma(L,'sug');  /* mesma conta da barra do topo: enviar a mais não passa da sugestão */
-      return '<button type="button" class="crm-sp-c'+(c.id===cat?' is-on':'')+'" data-c="'+c.id+'"><span class="crm-sp-c-n"><b>'+c.nome+'</b>'+(q?'<span class="crm-sp-c-q">'+n0(q)+' de '+n0(sg)+'</span>':'<span>'+n0(sg)+' sugeridas</span>')+'</span></button>';
-    }).join('');
+      return '<button type="button" class="crm-sp-c'+(c.id===cat?' is-on':'')+(sg&&q>=sg?' is-ok':'')+'" data-c="'+c.id+'"><span class="crm-sp-c-n"><b>'+c.nome+(sg&&q>=sg?'<i data-lucide="check" class="gk-ic crm-sp-c-ck" aria-label="Completo"></i>':'')+'</b>'+(sg&&q>=sg?'':(q?'<span class="crm-sp-c-q">'+n0(q)+' de '+n0(sg)+'</span>':'<span>'+n0(sg)+' sugeridas</span>'))+'</span></button>';
+    }).join(''); GK.icons();
     var all=tot(PR), np=PR.filter(function(p){ return Q[p.id]>0; }).length;
     $('envT').textContent=n0(all)+(all===1?' peça':' peças');
     /* progresso da sugestão: conta até a sugestão de cada produto (enviar a mais não adianta a barra); não bloqueia o concluir */
@@ -156,7 +158,7 @@
   $('catList').addEventListener('click',function(e){ var b=e.target.closest('[data-c]'); if(!b) return; cat=b.getAttribute('data-c'); draw(); });
   $('pBody').addEventListener('click',function(e){
     var m=e.target.closest('[data-m]'), p=e.target.closest('[data-mais]'); if(!m&&!p) return;
-    var id=(m||p).getAttribute(m?'data-m':'data-mais'); poe(id,(Q[id]||0)+(m?-1:1)); $('hint').textContent=''; draw(); if(kid) kpMostra();
+    var id=(m||p).getAttribute(m?'data-m':'data-mais'); poe(id,(Q[id]||0)+(m?-1:1)); $('hint').textContent=''; draw();
     var i=$('pBody').querySelector('[data-p="'+id+'"]'); if(i) i.focus();
   });
   $('pBody').addEventListener('input',function(e){ var i=e.target.closest('[data-p]'); if(!i) return;
@@ -173,22 +175,24 @@
   var TOQUE=matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||/[?&]teclado=1/.test(location.search), kid=null, kNovo=true;
   function travaCampos(){ if(!TOQUE) return; $('pBody').querySelectorAll('[data-p]').forEach(function(i){ i.readOnly=true; i.setAttribute('inputmode','none'); }); }
   function kpMostra(){ var p=PR.filter(function(x){ return x.id===kid; })[0]; if(!p) return;
-    $('kpN').textContent=p.nome; $('kpS').innerHTML='<span class="crm-kp-sg">Sugestão <b>'+(p.sug?n0(p.sug):'–')+'</b></span><span class="crm-kp-es">Estoque '+n0(p.est)+'</span>'; $('kpV').textContent=n0(Q[kid]||0);
+    var L=PR.filter(function(x){ return x.cat===p.cat && x.sug>0; }), fe=L.filter(function(x){ return (Q[x.id]||0)>=x.sug; }).length, cn=(SP.CAT.filter(function(c){ return c.id===p.cat; })[0]||{}).nome||'';
+    $('kpN').textContent=p.nome; $('kpS').innerHTML='<span class="crm-kp-sg">Sugestão <b>'+(p.sug?n0(p.sug):'–')+'</b></span><span class="crm-kp-es">Estoque '+n0(p.est)+'</span>'; $('kpV').textContent=n0(kv);
     $('pBody').querySelectorAll('.crm-sp2-r').forEach(function(r){ r.classList.toggle('is-edit',!!r.querySelector('[data-p="'+kid+'"]')); }); }
-  function kpAbre(id){ kid=id; kNovo=true; $('kp').hidden=false; document.body.classList.add('crm-kp-on'); kpMostra();
-    var r=$('pBody').querySelector('[data-p="'+id+'"]'); if(r){ var b=r.getBoundingClientRect(), top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sp-top'))||200; if(b.top<top||b.bottom>innerHeight-24) r.closest('.crm-sp2-r').scrollIntoView({block:'center',behavior:'smooth'}); } }
-  function kpFecha(){ kid=null; $('kp').hidden=true; document.body.classList.remove('crm-kp-on'); $('pBody').querySelectorAll('.is-edit').forEach(function(r){ r.classList.remove('is-edit'); }); }
-  function kpPoe(v){ poe(kid,v); $('hint').textContent=''; var y=scrollY; draw(); scrollTo(0,y); kpMostra(); }
+  var kv=0;  /* valor digitado no modal, ainda não gravado */
+  function kpAbre(id){ kid=id; kNovo=true; kv=Q[id]||0; if(!$('ovKp').classList.contains('is-open')) GK.open('ovKp'); kpMostra(); }
+
+  function kpFecha(){ kid=null; GK.close('ovKp'); $('pBody').querySelectorAll('.is-edit').forEach(function(r){ r.classList.remove('is-edit'); }); }
+  function kpPoe(v){ kv=v; $('kpV').textContent=n0(kv); }
   /* tocar em qualquer parte da linha (nome, números ou campo) abre o teclado daquele produto; o − e o + continuam fazendo só o ajuste */
   $('pBody').addEventListener('click',function(e){ var r=e.target.closest('.crm-sp2-r'); if(!r||e.target.closest('[data-m],[data-mais]')) return;
     var i=r.querySelector('[data-p]'); if(!i) return;
     if(TOQUE){ i.blur(); kpAbre(i.getAttribute('data-p')); } else if(e.target!==i){ i.focus(); } });
-  $('kpG').addEventListener('click',function(e){ var b=e.target.closest('[data-k]'); if(!b||!kid) return; var k=b.getAttribute('data-k'), v=String(Q[kid]||'');
+  $('kpG').addEventListener('click',function(e){ var b=e.target.closest('[data-k]'); if(!b||!kid) return; var k=b.getAttribute('data-k'), v=String(kv||'');
     if(k==='c') v=''; else if(k==='b') v=kNovo?'':v.slice(0,-1); else v=(kNovo?'':v)+k;  /* o primeiro número digitado substitui o valor */
     kNovo=false; kpPoe(+(v.slice(0,5)||0)); });
-  $('kpNx').addEventListener('click',function(){ if(!kid) return; var all=[].slice.call($('pBody').querySelectorAll('[data-p]')).map(function(i){ return i.getAttribute('data-p'); }), k=all.indexOf(kid);
-    if(all[k+1]) kpAbre(all[k+1]); else kpFecha(); });
-  $('kpX').addEventListener('click',kpFecha);
+  /* Confirmar grava e fecha: a pessoa escolhe o próximo produto na lista */
+  $('kpNx').addEventListener('click',function(){ if(!kid) return; poe(kid,kv); $('hint').textContent=''; var y=scrollY; draw(); scrollTo(0,y); kpFecha(); });
+  $('ovKp').addEventListener('click',function(e){ if(e.target.closest('[data-close="ovKp"]')) kpFecha(); });
   $('catList').addEventListener('click',function(){ if(kid) kpFecha(); });
 
   /* ---------- observações e detalhes: mesmos da triagem e da expedição ---------- */
