@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Ver separação</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css?v=1223a">
+<link rel="stylesheet" href="static/css/gestor.css?v=1223a">
+<link rel="stylesheet" href="static/css/kit.css?v=1223a">
+<link rel="stylesheet" href="static/css/crm.css?v=1223a">
+</head>
+<body data-page="separacao" class="crm-detail crm-va">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
+  <main class="gpage">
+    <div class="gk-subhead"><a class="gk-btn gk-btn-secondary gk-back" id="voltar" href="separacao-historico.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="gk-stack" style="gap:var(--space-5)">
+      <div class="gk-card"><div class="gk-card-body">
+        <div class="gk-pstrip">
+          <div style="min-width:0">
+            <div class="crm-hname"><h2 class="gk-h2" id="hCli"></h2><span id="hSt"></span></div>
+            <div class="gk-hdr-meta" style="margin-top:6px"><span>Separação:&nbsp;</span><b id="hId"></b><span class="gk-sep"></span><span>Data:&nbsp;</span><b id="hDt"></b><span class="gk-sep"></span><span>Gaiolas:&nbsp;</span><b id="hGai"></b><span class="gk-sep"></span><span>Peças:&nbsp;</span><b id="hPc"></b><span class="gk-sep"></span><span>Comanda:&nbsp;</span><b id="hCom"></b></div>
+          </div>
+          <div class="gk-actions crm-hact" style="margin-left:auto"><button class="gk-btn gk-btn-secondary gk-btn-sm" id="btnCan" type="button" hidden><i data-lucide="ban" class="gk-ic"></i>Cancelar separação</button></div>
+        </div>
+      </div></div>
+      <section class="gk-card gk-table-wrap">
+        <table class="gk-table is-compact is-light crm-tprod">
+          <colgroup><col style="width:25%"><col><col style="width:20%"></colgroup>
+          <thead id="thP"><tr><th data-s="cat" data-l="Categoria"></th><th data-s="nome" data-l="Produto"></th><th data-s="q" data-l="Qtd. enviada"></th></tr></thead>
+          <tbody id="pBody"></tbody>
+        </table>
+      </section>
+    </div>
+    <div class="gk-empty" id="nf" hidden><i data-lucide="search" class="gk-ic"></i><b>Separação não encontrada</b></div>
+  </main>
+
+  <!-- cancelar separação -->
+  <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
+    <div class="gk-modal crm-cm" role="alertdialog" aria-labelledby="xT"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="ban" class="gk-ic"></i></div><h2 class="gk-h2" id="xT">Cancelar separação?</h2><p class="crm-mp">As gaiolas deixam de estar prontas para a expedição.</p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Voltar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="ban" class="gk-ic"></i>Cancelar separação</button></div></div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js?v=1223a"></script>
+<script src="static/js/crm-prod.js?v=1223a"></script>
+<script src="static/js/crm-sep.js?v=1223a"></script>
+<script src="static/js/crm-shell.js?v=1223a"></script>
+<script src="static/js/shell.js?v=1223a"></script>
+<script src="static/js/kit-ui.js?v=1223a"></script>
+<script src="static/js/crm-ok.js?v=1223a"></script>
+<script src="static/js/kit-icons.js?v=1223a"></script>
+<script>
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
+</script>
+<script>
+(function(){
+  var P=window.CRM_PROD, SP=window.CRM_SEP, $=function(i){ return document.getElementById(i); };
+  var id=new URLSearchParams(location.search).get('id'), s=SP.get(id);
+  if(!s){ document.querySelector('.gk-stack').hidden=true; $('nf').hidden=false; GK.icons(); return; }
+  var z=function(x){ return ('0'+x).slice(-2); }, d=new Date(s.dt);
+  var n0=function(v){ return (+v).toLocaleString('pt-BR'); };
+  function cab(){
+    $('hCli').textContent=s.cli; $('hSt').innerHTML=SP.badge(s.st); $('hId').textContent=s.id;
+    $('hDt').textContent=z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes());
+    $('hGai').textContent=s.gai; $('hPc').textContent=n0(SP.pecas(s)); $('hCom').textContent=s.com?'#'+s.com:'—';
+    $('btnCan').hidden=s.st!=='pronta';
+  }
+  var PR=SP.produtos(s.cli), CN={}; SP.CAT.forEach(function(c){ CN[c.id]=c.nome; });
+  var L=PR.filter(function(p){ return s.q[p.id]>0; }).map(function(p){ return {cat:CN[p.cat],nome:p.nome,q:s.q[p.id]}; });
+  var SORT={k:'cat',d:'asc'};
+  function draw(){ $('pBody').innerHTML=P.ordena(L,SORT,function(r,k){ return r[k]; }).map(function(r){ return '<tr><td>'+r.cat+'</td><td><div class="gk-cell-main"><div class="gk-name">'+r.nome+'</div></div></td><td class="crm-tnum">'+n0(r.q)+'</td></tr>'; }).join(''); GK.icons(); }
+  P.sortHeads($('thP'),SORT,draw);
+  $('btnCan').addEventListener('click',function(){ GK.open('ovX'); });
+  $('xOk').addEventListener('click',function(){ SP.muda(s.id,function(x){ x.st='cancelada'; }); s.st='cancelada'; GK.close('ovX'); cab(); CRM_OK('Separação cancelada',s.cli+' – '+s.gai+(s.gai===1?' gaiola':' gaiolas')); });
+  cab(); draw(); GK.popovers();
+})();
+  /* veio da fila (separador) ou do histórico (gestor): o Voltar leva de onde veio */
+  if(new URLSearchParams(location.search).get('de')==='fila') document.getElementById('voltar').href='separacao.html';
+</script>
+</body>
+</html>

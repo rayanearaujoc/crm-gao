@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Separação</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css?v=1223a">
+<link rel="stylesheet" href="static/css/gestor.css?v=1223a">
+<link rel="stylesheet" href="static/css/kit.css?v=1223a">
+<link rel="stylesheet" href="static/css/crm.css?v=1223a">
+</head>
+<body data-page="separacao" class="crm-detail crm-va crm-sep-main">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
+  <main class="gpage">
+    <div class="gk-subhead"><a class="gk-btn gk-btn-secondary gk-back" href="separacao.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="gk-page-head"><div><h1 class="gk-h1"><span id="hCli"></span><span class="gk-h1-n" id="hNum"></span></h1></div>
+      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnObs"><i data-lucide="message-square" class="gk-ic"></i>Observações</button><button class="gk-btn gk-btn-secondary" type="button" id="btnDet"><i data-lucide="panel-right" class="gk-ic"></i>Detalhes</button></div></div>
+
+    <!-- andamento + concluir (fixo ao rolar) -->
+    <div class="gk-card crm-lsec crm-sp-stk"><div class="gk-card-body crm-sp-top">
+      <div class="crm-sp-fim" id="env">
+        <div class="crm-sp-prog" aria-live="polite"><div class="crm-sp-prog-l"><span>Sugestão</span><span><b id="prgN">0</b> de <span id="prgT">0</span> peças</span></div><div class="crm-sp-prog-b"><i id="prgB"></i></div></div>
+        <div class="crm-sp-env"><span class="gk-caption">A enviar</span><b id="envT">0 peças</b></div>
+        <div class="crm-sp-fim-b"><button class="gk-btn gk-btn-primary gk-btn-lg" id="btnFin" type="button"><i data-lucide="check" class="gk-ic"></i>Concluir separação</button><span class="gk-caption crm-n-hint" id="hint"></span></div>
+      </div>
+    </div></div>
+
+    <!-- categorias + produtos (números do estoque) -->
+    <div class="gk-card crm-sp2" id="sp">
+      <aside class="crm-sp2-cat"><div class="crm-sp2-catw"><div class="crm-sp-cat-h"><b>Categorias</b></div><div id="catList"></div></div></aside>
+      <section class="crm-sp2-prod">
+        <div class="crm-sp2-hd"><span>Produto</span><span>Estoque</span><span>Sugestão</span><span>Enviar</span></div>
+        <div id="pBody"></div>
+        <div class="gk-empty" id="pEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhum produto nesta categoria</b></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- detalhes da comanda -->
+  <div class="gk-overlay" id="ovDet"><div class="gk-scrim" data-close="ovDet"></div>
+    <aside class="gk-drawer is-lg" role="dialog" aria-labelledby="detT">
+      <div class="gk-drawer-head"><h2 class="gk-h2" id="detT"></h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovDet" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-drawer-body crm-det" id="detB"></div>
+      <div class="gk-drawer-foot"><button class="gk-btn gk-btn-ghost" data-close="ovDet">Fechar</button></div>
+    </aside>
+  </div>
+
+  <!-- observações -->
+  <div class="gk-overlay" id="ovObs"><div class="gk-scrim" data-close="ovObs"></div>
+    <div class="gk-modal is-form" role="dialog" aria-labelledby="obsT">
+      <div class="gk-modal-head"><div class="gk-modal-title"><span class="gk-title-ic"><i data-lucide="message-square" class="gk-ic"></i></span><h2 class="gk-h2" id="obsT">Observações</h2></div><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovObs" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-field"><label class="gk-label" for="obsTx">Observação da comanda</label><textarea class="gk-textarea" id="obsTx" rows="4" placeholder="Ex.: faltou estoque de avental G"></textarea></div></div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovObs">Cancelar</button><button class="gk-btn gk-btn-primary" id="obsOk">Salvar</button></div>
+    </div>
+  </div>
+
+  <!-- concluir separação -->
+  <div class="gk-overlay" id="ovF"><div class="gk-scrim" data-close="ovF"></div>
+    <div class="gk-modal is-form" role="dialog" aria-labelledby="fT">
+      <div class="gk-modal-head"><h2 class="gk-h2" id="fT">Concluir separação</h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovF" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)">
+        <dl class="gk-mfacts" id="fF" style="margin-bottom:var(--space-5)"></dl>
+        <div class="gk-field" id="fGai"><label class="gk-label" for="gai">Gaiolas montadas</label><input class="gk-input" id="gai" inputmode="numeric" placeholder="0" style="max-width:160px"><span class="gk-help" id="gaiErr" hidden>Informe quantas gaiolas foram montadas</span></div>
+        <p class="gk-caption" style="margin-top:var(--space-3)">Depois de concluída, a separação não pode ser editada.</p>
+      </div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovF">Cancelar</button><button class="gk-btn gk-btn-primary" id="fOk"><i data-lucide="check" class="gk-ic"></i>Concluir separação</button></div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js?v=1223a"></script>
+<script src="static/js/crm-prod.js?v=1223a"></script>
+<script src="static/js/crm-sep.js?v=1223a"></script>
+<script src="static/js/crm-shell.js?v=1223a"></script>
+<script src="static/js/shell.js?v=1223a"></script>
+<script src="static/js/kit-ui.js?v=1223a"></script>
+<script src="static/js/crm-ok.js?v=1223a"></script>
+<script src="static/js/kit-icons.js?v=1223a"></script>
+<script>
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
+</script>
+<script>
+(function(){
+  var P=window.CRM_PROD, SP=window.CRM_SEP, $=function(i){ return document.getElementById(i); };
+  var n0=function(v){ return (+v).toLocaleString('pt-BR'); };
+  var z=function(x){ return ('0'+x).slice(-2); };
+  var dh=function(t){ var d=new Date(t); return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); };
+  /* a separação é de uma comanda (escolhida na lista); a etapa é só informativa */
+  var com=+new URLSearchParams(location.search).get('com'), ETAPAS=[['CRM_Q','Conferência'],['CRM_T','Triagem'],['CRM_X','Expedição']], o=null, etapa='';
+  ETAPAS.forEach(function(e){ (window[e[0]]||[]).forEach(function(x){ if(x.n===com){ o=x; etapa=e[1]; } }); });
+  if(!o){ location.replace('separacao.html'); return; }
+  var feita=SP.todas().filter(function(x){ return x.com===com && x.st!=='cancelada'; })[0];
+  if(feita){ location.replace('separacao-ver.html?de=fila&id='+feita.id); return; }
+  var cli=o.c, PR=SP.produtos(cli), Q={}, cat=SP.CAT[0].id;
+  $('hCli').textContent=cli; $('hNum').textContent='#'+com; document.title='GAO CRM · Separação #'+com;
+  /* salva sozinho o que foi preenchido (sem botão nem status): se a pessoa sair, volta como deixou */
+  var RK='gao_crm_sep_rasc_c'+com;
+  try{ Q=JSON.parse(sessionStorage.getItem(RK)||'{}')||{}; }catch(e){ Q={}; }
+  function guarda(){ try{ if(Object.keys(Q).length) sessionStorage.setItem(RK,JSON.stringify(Q)); else sessionStorage.removeItem(RK); }catch(e){} }
+  var c0=SP.CAT.filter(function(c){ return PR.some(function(p){ return p.cat===c.id && p.sug>0; }); })[0]; cat=c0?c0.id:SP.CAT[0].id;
+  /* categorias fixas logo abaixo do card de andamento (que também fica fixo) */
+  function topo(){ var k=document.querySelector('.crm-sp-stk'); if(!k) return; var r=getComputedStyle(k).position==='sticky'?(parseFloat(getComputedStyle(k).top)||0)+k.offsetHeight+20:16; document.documentElement.style.setProperty('--sp-top',r+'px'); }
+  window.addEventListener('resize',topo); setTimeout(topo,0);
+
+  var tot=function(L){ return L.reduce(function(a,p){ return a+(Q[p.id]||0); },0); };
+  var soma=function(L,k){ return L.reduce(function(a,p){ return a+p[k]; },0); };
+  function drawCat(){
+    $('catList').innerHTML=SP.CAT.map(function(c){
+      var L=PR.filter(function(p){ return p.cat===c.id; }), q=tot(L), sg=soma(L,'sug');
+      return '<button type="button" class="crm-sp-c'+(c.id===cat?' is-on':'')+'" data-c="'+c.id+'"><span class="crm-sp-c-n"><b>'+c.nome+'</b>'+(q?'<span class="crm-sp-c-q">'+n0(q)+' de '+n0(sg)+'</span>':'<span>'+n0(sg)+' sugeridas</span>')+'</span></button>';
+    }).join('');
+    var all=tot(PR), np=PR.filter(function(p){ return Q[p.id]>0; }).length;
+    $('envT').textContent=n0(all)+(all===1?' peça':' peças');
+    /* progresso da sugestão: conta até a sugestão de cada produto (enviar a mais não adianta a barra); não bloqueia o concluir */
+    var sg=soma(PR,'sug'), at=PR.reduce(function(a,p){ return a+Math.min(Q[p.id]||0,p.sug); },0), pc=sg?Math.round(at/sg*100):0;
+    $('prgN').textContent=n0(at); $('prgT').textContent=n0(sg); $('prgB').style.width=pc+'%'; $('prgB').classList.toggle('is-ok',sg>0&&at>=sg); 
+  }
+  function linha(p){
+    var q=Q[p.id]||0, ok=p.sug>0&&q>=p.sug;  /* completou a sugestão: check ao lado do nome */
+    return '<div class="crm-sp2-r"><span class="crm-sp2-n">'+p.nome+(ok?'<i data-lucide="circle-check" class="gk-ic crm-sp-ok" aria-label="Sugestão completa"></i>':'')+'</span>'
+      +'<span class="crm-sp2-e'+(p.est<p.sug?' is-falta':'')+'"><span class="crm-sp2-lb">Estoque </span>'+n0(p.est)+'</span>'
+      +'<span class="crm-sp2-s"><span class="crm-sp2-lb">Sugestão </span>'+(p.sug?n0(p.sug):'<span class="gk-muted">–</span>')+'</span>'
+      +'<div class="crm-sp-step"><button type="button" class="gk-btn gk-btn-secondary gk-btn-icon" data-m="'+p.id+'" aria-label="Menos"'+(q?'':' disabled')+'><i data-lucide="minus" class="gk-ic"></i></button>'
+      +'<input class="gk-input crm-sp-q" data-p="'+p.id+'" inputmode="numeric" value="'+(q||'')+'" placeholder="0" aria-label="Enviar '+p.nome+'">'
+      +'<button type="button" class="gk-btn gk-btn-secondary gk-btn-icon" data-mais="'+p.id+'" aria-label="Mais"><i data-lucide="plus" class="gk-ic"></i></button></div></div>';
+  }
+  function drawTab(){
+    var c=SP.CAT.filter(function(x){ return x.id===cat; })[0], L=PR.filter(function(p){ return p.cat===cat; });
+    var V=L;  /* todos os produtos da categoria; os sem sugestão vão para o fim */
+    V=V.slice().sort(function(a,b){ return b.sug-a.sug||a.nome.localeCompare(b.nome,'pt-BR'); });
+    $('pBody').innerHTML=V.map(linha).join('');
+    $('pEmpty').hidden=V.length>0;
+    GK.icons();
+  }
+  function draw(){ drawCat(); drawTab(); }
+  function poe(id,v){ v=Math.max(0,Math.min(99999,v|0)); if(v) Q[id]=v; else delete Q[id]; guarda(); }
+
+  $('catList').addEventListener('click',function(e){ var b=e.target.closest('[data-c]'); if(!b) return; cat=b.getAttribute('data-c'); draw(); });
+  $('pBody').addEventListener('click',function(e){
+    var m=e.target.closest('[data-m]'), p=e.target.closest('[data-mais]'); if(!m&&!p) return;
+    var id=(m||p).getAttribute(m?'data-m':'data-mais'); poe(id,(Q[id]||0)+(m?-1:1)); $('hint').textContent=''; draw();
+    var i=$('pBody').querySelector('[data-p="'+id+'"]'); if(i) i.focus();
+  });
+  $('pBody').addEventListener('input',function(e){ var i=e.target.closest('[data-p]'); if(!i) return;
+    var v=i.value.replace(/\D/g,'').slice(0,5); i.value=v; poe(i.getAttribute('data-p'),+v);
+    i.parentNode.querySelector('[data-m]').disabled=!(+v); drawCat(); $('hint').textContent='';
+    var p=PR.filter(function(x){ return x.id===i.getAttribute('data-p'); })[0], b=i.closest('.crm-sp2-r').querySelector('.crm-sp2-n'), ok=p.sug>0&&+v>=p.sug, ic=b.querySelector('.crm-sp-ok');
+    if(ok&&!ic){ b.insertAdjacentHTML('beforeend','<i data-lucide="circle-check" class="gk-ic crm-sp-ok" aria-label="Sugestão completa"></i>'); GK.icons(); } else if(!ok&&ic) ic.remove(); });
+  /* Enter passa para o próximo produto (digitar em sequência, sem mouse) */
+  $('pBody').addEventListener('keydown',function(e){ if(e.key!=='Enter') return; var i=e.target.closest('[data-p]'); if(!i) return; e.preventDefault();
+    var all=[].slice.call($('pBody').querySelectorAll('[data-p]')), k=all.indexOf(i); if(all[k+1]){ all[k+1].focus(); } });
+  $('pBody').addEventListener('focusin',function(e){ var i=e.target.closest('[data-p]'); if(i) setTimeout(function(){ i.select(); },0); });
+
+  /* ---------- observações e detalhes: mesmos da triagem e da expedição ---------- */
+  var esc=function(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var OK='gao_crm_sep_obs_'+com, obs=''; try{ obs=sessionStorage.getItem(OK)||''; }catch(e){}
+  $('btnObs').addEventListener('click',function(){ $('obsTx').value=obs; GK.open('ovObs'); setTimeout(function(){ $('obsTx').focus(); },50); });
+  $('obsOk').addEventListener('click',function(){ obs=$('obsTx').value.trim(); try{ sessionStorage.setItem(OK,obs); }catch(e){} GK.close('ovObs'); GK.toast('Observação salva'); });
+  var H=3600000, MOT='Evandro Lima', T=o.t, ix={'Conferência':3,'Triagem':4,'Expedição':5}[etapa];
+  var FLOW=[['Aguardando Coleta',cli,T-27*H],['Coleta Realizada',MOT,T-4.5*H],['Entregue na Lavanderia',MOT,T-3.5*H],['Conferência Realizada','Fenix Área Suja',T],['Triagem Realizada','',T+2*H],['Expedição Realizada'],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];
+  var ROTA={hospitalar:'Rota Hospitalar',interativa:'Rota Interativa',gao:'GAO',laticinio:'Laticínio',hotel:'Rota Hotel',itumbiara:'Rota Itumbiara',rioverde:'Rota Rio Verde',montesbelos:'Rota São Luís Montes Belos'};
+  function gai(id,title,meta,body,open){ return '<div class="gk-gai'+(open?' is-open':'')+'" id="'+id+'"><button type="button" class="gk-gai-h"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+title+'</b>'+(meta?'<span>'+meta+'</span>':'')+'</button><div class="gk-gai-l">'+body+'</div></div>'; }
+  function drawDet(){
+    $('detT').textContent='Comanda #'+com;
+    var tl='<ol class="gk-flows">'+FLOW.map(function(f,i){ var c=i<ix?'is-done':(i===ix?'is-now':'is-todo');  /* etapa atual da comanda em andamento */
+      return '<li class="gk-flow '+c+'"><span class="gk-flow-ic">'+(c==='is-done'?'<i data-lucide="check" class="gk-ic"></i>':'')+'</span><div class="gk-flow-b"><div><b>'+f[0]+'</b>'+(f[1]&&c!=='is-todo'?'<span>'+esc(f[1])+'</span>':'')+'</div>'+(f[2]&&c==='is-done'?'<em>'+dh(f[2])+'</em>':'')+'</div></li>'; }).join('')+'</ol>';
+    var dados='<dl class="gk-mfacts"><div><dt>Cliente</dt><dd>'+esc(cli)+'</dd></div><div><dt>Rota</dt><dd>'+esc(ROTA[o.r]||'–')+'</dd></div>'
+      +'<div><dt>Etapa</dt><dd>'+etapa+'</dd></div><div><dt>Data</dt><dd>'+dh(o.t)+'</dd></div>'
+      +'<div class="is-wide"><dt>Observações</dt><dd>'+(obs?esc(obs):'Sem observações')+'</dd></div></dl>';
+    $('detB').innerHTML=gai('dTl','Linha do tempo',etapa,tl,true)+gai('dDa','Dados da comanda','',dados,false);
+    GK.icons();
+  }
+  $('detB').addEventListener('click',function(e){ var h=e.target.closest('.gk-gai-h'); if(h) h.parentNode.classList.toggle('is-open'); });
+  $('btnDet').addEventListener('click',function(){ drawDet(); GK.open('ovDet'); });
+
+  /* concluir: confirma as quantidades e informa quantas gaiolas foram montadas */
+  $('btnFin').addEventListener('click',function(){
+    var all=tot(PR); if(!all){ $('hint').textContent='Informe a quantidade a enviar'; return; }
+    var np=PR.filter(function(p){ return Q[p.id]>0; }).length;
+    $('fF').innerHTML='<div><dt>Cliente</dt><dd>'+cli+'</dd></div><div><dt>Comanda</dt><dd>'+com+'</dd></div><div><dt>Peças</dt><dd>'+n0(all)+'</dd></div><div><dt>Produtos</dt><dd>'+np+'</dd></div>';
+    $('gai').value=''; $('fGai').classList.remove('is-error'); $('gaiErr').hidden=true; GK.open('ovF'); setTimeout(function(){ $('gai').focus(); },50);
+  });
+  $('gai').addEventListener('input',function(){ this.value=this.value.replace(/\D/g,'').slice(0,2); $('fGai').classList.remove('is-error'); $('gaiErr').hidden=true; });
+  $('gai').addEventListener('keydown',function(e){ if(e.key==='Enter') $('fOk').click(); });
+  $('fOk').addEventListener('click',function(){
+    var g=+$('gai').value; if(!g){ $('fGai').classList.add('is-error'); $('gaiErr').hidden=false; return; }
+    var s=SP.nova({cli:cli,com:com,dt:Date.now(),gai:g,q:Q,st:'pronta'}); try{ sessionStorage.removeItem(RK); }catch(e){}
+    GK.close('ovF');
+    CRM_OK('Separação concluída',cli+' – '+g+(g===1?' gaiola':' gaiolas')+' – '+n0(SP.pecas(s))+' peças','separacao.html');
+  });
+  draw();
+  GK.popovers();
+})();
+</script>
+</body>
+</html>

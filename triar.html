@@ -6,10 +6,10 @@
 <title>GAO CRM · Triar comanda</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<link rel="stylesheet" href="static/css/app.css?v=1221a">
-<link rel="stylesheet" href="static/css/gestor.css?v=1221a">
-<link rel="stylesheet" href="static/css/kit.css?v=1221a">
-<link rel="stylesheet" href="static/css/crm.css?v=1221a">
+<link rel="stylesheet" href="static/css/app.css?v=1223a">
+<link rel="stylesheet" href="static/css/gestor.css?v=1223a">
+<link rel="stylesheet" href="static/css/kit.css?v=1223a">
+<link rel="stylesheet" href="static/css/crm.css?v=1223a">
 </head>
 <body data-page="triagem" class="crm-detail crm-va">
 <script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
@@ -106,12 +106,12 @@
     c.toggle('crm-vb',b); c.toggle('crm-va',!b); var x=document.getElementById(b?'backA':'backB'); if(x) x.remove(); })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
-<script src="static/js/crm-data.js?v=1221a"></script>
-<script src="static/js/crm-shell.js?v=1221a"></script>
-<script src="static/js/shell.js?v=1221a"></script>
-<script src="static/js/kit-ui.js?v=1221a"></script>
-<script src="static/js/crm-ok.js?v=1221a"></script>
-<script src="static/js/kit-icons.js?v=1221a"></script>
+<script src="static/js/crm-data.js?v=1223a"></script>
+<script src="static/js/crm-shell.js?v=1223a"></script>
+<script src="static/js/shell.js?v=1223a"></script>
+<script src="static/js/kit-ui.js?v=1223a"></script>
+<script src="static/js/crm-ok.js?v=1223a"></script>
+<script src="static/js/kit-icons.js?v=1223a"></script>
 <script>
   document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
 </script>
@@ -130,7 +130,7 @@
   var RC0=['Cirúrgico','Industrial Colorido','Cobertor','Toalha','Lençol Hotel','Piso','Toalha Preta','Lençol Hospitalar Leve','Lixo','Industrial Branco','Privativo','Capote','Enxoval Variado','Lençol Hospitalar Pesado','Fronha','Duvet','Manta Piquet','Traçado Branco','Degoma'];
   /* item: só os itens do contrato do cliente, na ordem do cadastro; Lixo só quando o contrato tem controle de lixo; com um item só, ele já vem marcado */
   var RC=RC0.filter(function(r){ return (o.it||RC0).indexOf(r)>=0 || (r==='Lixo' && o.lx); });
-  var FX=[98,102];   /* faixa aceita: triado entre 98% e 102% do conferido */
+  var FX=[90,105];   /* faixa aceita: triado entre 90% e 105% do conferido (na triagem sai lixo e o que não é da comanda, então o triado costuma ficar abaixo) */
 
   var kg=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var z=function(x){ return ('0'+x).slice(-2); };
@@ -294,7 +294,7 @@
   });
   $('xOk').addEventListener('click',function(){ if(del<0) return; if(ed>=0) sairEdicao(); S.w.splice(del,1); save(); GK.close('ovX'); GK.toast('Pesagem excluída'); del=-1; drawAll(); });
 
-  /* ---------- resumo: triado x conferido (faixa 98% a 102%), lixo e por item ---------- */
+  /* ---------- resumo: triado x conferido (faixa 90% a 105%), lixo e por item ---------- */
   var finTried=false;
   function pend(){
     var t=tot(), p=t/o.p*100, out=[];
@@ -310,11 +310,11 @@
     $('sConf').textContent='Conferido '+kg(o.p)+' kg';
     /* barra + uma linha: enche até o mínimo da faixa (azul), verde dentro da faixa, laranja acima; a faixa em kg fica no hover */
     var lo=o.p*FX[0]/100, hi=o.p*FX[1]/100, ok=t>=lo&&t<=hi, acima=t>hi;
-    var cls=ok?'is-ok':(acima?'is-warn':''), w=Math.min(100,p/110*100);
+    var ESC=115, cls=ok?'is-ok':(acima?'is-warn':''), w=Math.min(100,p/ESC*100);
     var st=ok?['Dentro da faixa','']:(acima?['Acima da faixa',kg(t-hi)+' kg']:['Falta triar',kg(lo-t)+' kg']);
-    /* barra da faixa: escala até 110%, a faixa aceita (98% a 102%) marcada em verde */
+    /* barra da faixa: escala até 115%, a faixa aceita marcada em verde */
     var h='<div class="crm-faixa"><div class="crm-faixa-h"><span>Triado x conferido</span><b>'+Math.round(p).toLocaleString('pt-BR')+'%</b></div>'
-      +'<div class="crm-faixa-t" title="Faixa aceita: '+kg(lo)+' a '+kg(hi)+' kg"><span class="crm-faixa-band"></span><i class="'+cls+'" style="width:'+w+'%"></i></div>'
+      +'<div class="crm-faixa-t" title="Faixa aceita: '+kg(lo)+' a '+kg(hi)+' kg"><span class="crm-faixa-band" style="left:'+(FX[0]/ESC*100)+'%;width:'+((FX[1]-FX[0])/ESC*100)+'%"></span><i class="'+cls+'" style="width:'+w+'%"></i></div>'
       +'<div class="crm-faixa-f"><span>Faixa aceita: '+FX[0]+'% a '+FX[1]+'%</span></div></div>'
       +'<div class="crm-sum-r crm-prog-l '+(ok?'is-ok':(acima?'is-warn':(finTried?'is-bad':'')))+'"><span class="crm-sum-n">'+st[0]+'</span><span class="crm-sum-v"><b>'+st[1]+'</b></span></div>';
     if(o.lx) h+='<div class="crm-sum-r '+(temLixo()?'':(finTried?'is-bad':'is-warn'))+'"><span class="crm-sum-n">Lixo</span><span class="crm-sum-v"><b>'+(temLixo()?kg(lixo())+' kg':'Pendente')+'</b></span></div>';
