@@ -71,10 +71,11 @@
       +'<td>'+(s.por||'–')+'</td><td class="crm-per">'+dh(upd(s))+'</td>'
       +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" aria-label="'+(r?'Continuar separação':'Ver separação')+'" title="'+(r?'Continuar':'Ver')+'"><i data-lucide="'+(r?'pencil':'eye')+'" class="gk-ic"></i></button></div></td></tr>';
   }
-  var ST=[['rascunho','Rascunho'],['pronta','Confirmado'],['expedida','Expedido'],['cancelada','Cancelado']];
+  var ST=[['rascunho','Rascunhos','file-pen-line'],['pronta','Confirmados','circle-check'],['expedida','Expedidos','truck']];
   function resumo(L){
     $('res').innerHTML=ST.map(function(x){ var n=L.filter(function(s){ return s.st===x[0]; }).length, on=state.st.length===1&&state.st[0]===x[0];
-      return '<button type="button" class="gk-stat crm-sep-st'+(on?' is-on':'')+'" data-st="'+x[0]+'"><span class="gk-stat-l">'+x[1]+'</span><span class="gk-stat-v">'+n+'</span></button>'; }).join('');
+      return '<button type="button" class="gk-stat crm-sep-st'+(on?' is-on':'')+'" data-st="'+x[0]+'"><span class="crm-sep-ic"><i data-lucide="'+x[2]+'" class="gk-ic"></i></span><span><span class="gk-stat-l">'+x[1]+'</span><span class="gk-stat-v">'+n+'</span></span></button>'; }).join('');
+    if(window.lucide) lucide.createIcons();
   }
   var SORT={k:'upd',d:'desc'};
   P.sortHeads($('thL'),SORT,function(){ state.page=1; apply(); });

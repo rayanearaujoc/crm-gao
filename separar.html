@@ -18,32 +18,32 @@
     <div class="gk-page-head"><div><h1 class="gk-h1"><span id="hT">Nova separação</span><span class="gk-h1-n" id="hNum"></span></h1><div class="gk-hdr-meta" id="hMeta" hidden style="margin-top:6px"><span>Última alteração:&nbsp;</span><b id="hUp"></b></div></div>
       <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnCx" hidden><i data-lucide="ban" class="gk-ic"></i>Cancelar separação</button></div></div>
 
-    <!-- cliente, comanda (opcional no rascunho), andamento e ações (fixo ao rolar) -->
-    <div class="gk-card crm-lsec crm-sp-stk"><div class="gk-card-body crm-sp3">
-      <div class="crm-sp3-a">
-        <div class="crm-sp3-sel">
-          <div class="gk-field crm-sp3-cli" id="fCli"><label class="gk-label">Cliente</label><div id="cliBox"></div></div>
-          <div class="gk-field crm-sp3-com" id="fCom"><label class="gk-label">Comanda</label><div id="comBox"></div></div>
-        </div>
-        <div class="crm-sp3-bt"><button class="gk-btn gk-btn-secondary gk-btn-lg" id="btnRas" type="button"><i data-lucide="save" class="gk-ic"></i>Salvar rascunho</button><button class="gk-btn gk-btn-primary gk-btn-lg" id="btnFin" type="button"><i data-lucide="check" class="gk-ic"></i>Confirmar envio</button></div>
+    <!-- um card só: cliente e comanda em cima, categorias + produtos (números do Inventory) embaixo -->
+    <div class="gk-card crm-sp5">
+      <div class="crm-sp5-sel">
+        <div class="gk-field crm-sp3-cli" id="fCli"><label class="gk-label">Cliente</label><div id="cliBox"></div></div>
+        <div class="gk-field crm-sp3-com" id="fCom"><label class="gk-label">Comanda</label><div id="comBox"></div></div>
       </div>
-      <div class="crm-sp3-b" id="env" hidden>
-        <div class="crm-sp-prog" aria-live="polite"><div class="crm-sp-prog-l"><span>Sugestão</span><span><b id="prgN">0</b> de <span id="prgT">0</span> peças</span></div><div class="crm-sp-prog-b"><i id="prgB"></i></div></div>
-        <span class="gk-caption crm-n-hint" id="hint"></span>
-        <div class="crm-sp-env"><span class="gk-caption">A enviar</span><b id="envT">0 peças</b></div>
+      <div class="crm-sp2" id="sp" hidden>
+        <aside class="crm-sp2-cat"><div class="crm-sp2-catw"><div class="crm-sp-cat-h"><b>Categorias</b><button type="button" class="crm-link crm-sp-upd" id="btnUpd" title="Atualizar números do estoque"><i data-lucide="refresh-cw" class="gk-ic"></i>Atualizar</button></div><div id="catList"></div><div class="crm-sp-updt" id="updT"></div></div></aside>
+        <section class="crm-sp2-prod">
+          <div class="crm-sp2-hd crm-sp4" id="pHd"></div>
+          <div id="pBody"></div>
+          <div class="gk-empty" id="pEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhum produto nesta categoria</b></div>
+        </section>
       </div>
-    </div></div>
-
-    <!-- categorias + produtos (números do Inventory) -->
-    <div class="gk-card crm-sp2" id="sp" hidden>
-      <aside class="crm-sp2-cat"><div class="crm-sp2-catw"><div class="crm-sp-cat-h"><b>Categorias</b><button type="button" class="crm-link crm-sp-upd" id="btnUpd" title="Atualizar números do estoque"><i data-lucide="refresh-cw" class="gk-ic"></i>Atualizar</button></div><div id="catList"></div><div class="crm-sp-updt" id="updT"></div></div></aside>
-      <section class="crm-sp2-prod">
-        <div class="crm-sp2-hd crm-sp4" id="pHd"></div>
-        <div id="pBody"></div>
-        <div class="gk-empty" id="pEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhum produto nesta categoria</b></div>
-      </section>
+      <div class="crm-sp-vazio" id="spVazio"><div class="gk-empty"><svg class="crm-sp-vimg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="15" rx="1.5"/><path d="M9.7 2.5v15M14.3 2.5v15M5 7.5h14M5 12.5h14M3.5 17.5h17"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg><b>Selecione o cliente</b>A sugestão de envio aparece aqui.</div></div>
     </div>
-    <div class="gk-card crm-sp-vazio" id="spVazio"><div class="gk-empty"><svg class="crm-sp-vimg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="15" rx="1.5"/><path d="M9.7 2.5v15M14.3 2.5v15M5 7.5h14M5 12.5h14M3.5 17.5h17"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg><b>Selecione o cliente</b>A sugestão de envio aparece aqui.</div></div>
+
+    <!-- barra de ações fixa embaixo: andamento da sugestão, total e botões -->
+    <div class="gk-card crm-sp5-bar">
+      <div class="crm-sp5-env" id="env" hidden>
+        <div class="crm-sp-prog" aria-live="polite"><div class="crm-sp-prog-l"><span>Sugestão</span><span><b id="prgN">0</b> de <span id="prgT">0</span> peças</span></div><div class="crm-sp-prog-b"><i id="prgB"></i></div></div>
+      </div>
+      <span class="gk-caption crm-n-hint" id="hint"></span>
+      <div class="crm-sp-env" id="envW" hidden><span class="gk-caption">A enviar</span><b id="envT">0 peças</b></div>
+      <div class="crm-sp5-bt"><button class="gk-btn gk-btn-secondary gk-btn-lg" id="btnRas" type="button"><i data-lucide="save" class="gk-ic"></i>Salvar rascunho</button><button class="gk-btn gk-btn-primary gk-btn-lg" id="btnFin" type="button"><i data-lucide="check" class="gk-ic"></i>Confirmar envio</button></div>
+    </div>
   </main>
 
   <!-- teclado numérico do tablet: abre ao tocar na quantidade, sem o teclado do sistema -->
@@ -120,7 +120,7 @@
     document.querySelector('.gk-back').href='separacao-ver.html?id='+S.id; $('hNum').insertAdjacentHTML('afterend','<span class="crm-h1-bd">'+SP.badge('pronta')+'</span>'); }
 
   /* categorias fixas logo abaixo do card de cima (que também fica fixo) */
-  function topo(){ var k=document.querySelector('.crm-sp-stk'); if(!k) return; var r=getComputedStyle(k).position==='sticky'?(parseFloat(getComputedStyle(k).top)||0)+k.offsetHeight+20:16; document.documentElement.style.setProperty('--sp-top',r+'px'); }
+  function topo(){ var h=document.querySelector('.gk-subhead'); var r=h?h.offsetHeight+16+16:16; document.documentElement.style.setProperty('--sp-top',r+'px'); }  /* categorias fixas logo abaixo do Voltar */
   window.addEventListener('resize',topo); setTimeout(topo,0);
 
   /* ---------- cliente e comanda ---------- */
@@ -146,7 +146,7 @@
   function usaCliente(v,troca){
     cli=v; PR=SP.produtos(cli); if(troca) sujo=true; $('fCli').classList.remove('is-error'); $('hint').textContent='';
     var c0=SP.CAT.filter(function(c){ return PR.some(function(p){ return p.cat===c.id && p.sug>0; }); })[0]; cat=c0?c0.id:SP.CAT[0].id;
-    montaCom(); $('sp').hidden=false; $('spVazio').hidden=true; $('env').hidden=false; draw(); setTimeout(topo,0);
+    montaCom(); $('sp').hidden=false; $('spVazio').hidden=true; $('env').hidden=false; $('envW').hidden=false; draw(); setTimeout(topo,0);
   }
 
   /* ---------- atualizar: busca de novo os números do estoque (mudam ao longo do dia) ---------- */
@@ -178,7 +178,7 @@
   function rowSt(p,q){ return !q?'':(p.sug&&q<p.sug?' is-parc':' is-ok'); }
   function stHTML(p,q){
     if(!q) return '';
-    if(!p.sug) return '<span class="crm-sp2-tx">'+n0(q)+(q===1?' enviada':' enviadas')+'</span>';
+    if(!p.sug) return '';
     return '';  /* em andamento não mostra nada; completo é o check ao lado do nome */
   }
   /* colunas como no Inventory; todas ordenam */
@@ -250,7 +250,7 @@
   function curSnap(){ var o={}; PR.forEach(function(p){ o[p.id]=[p.crit,p.merc,p.sug]; }); return o; }
 
   /* ---------- salvar rascunho: comanda é opcional; a pessoa adianta o trabalho e confirma depois ---------- */
-  function precisaCli(){ if(cli) return true; $('fCli').classList.add('is-error'); $('hint').textContent='Selecione o cliente'; $('env').hidden=false; return false; }
+  function precisaCli(){ if(cli) return true; $('fCli').classList.add('is-error'); $('hint').textContent='Selecione o cliente'; return false; }
   function salvaRas(dest){
     if(!precisaCli()) return;
     var now=Date.now(), pc=tot(PR);
