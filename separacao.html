@@ -19,7 +19,6 @@
     <div class="gk-table-wrap">
       <div class="gk-toolbar crm-sep-tb">
         <div class="gk-input-wrap" style="flex:1 1 200px;min-width:160px;max-width:440px"><i data-lucide="search" class="gk-ic"></i><input class="gk-input" id="q" placeholder="Busque por nº da comanda ou cliente"></div>
-        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnRota" data-pop="popRota"><i data-lucide="route" class="gk-ic"></i><span>Rota</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popRota"><div class="gk-fp-body" id="rotaOpts"></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
         <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnFEt" data-pop="popFEt"><i data-lucide="workflow" class="gk-ic"></i><span>Etapa</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popFEt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="conf">Conferência</label><label class="gk-check"><input type="checkbox" value="tri">Triagem</label><label class="gk-check"><input type="checkbox" value="exp">Expedição</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
         <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnFSt" data-pop="popFSt"><i data-lucide="circle-dot" class="gk-ic"></i><span>Status</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popFSt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="pend">Pendente</label><label class="gk-check"><input type="checkbox" value="fin">Finalizado</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
         <button class="gk-btn gk-btn-ghost" id="clearAll" hidden>Limpar filtros</button>
@@ -68,7 +67,6 @@
   var norm=function(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
 
   $('hN').textContent=Q.filter(function(o){ return o.s==='pend'; }).length+' pendentes';
-  $('rotaOpts').innerHTML=ROTAS.map(function(r){ return '<label class="gk-check"><input type="checkbox" value="'+r[0]+'">'+r[1]+'</label>'; }).join('');
 
   function heads(){
     document.querySelectorAll('th.is-sortable').forEach(function(th){
@@ -97,7 +95,7 @@
   function apply(){
     var cards=state.view==='cards'; PAGE=cards?12:10;
     var list=Q.filter(function(o){
-      return (!state.rota.length||state.rota.indexOf(o.r)>=0)&&(!state.et.length||state.et.indexOf(o.e)>=0)&&(!state.st.length||state.st.indexOf(o.s)>=0)&&(!state.q||norm('#'+o.n+' '+o.c).indexOf(state.q)>=0);
+      return (!state.et.length||state.et.indexOf(o.e)>=0)&&(!state.st.length||state.st.indexOf(o.s)>=0)&&(!state.q||norm('#'+o.n+' '+o.c).indexOf(state.q)>=0);
     });
     var so=cards?{k:'t',d:'asc'}:state.sort, k=so.k, m=so.d==='asc'?1:-1;  /* nos cards a ordem é sempre a da chegada */
     list.sort(function(a,b){ return k==='c' ? m*a.c.localeCompare(b.c,'pt-BR') : k==='e' ? m*(EN[a.e]-EN[b.e]||a.t-b.t) : k==='s' ? m*((a.s==='fin')-(b.s==='fin')||a.t-b.t) : k==='n' ? m*(a.n-b.n) : m*(a.t-b.t); });
@@ -114,11 +112,11 @@
     mk('<i data-lucide="chevron-left" class="gk-ic"></i>',state.page-1,false,state.page<=1,'Anterior');
     for(var i=1;i<=pages;i++) mk(String(i),i,i===state.page,false);
     mk('<i data-lucide="chevron-right" class="gk-ic"></i>',state.page+1,false,state.page>=pages,'Próxima');
-    $('clearAll').hidden=!(state.rota.length||state.et.length||state.st.length);
+    $('clearAll').hidden=!(state.et.length||state.st.length);
     heads(); GK.icons();
   }
   /* o popover de Rota fica solto sobre a tela (fixed): com poucas linhas na lista a caixa da tabela é baixa e cortaria o popover */
-  ['Rota','FEt','FSt'].forEach(function(id){ (function(){
+  ['FEt','FSt'].forEach(function(id){ (function(){
     var btn=$('btn'+id), pop=$('pop'+id);
     function place(){ var r=btn.getBoundingClientRect(); pop.style.left=r.left+'px'; pop.style.top=(r.bottom+4)+'px'; }
     new MutationObserver(function(){ if(pop.classList.contains('is-open')) place(); }).observe(pop,{attributes:true,attributeFilter:['class']});
@@ -126,10 +124,9 @@
     window.addEventListener('scroll',function(){ if(pop.classList.contains('is-open')) place(); },true);
   })(); });
   $('q').addEventListener('input',function(){ state.q=norm(this.value.trim()); state.page=1; apply(); });
-  var fRota=GK.checkFilter({btn:'btnRota',pop:'popRota',label:'Rota',onChange:function(v){ state.rota=v; state.page=1; apply(); }});
   var fEt=GK.checkFilter({btn:'btnFEt',pop:'popFEt',label:'Etapa',onChange:function(v){ state.et=v; state.page=1; apply(); }});
   var fSt=GK.checkFilter({btn:'btnFSt',pop:'popFSt',label:'Status',onChange:function(v){ state.st=v; state.page=1; apply(); }});
-  function clearAll(){ fRota.reset(); fEt.reset(); fSt.reset(); }
+  function clearAll(){ fEt.reset(); fSt.reset(); }
   $('clearAll').addEventListener('click',clearAll);
   $('clearEmpty').addEventListener('click',function(){ $('q').value=''; state.q=''; clearAll(); });
   document.querySelector('thead').addEventListener('click',function(e){
@@ -140,7 +137,7 @@
   /* linha ou card inteiro abre a separação da comanda (ou a separação feita); guarda busca, filtros, ordem e página para o Voltar devolver a lista igual */
   function conferir(e){
     var el=e.target.closest('.crm-row,.crm-card'); if(!el) return;
-    try{ sessionStorage.setItem('gao_crm_sep_state',JSON.stringify({rota:state.rota,et:state.et,st:state.st,q:$('q').value,sort:state.sort,page:state.page})); }catch(x){}
+    try{ sessionStorage.setItem('gao_crm_sep_state',JSON.stringify({et:state.et,st:state.st,q:$('q').value,sort:state.sort,page:state.page})); }catch(x){}
     var n=+el.getAttribute('data-n'), o=Q.filter(function(x){ return x.n===n; })[0];
     location.href=o&&o.sp?'separacao-ver.html?de=fila&id='+o.sp.id:'separar.html?com='+n;
   }
@@ -165,7 +162,7 @@
     var sS=JSON.parse(sessionStorage.getItem('gao_crm_sep_state')||'null');
     if(sS){
       sessionStorage.removeItem('gao_crm_sep_state');
-      [['rota','Rota'],['et','FEt'],['st','FSt']].forEach(function(f){ var v=sS[f[0]]; if(v&&v.length){ document.querySelectorAll('#pop'+f[1]+' input[type=checkbox]').forEach(function(b){ b.checked=v.indexOf(b.value)>=0; }); document.querySelector('#pop'+f[1]+' [data-apply]').click(); } });
+      [['et','FEt'],['st','FSt']].forEach(function(f){ var v=sS[f[0]]; if(v&&v.length){ document.querySelectorAll('#pop'+f[1]+' input[type=checkbox]').forEach(function(b){ b.checked=v.indexOf(b.value)>=0; }); document.querySelector('#pop'+f[1]+' [data-apply]').click(); } });
       if(sS.q){ $('q').value=sS.q; state.q=norm(sS.q.trim()); }
       if(sS.sort) state.sort=sS.sort;
       state.page=sS.page||1; apply();

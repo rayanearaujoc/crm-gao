@@ -730,7 +730,7 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 .crm-sepl td{overflow:hidden;text-overflow:ellipsis}
 .crm-sepl .gk-col-actions{width:auto}
 .crm-sepl .crm-go{width:100%;justify-content:center}
-.crm-sep-tb{flex-wrap:wrap}
+.crm-sep-tb{flex-wrap:nowrap}
 @media(max-width:1279px){.crm-sep-tb #upd{display:none}}
 /* separar: os botões do cabeçalho ficam acima da máscara do card fixo (não cortam) */
 body.crm-sep-main .gpage>.gk-page-head:not(.crm-stick){position:relative;z-index:7}
