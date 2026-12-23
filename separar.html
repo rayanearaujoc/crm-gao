@@ -170,16 +170,19 @@
   $('pBody').addEventListener('focusin',function(e){ var i=e.target.closest('[data-p]'); if(i) setTimeout(function(){ i.select(); },0); });
 
   /* ---------- teclado numérico (tablet/celular): tocar na quantidade abre o teclado da tela, Próximo vai para o produto de baixo ---------- */
-  var TOQUE=matchMedia('(pointer:coarse)').matches||/[?&]teclado=1/.test(location.search), kid=null, kNovo=true;
+  var TOQUE=matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||/[?&]teclado=1/.test(location.search), kid=null, kNovo=true;
   function travaCampos(){ if(!TOQUE) return; $('pBody').querySelectorAll('[data-p]').forEach(function(i){ i.readOnly=true; i.setAttribute('inputmode','none'); }); }
   function kpMostra(){ var p=PR.filter(function(x){ return x.id===kid; })[0]; if(!p) return;
-    $('kpN').textContent=p.nome; $('kpS').textContent='Sugestão '+(p.sug?n0(p.sug):'–')+' – Estoque '+n0(p.est); $('kpV').textContent=n0(Q[kid]||0);
+    $('kpN').textContent=p.nome; $('kpS').innerHTML='<span class="crm-kp-sg">Sugestão <b>'+(p.sug?n0(p.sug):'–')+'</b></span><span class="crm-kp-es">Estoque '+n0(p.est)+'</span>'; $('kpV').textContent=n0(Q[kid]||0);
     $('pBody').querySelectorAll('.crm-sp2-r').forEach(function(r){ r.classList.toggle('is-edit',!!r.querySelector('[data-p="'+kid+'"]')); }); }
   function kpAbre(id){ kid=id; kNovo=true; $('kp').hidden=false; document.body.classList.add('crm-kp-on'); kpMostra();
     var r=$('pBody').querySelector('[data-p="'+id+'"]'); if(r){ var b=r.getBoundingClientRect(), top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sp-top'))||200; if(b.top<top||b.bottom>innerHeight-24) r.closest('.crm-sp2-r').scrollIntoView({block:'center',behavior:'smooth'}); } }
   function kpFecha(){ kid=null; $('kp').hidden=true; document.body.classList.remove('crm-kp-on'); $('pBody').querySelectorAll('.is-edit').forEach(function(r){ r.classList.remove('is-edit'); }); }
   function kpPoe(v){ poe(kid,v); $('hint').textContent=''; var y=scrollY; draw(); scrollTo(0,y); kpMostra(); }
-  $('pBody').addEventListener('click',function(e){ if(!TOQUE) return; var i=e.target.closest('[data-p]'); if(i){ i.blur(); kpAbre(i.getAttribute('data-p')); } });
+  /* tocar em qualquer parte da linha (nome, números ou campo) abre o teclado daquele produto; o − e o + continuam fazendo só o ajuste */
+  $('pBody').addEventListener('click',function(e){ var r=e.target.closest('.crm-sp2-r'); if(!r||e.target.closest('[data-m],[data-mais]')) return;
+    var i=r.querySelector('[data-p]'); if(!i) return;
+    if(TOQUE){ i.blur(); kpAbre(i.getAttribute('data-p')); } else if(e.target!==i){ i.focus(); } });
   $('kpG').addEventListener('click',function(e){ var b=e.target.closest('[data-k]'); if(!b||!kid) return; var k=b.getAttribute('data-k'), v=String(Q[kid]||'');
     if(k==='c') v=''; else if(k==='b') v=kNovo?'':v.slice(0,-1); else v=(kNovo?'':v)+k;  /* o primeiro número digitado substitui o valor */
     kNovo=false; kpPoe(+(v.slice(0,5)||0)); });

@@ -791,3 +791,12 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 .crm-sp2-r.is-ok .crm-sp-q{background:var(--row);color:var(--muted)}
 .crm-sp2-r.is-ok.is-edit{background:var(--primary-soft);box-shadow:-16px 0 0 var(--primary-soft),16px 0 0 var(--primary-soft)}
 .crm-sp2-r.is-ok .crm-sp-step .gk-btn{background:transparent;color:var(--muted)}
+/* teclado: visor mais leve (sem cara de campo em foco) e sugestão com mais peso que o estoque */
+.crm-kp-v{border:0;background:var(--row);height:52px;font-size:22px}
+.crm-kp-p #kpS{display:flex;align-items:baseline;gap:var(--space-3);margin-top:2px}
+.crm-kp-sg{font-size:14px;color:var(--fg)}
+.crm-kp-sg b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.crm-kp-es{font-size:12px;color:var(--muted)}
+.crm-kp-p .crm-kp-sg{font-size:14px;color:var(--fg)}
+.crm-kp-p .crm-kp-sg b{color:var(--fg)}
+.crm-sp2-r{cursor:pointer}
