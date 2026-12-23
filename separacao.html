@@ -6,168 +6,126 @@
 <title>GAO CRM · Separação</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-<link rel="stylesheet" href="static/css/app.css?v=1223a">
-<link rel="stylesheet" href="static/css/gestor.css?v=1223a">
-<link rel="stylesheet" href="static/css/kit.css?v=1223a">
-<link rel="stylesheet" href="static/css/crm.css?v=1223a">
+<link rel="stylesheet" href="static/css/app.css?v=1223b">
+<link rel="stylesheet" href="static/css/gestor.css?v=1223b">
+<link rel="stylesheet" href="static/css/kit.css?v=1223b">
+<link rel="stylesheet" href="static/css/crm.css?v=1223b">
 </head>
 <body data-page="separacao">
 <script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
   <main class="gpage">
-    <div class="gk-page-head"><div><h1 class="gk-h1">Separação<span class="gk-h1-n" id="hN"></span></h1></div></div>
+    <div class="gk-page-head"><div><h1 class="gk-h1">Separação</h1></div>
+      <div class="gk-actions"><a class="gk-btn gk-btn-primary" href="separar.html"><i data-lucide="plus" class="gk-ic"></i>Nova separação</a></div></div>
+
+    <!-- resumo do período: clicar filtra o status -->
+    <div class="crm-sep-res" id="res"></div>
 
     <div class="gk-table-wrap">
-      <div class="gk-toolbar crm-sep-tb">
-        <div class="gk-input-wrap" style="flex:1 1 200px;min-width:160px;max-width:440px"><i data-lucide="search" class="gk-ic"></i><input class="gk-input" id="q" placeholder="Busque por nº da comanda ou cliente"></div>
-        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnFEt" data-pop="popFEt"><i data-lucide="workflow" class="gk-ic"></i><span>Etapa</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popFEt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="conf">Conferência</label><label class="gk-check"><input type="checkbox" value="tri">Triagem</label><label class="gk-check"><input type="checkbox" value="exp">Expedição</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
-        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnFSt" data-pop="popFSt"><i data-lucide="circle-dot" class="gk-ic"></i><span>Status</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popFSt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="pend">Pendente</label><label class="gk-check"><input type="checkbox" value="fin">Finalizado</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
+      <div class="gk-toolbar">
+        <div class="gk-input-wrap" style="flex:0 1 260px"><i data-lucide="search" class="gk-ic"></i><input class="gk-input" id="q" placeholder="Busque por cliente ou comanda"></div>
+        <!-- período: atalhos + Personalizado (De/Até) -->
+        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnPer" data-pop="popPer"><i data-lucide="calendar" class="gk-ic"></i><span id="perTxt">Hoje</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button>
+          <div class="gk-pop gk-menu" id="popPer"><div id="perList"><button class="gk-menu-item is-selected" type="button" data-d="hoje">Hoje</button><button class="gk-menu-item" type="button" data-d="7">Últimos 7 dias</button><button class="gk-menu-item" type="button" data-d="30">Últimos 30 dias</button><button class="gk-menu-item" type="button" data-d="mes">Mês atual</button><button class="gk-menu-item" type="button" data-d="ant">Mês anterior</button><button class="gk-menu-item" type="button" id="perCus">Personalizado</button></div>
+            <div id="perBox" hidden style="padding:var(--space-2);width:240px"><div class="gk-field" style="margin-bottom:var(--space-2)"><label class="gk-label" for="perDe">De</label><input class="gk-input" id="perDe" type="date"></div><div class="gk-field" style="margin-bottom:var(--space-3)"><label class="gk-label" for="perAte">Até</label><input class="gk-input" id="perAte" type="date"></div><div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="gk-btn gk-btn-ghost gk-btn-sm" id="perBack"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" id="perOk">Aplicar</button></div></div></div></div>
+        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnCli" data-pop="popCli"><i data-lucide="building-2" class="gk-ic"></i><span>Cliente</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popCli"><div class="gk-fp-body" id="cliOpts"></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
+        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnSt" data-pop="popSt"><i data-lucide="circle-dot" class="gk-ic"></i><span>Status</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popSt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="rascunho">Rascunho</label><label class="gk-check"><input type="checkbox" value="pronta">Confirmado</label><label class="gk-check"><input type="checkbox" value="expedida">Expedido</label><label class="gk-check"><input type="checkbox" value="cancelada">Cancelado</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
         <button class="gk-btn gk-btn-ghost" id="clearAll" hidden>Limpar filtros</button>
-        <span class="gk-spacer"></span>
-        <span class="gk-sub" id="upd" style="white-space:nowrap"></span>
-        <button class="gk-btn gk-btn-secondary" id="btnUpd" type="button"><i data-lucide="refresh-cw" class="gk-ic"></i>Atualizar</button>
-        <div class="gk-seg" id="vSeg"><button type="button" data-v="lista" aria-label="Ver em lista" title="Lista"><i data-lucide="list" class="gk-ic"></i></button><button type="button" data-v="cards" aria-label="Ver em cards" title="Cards"><i data-lucide="layout-grid" class="gk-ic"></i></button></div>
       </div>
-      <div class="crm-cards" id="cards" hidden></div>
-      <table class="gk-table">
-        <thead><tr><th class="is-sortable" data-k="n"></th><th class="is-sortable" data-k="c"></th><th class="is-sortable" data-k="t"></th><th class="is-sortable" data-k="e"></th><th class="is-sortable" data-k="s"></th><th class="gk-col-actions" style="width:200px"></th></tr></thead>
+      <table class="gk-table crm-plist">
+        <thead id="thL"><tr><th data-s="id" data-l="ID"></th><th data-s="cli" data-l="Cliente"></th><th data-s="com" data-l="Comanda"></th><th data-s="pc" data-l="Peças"></th><th data-s="st" data-l="Status"></th><th data-s="por" data-l="Criado por"></th><th data-s="upd" data-l="Atualizado em" data-d="desc"></th><th class="gk-col-actions"></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
-      <div class="gk-empty" id="empty" hidden><i data-lucide="search" class="gk-ic"></i><b>Nenhuma comanda encontrada</b>Tente ajustar os termos da busca ou remover os filtros.<div style="margin-top:var(--space-4)"><button class="gk-btn gk-btn-secondary" id="clearEmpty">Limpar filtros</button></div></div>
+      <div class="gk-empty" id="empty" hidden><i data-lucide="search" class="gk-ic"></i><b>Nenhuma separação encontrada</b>Tente mudar o período ou remover os filtros.</div>
       <div class="gk-tfoot"><span id="cnt"></span><div class="gk-pager" id="pager"></div></div>
     </div>
   </main>
+
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
-<script src="static/js/crm-data.js?v=1223a"></script>
-<script src="static/js/crm-sep.js?v=1223a"></script>
-<script src="static/js/crm-shell.js?v=1223a"></script>
-<script src="static/js/shell.js?v=1223a"></script>
-<script src="static/js/kit-ui.js?v=1223a"></script>
-<script src="static/js/crm-ok.js?v=1223a"></script>
-<script src="static/js/kit-icons.js?v=1223a"></script>
+<script src="static/js/crm-data.js?v=1223b"></script>
+<script src="static/js/crm-prod.js?v=1223b"></script>
+<script src="static/js/crm-sep.js?v=1223b"></script>
+<script src="static/js/crm-shell.js?v=1223b"></script>
+<script src="static/js/shell.js?v=1223b"></script>
+<script src="static/js/kit-ui.js?v=1223b"></script>
+<script src="static/js/crm-ok.js?v=1223b"></script>
+<script src="static/js/kit-icons.js?v=1223b"></script>
 <script>
-  /* itens ainda sem tela: não navegam */
   document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
 </script>
 <script>
 (function(){
-  var ROTAS=[['hospitalar','Rota Hospitalar'],['interativa','Rota Interativa'],['gao','GAO'],['laticinio','Laticínio'],['hotel','Rota Hotel'],['itumbiara','Rota Itumbiara'],['rioverde','Rota Rio Verde'],['montesbelos','Rota São Luís Montes Belos']];
-  var RL={}; ROTAS.forEach(function(r){ RL[r[0]]=r[1]; });
-  var LX='<span class="gk-badge gk-badge-warn gk-badge-plain">Lixo obrigatório</span>';
-  /* todas as comandas do sistema, em qualquer etapa (a separação sai do estoque e pode começar antes da roupa chegar na expedição) */
-  var SP=window.CRM_SEP, ET={conf:'Conferência',tri:'Triagem',exp:'Expedição'}, EN={conf:0,tri:1,exp:2}, vis={}, Q=[];
-  [['conf','CRM_Q'],['tri','CRM_T'],['exp','CRM_X']].forEach(function(e){ (window[e[1]]||[]).forEach(function(o){ if(vis[o.n]) return; vis[o.n]=1;
-    var sp=SP.todas().filter(function(x){ return x.com===o.n && x.st!=='cancelada'; })[0];
-    Q.push({n:o.n,c:o.c,r:o.r,t:o.t,lx:o.lx,e:e[0],sp:sp,s:sp?'fin':'pend'}); }); });
-  var STL={pend:['Pendente','info'],fin:['Finalizado','ok']};
-  var state={rota:[],et:[],st:[],q:'',sort:{k:'t',d:'asc'},page:1,view:'lista'}, PAGE=10;
-  try{ var sv=localStorage.getItem('gao_crm_sep_view'); if(sv==='cards'||sv==='lista') state.view=sv; }catch(e){}
-  var $=function(i){ return document.getElementById(i); };
-  var dt=function(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); };
-  var kg=function(v){ return v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg'; };
-  var norm=function(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+  var P=window.CRM_PROD, SP=window.CRM_SEP, $=function(i){ return document.getElementById(i); }, PAGE=10;
+  var HOJE=new Date(); HOJE=new Date(HOJE.getFullYear(),HOJE.getMonth(),HOJE.getDate());
+  var iso=function(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
+  var z=function(x){ return ('0'+x).slice(-2); };
+  var dh=function(t){ var d=new Date(t); return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); };
+  var state={per:{de:iso(HOJE),ate:iso(HOJE)}, cli:[], st:[], q:'', page:1};
+  $('cliOpts').innerHTML=SP.CLIENTES.map(function(c){ return '<label class="gk-check"><input type="checkbox" value="'+c+'">'+c+'</label>'; }).join('');
+  var upd=function(s){ return s.upd||s.dt; };
 
-  $('hN').textContent=Q.filter(function(o){ return o.s==='pend'; }).length+' pendentes';
-
-  function heads(){
-    document.querySelectorAll('th.is-sortable').forEach(function(th){
-      var k=th.getAttribute('data-k'), on=state.sort.k===k, ic=on?(state.sort.d==='asc'?'arrow-up':'arrow-down'):'arrow-up-down';
-      th.innerHTML='<span class="gk-sort">'+({n:'Comanda',c:'Cliente',t:'Data',e:'Etapa',s:'Status'})[k]+'<i data-lucide="'+ic+'" class="gk-ic"></i></span>';
-    });
+  /* rascunho abre para continuar; as outras abrem para ver */
+  function row(s){
+    var r=s.st==='rascunho';
+    return '<tr class="crm-row" data-id="'+s.id+'"><td class="crm-cod">#'+s.id.slice(1)+'</td><td><b class="crm-eqn">'+s.cli+'</b></td>'
+      +'<td>'+(s.com?'#'+s.com:'<span class="gk-muted">–</span>')+'</td><td>'+SP.pecas(s).toLocaleString('pt-BR')+'</td><td>'+SP.badge(s.st)+'</td>'
+      +'<td>'+(s.por||'–')+'</td><td class="crm-per">'+dh(upd(s))+'</td>'
+      +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" aria-label="'+(r?'Continuar separação':'Ver separação')+'" title="'+(r?'Continuar':'Ver')+'"><i data-lucide="'+(r?'pencil':'eye')+'" class="gk-ic"></i></button></div></td></tr>';
   }
-  var BT=function(o,sm){ return o.sp?'<button class="gk-btn gk-btn-secondary'+sm+'" type="button"><i data-lucide="eye" class="gk-ic"></i>Ver separação</button>':'<button class="gk-btn gk-btn-primary'+sm+'" type="button"><i data-lucide="boxes" class="gk-ic"></i>Separar</button>'; };
-  var BD=function(o){ return '<span class="gk-badge gk-badge-plain gk-badge-'+STL[o.s][1]+'">'+STL[o.s][0]+'</span>'; };
-  function row(o){
-    return '<tr class="crm-row" data-n="'+o.n+'">'
-      +'<td class="crm-cod">#'+o.n+'</td>'
-      +'<td class="gk-c-title"><div class="gk-cell-main"><div class="gk-name">'+o.c+'</div></div></td>'
-      +'<td>'+dt(o.t)+'</td>'
-      +'<td>'+ET[o.e]+'</td>'
-      +'<td>'+BD(o)+'</td>'
-      +'<td class="gk-col-actions">'+BT(o,' gk-btn-sm')+'</td></tr>';
+  var ST=[['rascunho','Rascunho'],['pronta','Confirmado'],['expedida','Expedido'],['cancelada','Cancelado']];
+  function resumo(L){
+    $('res').innerHTML=ST.map(function(x){ var n=L.filter(function(s){ return s.st===x[0]; }).length, on=state.st.length===1&&state.st[0]===x[0];
+      return '<button type="button" class="gk-stat crm-sep-st'+(on?' is-on':'')+'" data-st="'+x[0]+'"><span class="gk-stat-l">'+x[1]+'</span><span class="gk-stat-v">'+n+'</span></button>'; }).join('');
   }
-  function card(o){
-    return '<div class="gk-card crm-card" data-n="'+o.n+'">'
-      +'<div class="crm-card-h"><b>#'+o.n+'</b><span>'+dt(o.t)+'</span></div>'
-      +'<div class="crm-cli"><span class="crm-card-c">'+o.c+'</span>'+BD(o)+'</div>'
-      +'<div class="crm-card-p">'+ET[o.e]+'</div>'
-      +BT(o,'')+'</div>';
-  }
+  var SORT={k:'upd',d:'desc'};
+  P.sortHeads($('thL'),SORT,function(){ state.page=1; apply(); });
   function apply(){
-    var cards=state.view==='cards'; PAGE=cards?12:10;
-    var list=Q.filter(function(o){
-      return (!state.et.length||state.et.indexOf(o.e)>=0)&&(!state.st.length||state.st.indexOf(o.s)>=0)&&(!state.q||norm('#'+o.n+' '+o.c).indexOf(state.q)>=0);
-    });
-    var so=cards?{k:'t',d:'asc'}:state.sort, k=so.k, m=so.d==='asc'?1:-1;  /* nos cards a ordem é sempre a da chegada */
-    list.sort(function(a,b){ return k==='c' ? m*a.c.localeCompare(b.c,'pt-BR') : k==='e' ? m*(EN[a.e]-EN[b.e]||a.t-b.t) : k==='s' ? m*((a.s==='fin')-(b.s==='fin')||a.t-b.t) : k==='n' ? m*(a.n-b.n) : m*(a.t-b.t); });
+    var noPer=SP.todas().filter(function(s){ var d=iso(new Date(upd(s))), q=state.q;
+      return d>=state.per.de&&d<=state.per.ate&&(!state.cli.length||state.cli.indexOf(s.cli)>=0)&&(!q||s.cli.toLowerCase().indexOf(q)>=0||String(s.com||'').indexOf(q)>=0||s.id.toLowerCase().indexOf(q)>=0); });
+    resumo(noPer);
+    var list=noPer.filter(function(s){ return !state.st.length||state.st.indexOf(s.st)>=0; });
+    list=P.ordena(list,SORT,function(s,k){ return k==='id'?+s.id.slice(1):k==='cli'?s.cli:k==='com'?(s.com||0):k==='pc'?SP.pecas(s):k==='st'?SP.STATUS[s.st][0]:k==='por'?(s.por||''):upd(s); });
     var total=list.length, pages=Math.max(1,Math.ceil(total/PAGE)); if(state.page>pages) state.page=pages;
-    var start=(state.page-1)*PAGE;
-    var shown=list.slice(start,start+PAGE);
+    var start=(state.page-1)*PAGE, shown=list.slice(start,start+PAGE);
     $('tbody').innerHTML=shown.map(row).join('');
-    $('cards').innerHTML=shown.map(card).join('');
-    $('empty').hidden=total>0; $('tbody').closest('table').hidden=cards||total===0; $('cards').hidden=!cards||total===0;
-    document.querySelectorAll('#vSeg button').forEach(function(b){ b.classList.toggle('is-active',b.getAttribute('data-v')===state.view); });
-    $('cnt').textContent=total===0?'Nenhuma comanda encontrada':('Mostrando '+(start+1)+'–'+Math.min(start+PAGE,total)+' de '+total);
+    $('empty').hidden=total>0; $('tbody').closest('table').hidden=total===0;
+    $('cnt').textContent=total?('Mostrando '+(start+1)+'–'+Math.min(start+PAGE,total)+' de '+total):'';
     var pg=$('pager'); pg.innerHTML='';
     function mk(label,page,on,dis,aria){ var b=document.createElement('button'); b.type='button'; b.className='gk-btn gk-btn-ghost gk-btn-sm'+(on?' is-active':''); b.innerHTML=label; if(aria) b.setAttribute('aria-label',aria); b.disabled=dis; if(!dis&&!on) b.addEventListener('click',function(){ state.page=page; apply(); }); pg.appendChild(b); }
     mk('<i data-lucide="chevron-left" class="gk-ic"></i>',state.page-1,false,state.page<=1,'Anterior');
     for(var i=1;i<=pages;i++) mk(String(i),i,i===state.page,false);
     mk('<i data-lucide="chevron-right" class="gk-ic"></i>',state.page+1,false,state.page>=pages,'Próxima');
-    $('clearAll').hidden=!(state.et.length||state.st.length);
-    heads(); GK.icons();
+    $('clearAll').hidden=!(state.cli.length||state.st.length);
+    GK.icons();
   }
-  /* o popover de Rota fica solto sobre a tela (fixed): com poucas linhas na lista a caixa da tabela é baixa e cortaria o popover */
-  ['FEt','FSt'].forEach(function(id){ (function(){
-    var btn=$('btn'+id), pop=$('pop'+id);
-    function place(){ var r=btn.getBoundingClientRect(); pop.style.left=r.left+'px'; pop.style.top=(r.bottom+4)+'px'; }
-    new MutationObserver(function(){ if(pop.classList.contains('is-open')) place(); }).observe(pop,{attributes:true,attributeFilter:['class']});
-    window.addEventListener('resize',function(){ if(pop.classList.contains('is-open')) place(); });
-    window.addEventListener('scroll',function(){ if(pop.classList.contains('is-open')) place(); },true);
-  })(); });
-  $('q').addEventListener('input',function(){ state.q=norm(this.value.trim()); state.page=1; apply(); });
-  var fEt=GK.checkFilter({btn:'btnFEt',pop:'popFEt',label:'Etapa',onChange:function(v){ state.et=v; state.page=1; apply(); }});
-  var fSt=GK.checkFilter({btn:'btnFSt',pop:'popFSt',label:'Status',onChange:function(v){ state.st=v; state.page=1; apply(); }});
-  function clearAll(){ fEt.reset(); fSt.reset(); }
-  $('clearAll').addEventListener('click',clearAll);
-  $('clearEmpty').addEventListener('click',function(){ $('q').value=''; state.q=''; clearAll(); });
-  document.querySelector('thead').addEventListener('click',function(e){
-    var th=e.target.closest('th.is-sortable'); if(!th) return; var k=th.getAttribute('data-k');
-    state.sort = state.sort.k===k ? {k:k,d:state.sort.d==='asc'?'desc':'asc'} : {k:k,d:'asc'};
-    state.page=1; apply();
-  });
-  /* linha ou card inteiro abre a separação da comanda (ou a separação feita); guarda busca, filtros, ordem e página para o Voltar devolver a lista igual */
-  function conferir(e){
-    var el=e.target.closest('.crm-row,.crm-card'); if(!el) return;
-    try{ sessionStorage.setItem('gao_crm_sep_state',JSON.stringify({et:state.et,st:state.st,q:$('q').value,sort:state.sort,page:state.page})); }catch(x){}
-    var n=+el.getAttribute('data-n'), o=Q.filter(function(x){ return x.n===n; })[0];
-    location.href=o&&o.sp?'separacao-ver.html?de=fila&id='+o.sp.id:'separar.html?com='+n;
+
+  /* período */
+  var PER={hoje:'Hoje','7':'Últimos 7 dias','30':'Últimos 30 dias',mes:'Mês atual',ant:'Mês anterior'};
+  function setPer(k,de,ate,txt){
+    if(k==='hoje'){ de=ate=iso(HOJE); }
+    else if(k==='7'||k==='30'){ de=iso(new Date(HOJE-(+k-1)*864e5)); ate=iso(HOJE); }
+    else if(k==='mes'){ de=iso(new Date(HOJE.getFullYear(),HOJE.getMonth(),1)); ate=iso(HOJE); }
+    else if(k==='ant'){ de=iso(new Date(HOJE.getFullYear(),HOJE.getMonth()-1,1)); ate=iso(new Date(HOJE.getFullYear(),HOJE.getMonth(),0)); }
+    state.per={de:de,ate:ate}; state.page=1;
+    $('perTxt').textContent=txt||PER[k];
+    document.querySelectorAll('#perList .gk-menu-item').forEach(function(b){ b.classList.toggle('is-selected',b.getAttribute('data-d')===k||(k==='cus'&&b.id==='perCus')); });
+    $('popPer').classList.remove('is-open'); $('perList').hidden=false; $('perBox').hidden=true; apply();
   }
-  $('tbody').addEventListener('click',conferir); $('cards').addEventListener('click',conferir);
-  $('vSeg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; state.view=b.getAttribute('data-v'); state.page=1; try{ localStorage.setItem('gao_crm_sep_view',state.view); }catch(x){} apply(); });
-  function hora(){ var d=new Date(); $('upd').textContent='Atualizado às '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
-  /* Atualizar: recarrega só a lista (mantém busca, filtro, ordem e página), sem recarregar a página */
-  var upd=false;
-  $('btnUpd').addEventListener('click',function(){
-    if(upd) return; upd=true;
-    var btn=this, wrap=btn.closest('.gk-table-wrap');
-    btn.disabled=true; btn.classList.add('is-spin'); wrap.classList.add('is-loading'); $('cards').classList.add('is-loading');
-    setTimeout(function(){
-      hora(); apply();
-      wrap.classList.remove('is-loading'); $('cards').classList.remove('is-loading');
-      btn.classList.remove('is-spin'); btn.disabled=false; upd=false;
-    },700);
-  });
-  hora();
+  $('perList').addEventListener('click',function(e){ var b=e.target.closest('[data-d]'); if(b) setPer(b.getAttribute('data-d')); });
+  $('perCus').addEventListener('click',function(e){ e.stopPropagation(); $('perDe').value=state.per.de; $('perAte').value=state.per.ate; $('perList').hidden=true; $('perBox').hidden=false; });
+  $('perBack').addEventListener('click',function(e){ e.stopPropagation(); $('perList').hidden=false; $('perBox').hidden=true; });
+  $('perOk').addEventListener('click',function(){ var de=$('perDe').value, ate=$('perAte').value; if(!de||!ate||ate<de) return;
+    setPer('cus',de,ate,P.diaFmt(de).slice(0,5)+' a '+P.diaFmt(ate).slice(0,5)); });
+
+  var fCli=GK.checkFilter({btn:'btnCli',pop:'popCli',label:'Cliente',onChange:function(v){ state.cli=v; state.page=1; apply(); }});
+  var fSt=GK.checkFilter({btn:'btnSt',pop:'popSt',label:'Status',onChange:function(v){ state.st=v; state.page=1; apply(); }});
+  $('clearAll').addEventListener('click',function(){ fCli.reset(); fSt.reset(); });
+  $('tbody').addEventListener('click',function(e){ var tr=e.target.closest('tr[data-id]'); if(!tr) return; var s=SP.get(tr.getAttribute('data-id'));
+    location.href=s&&s.st==='rascunho'?'separar.html?id='+s.id:'separacao-ver.html?id='+s.id; });
+  $('q').addEventListener('input',function(){ state.q=this.value.trim().toLowerCase(); state.page=1; apply(); });
+  /* cards do resumo: clicar filtra aquele status (clicar de novo tira o filtro) */
+  $('res').addEventListener('click',function(e){ var b=e.target.closest('[data-st]'); if(!b) return; var k=b.getAttribute('data-st'), on=state.st.length===1&&state.st[0]===k;
+    document.querySelectorAll('#popSt input[type=checkbox]').forEach(function(c){ c.checked=!on&&c.value===k; }); document.querySelector('#popSt [data-apply]').click(); });
   apply(); GK.popovers();
-  try{
-    var sS=JSON.parse(sessionStorage.getItem('gao_crm_sep_state')||'null');
-    if(sS){
-      sessionStorage.removeItem('gao_crm_sep_state');
-      [['et','FEt'],['st','FSt']].forEach(function(f){ var v=sS[f[0]]; if(v&&v.length){ document.querySelectorAll('#pop'+f[1]+' input[type=checkbox]').forEach(function(b){ b.checked=v.indexOf(b.value)>=0; }); document.querySelector('#pop'+f[1]+' [data-apply]').click(); } });
-      if(sS.q){ $('q').value=sS.q; state.q=norm(sS.q.trim()); }
-      if(sS.sort) state.sort=sS.sort;
-      state.page=sS.page||1; apply();
-    }
-  }catch(x){}
 })();
 </script>
 </body>
