@@ -20,25 +20,20 @@
         <div class="gk-pstrip">
           <div style="min-width:0">
             <div class="crm-hname"><h2 class="gk-h2" id="hCli"></h2><span id="hSt"></span></div>
-            <div class="gk-hdr-meta" style="margin-top:6px"><span>Separação:&nbsp;</span><b id="hId"></b><span class="gk-sep"></span><span>Data:&nbsp;</span><b id="hDt"></b><span class="gk-sep"></span><span>Gaiolas:&nbsp;</span><b id="hGai"></b><span class="gk-sep"></span><span>Peças:&nbsp;</span><b id="hPc"></b><span class="gk-sep"></span><span>Comanda:&nbsp;</span><b id="hCom"></b></div>
+            <div class="gk-hdr-meta" style="margin-top:6px"><span>Separação:&nbsp;</span><b id="hId"></b><span class="gk-sep"></span><span>Data:&nbsp;</span><b id="hDt"></b><span class="gk-sep"></span><span>Peças:&nbsp;</span><b id="hPc"></b><span class="gk-sep"></span><span>Comanda:&nbsp;</span><b id="hCom"></b></div>
           </div>
-          <div class="gk-actions crm-hact" style="margin-left:auto"><button class="gk-btn gk-btn-secondary gk-btn-sm" id="btnEd" type="button" hidden><i data-lucide="pencil" class="gk-ic"></i>Editar</button><button class="gk-btn gk-btn-secondary gk-btn-sm" id="btnCan" type="button" hidden><i data-lucide="ban" class="gk-ic"></i>Cancelar separação</button></div>
+          <div class="gk-actions crm-hact" style="margin-left:auto"><button class="gk-btn gk-btn-secondary gk-btn-sm" id="btnEd" type="button" hidden><i data-lucide="pencil" class="gk-ic"></i>Editar</button></div>
         </div>
       </div></div>
       <section class="gk-card gk-table-wrap">
-        <div class="gk-tabs" id="tabs"><button class="gk-tab is-active" type="button" data-t="all">Resumo<span class="gk-count" id="cA"></span></button><button class="gk-tab" type="button" data-t="fal">Itens faltantes<span class="gk-count" id="cF"></span></button></div>
+        <div class="crm-ver-bar"><div class="gk-tabs" id="tabs"><button class="gk-tab is-active" type="button" data-t="all">Resumo<span class="gk-count" id="cA"></span></button><button class="gk-tab" type="button" data-t="fal">Itens faltantes<span class="gk-count" id="cF"></span></button></div><div class="gk-input-wrap crm-ver-q"><i data-lucide="search" class="gk-ic"></i><input class="gk-input" id="q" placeholder="Buscar produto"></div></div>
         <div id="rs"></div>
-        <div class="gk-empty" id="rsE" hidden><i data-lucide="circle-check" class="gk-ic"></i><b>Nenhum item faltante</b>Todos os produtos atendem a sugestão.</div>
+        <div class="gk-empty" id="rsE" hidden><i data-lucide="circle-check" class="gk-ic"></i><b id="rsEt">Nenhum item faltante</b><span id="rsEs">Todos os produtos atendem a sugestão.</span></div>
       </section>
     </div>
     <div class="gk-empty" id="nf" hidden><i data-lucide="search" class="gk-ic"></i><b>Separação não encontrada</b></div>
   </main>
 
-  <!-- cancelar separação -->
-  <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
-    <div class="gk-modal crm-cm" role="alertdialog" aria-labelledby="xT"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="ban" class="gk-ic"></i></div><h2 class="gk-h2" id="xT">Cancelar separação?</h2><p class="crm-mp">As gaiolas deixam de estar prontas para a expedição.</p></div>
-    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Voltar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="ban" class="gk-ic"></i>Cancelar separação</button></div></div>
-  </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
 <script src="static/js/crm-data.js?v=1223b"></script>
@@ -62,20 +57,17 @@
   function cab(){
     $('hCli').textContent=s.cli; $('hSt').innerHTML=SP.badge(s.st); $('hId').textContent='#'+s.id.slice(1);
     $('hDt').textContent=z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes());
-    $('hGai').textContent=s.gai; $('hPc').textContent=n0(SP.pecas(s)); $('hCom').textContent=s.com?'#'+s.com:'—';
-    $('btnCan').hidden=s.st!=='pronta';
+    $('hPc').textContent=n0(SP.pecas(s)); $('hCom').textContent=s.com?'#'+s.com:'–';
     $('btnEd').hidden=s.st!=='pronta';  /* confirmada pode ser editada até ser expedida */
   }
-  /* resumo com todas as colunas (números do momento da confirmação) e aba dos faltantes */
+  /* o que foi enviado, tudo aberto por categoria; aba só com o que faltou; busca por produto */
   var L=SP.linhas(s.cli,s.q,s.snap), aba='all';
-  function draw(){ var h=SP.resumoHTML(L,aba); $('rs').innerHTML=h; $('rsE').hidden=!!h;
-    $('cA').textContent=L.length; $('cF').textContent=L.filter(function(r){ return r.falta>0; }).length;
+  function draw(){ var q=$('q').value, h=SP.feitoHTML(L,aba,q); $('rs').innerHTML=h; $('rsE').hidden=!!h; $('rsEt').textContent=q.trim()?'Nenhum produto encontrado':'Nenhum item faltante'; $('rsEs').textContent=q.trim()?'Confira o nome do produto.':'Todos os produtos atendem a sugestão.';
+    $('cA').textContent=L.filter(function(r){ return r.sug||r.env; }).length; $('cF').textContent=L.filter(function(r){ return r.falta>0; }).length;
     document.querySelectorAll('#tabs .gk-tab').forEach(function(b){ b.classList.toggle('is-active',b.getAttribute('data-t')===aba); }); GK.icons(); }
   $('tabs').addEventListener('click',function(e){ var b=e.target.closest('[data-t]'); if(b){ aba=b.getAttribute('data-t'); draw(); } });
-  $('btnCan').addEventListener('click',function(){ GK.open('ovX'); });
   $('btnEd').addEventListener('click',function(){ location.href='separar.html?id='+s.id; });
-  $('xOk').addEventListener('click',function(){ SP.muda(s.id,function(x){ x.st='cancelada'; }); s.st='cancelada'; GK.close('ovX'); cab(); CRM_OK('Separação cancelada',s.cli+' – '+s.gai+(s.gai===1?' gaiola':' gaiolas')); });
-  cab(); draw(); GK.popovers();
+  $('q').addEventListener('input',draw); cab(); draw(); GK.popovers();
 })();
   /* veio da fila (separador) ou do histórico (gestor): o Voltar leva de onde veio */
   if(new URLSearchParams(location.search).get('de')==='fila') document.getElementById('voltar').href='separacao.html';

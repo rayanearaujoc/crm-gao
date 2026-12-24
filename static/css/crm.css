@@ -531,7 +531,7 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 .crm-xr .gk-act{width:36px;height:36px;color:var(--fg);border-color:var(--line-strong)}
 .crm-xr .gk-act .gk-ic{width:16px;height:16px}
 .crm-xr .gk-act.is-danger{color:var(--bad)}
-.crm-xr-pc{width:calc(100% - 2*var(--space-6) - 44px);max-width:520px;margin:0 var(--space-6) var(--space-4) calc(var(--space-6) + 44px);border-collapse:collapse;font-size:13px}
+.crm-xr-pc{width:calc(100% - 2*var(--space-6) - 44px);margin:0 var(--space-6) var(--space-4) calc(var(--space-6) + 44px);border-collapse:collapse;font-size:13px}
 .crm-xr-pc th{height:32px;text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line)}
 .crm-xr-pc td{height:34px;border-bottom:1px solid var(--line)}
 .crm-xr-pc th:last-child,.crm-xr-pc td:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -1053,3 +1053,208 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
   .crm-sp5-bar .crm-n-hint:empty{display:none}
   .crm-sp5-bt{flex:1 1 100%;min-width:0}.crm-sp5-bt .gk-btn{flex:1 1 0;min-width:0;padding-left:var(--space-3);padding-right:var(--space-3)}
 }
+/* linha do tempo da comanda: quem fez e quando em cada etapa */
+.crm-tl2 .gk-flow{padding-bottom:var(--space-4)}
+.crm-tl2 .gk-flow:last-child{padding-bottom:0}
+.crm-tl2 .gk-flow-b>div{display:grid;gap:2px;min-width:0}
+.crm-tl2 .gk-flow-b b{display:flex;align-items:center;gap:var(--space-2)}
+.crm-tl2-bd{font-weight:600}
+.crm-tl2-m{display:block;font-size:12px;line-height:18px;color:var(--muted)}
+.crm-tl2-q{color:var(--fg);font-weight:500}
+.crm-tl2-d{font-variant-numeric:tabular-nums}
+.crm-tl2 .gk-flow.is-todo{padding-bottom:var(--space-3)}
+.crm-tl2 .gk-flow-b .crm-tl2-m span{display:inline}
+.crm-tl2 .gk-flow-b .crm-tl2-q{color:var(--fg);font-weight:500}
+/* expedição: card da separação do cliente (só informa, não bloqueia) */
+.crm-xs{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-4) var(--space-6);margin-bottom:var(--space-4)}
+.crm-xs-i{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.crm-xs-ic{flex:none;width:38px;height:38px;border-radius:var(--radius-md);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.crm-xs-ic .gk-ic{width:18px;height:18px}
+.crm-xs-i>div{display:grid;gap:2px;min-width:0}
+.crm-xs-i b{display:flex;align-items:center;gap:var(--space-2);font-size:14px;font-weight:600}
+.crm-xs-i>div>span{font-size:12px;color:var(--muted)}
+.crm-xs-f{display:flex;align-items:center;gap:var(--space-4);flex:none}
+.crm-xs-fal{font-size:13px;font-weight:600;color:var(--bad-ink)}
+.crm-xs-ok{display:inline-flex;align-items:center;gap:var(--space-1);font-size:13px;font-weight:600;color:var(--ok-ink)}
+.crm-xs-ok .gk-ic{width:16px;height:16px}
+.crm-xs-av{margin:var(--space-3) 0 0;font-size:13px;color:var(--warn-ink)}
+.crm-xr-fim{justify-content:space-between}
+.crm-xr-fim>span{display:inline-flex;align-items:center;gap:var(--space-2)}
+@media(max-width:640px){.crm-xs{flex-direction:column;align-items:flex-start;padding:var(--space-4)}.crm-xr-fim{flex-wrap:wrap;gap:var(--space-3)}}
+/* expedir: etapas da cabine (fecha porta, pesa, lê RFID, etiqueta, abre porta) */
+.crm-xr-steps{flex-wrap:wrap;gap:var(--space-2) var(--space-5);font-weight:500}
+.crm-xs-s{display:inline-flex;align-items:center;gap:6px;color:var(--ph)}
+.crm-xs-s .gk-ic{width:14px;height:14px}
+.crm-xs-s.is-run{color:var(--primary);font-weight:600}
+.crm-xs-s.is-ok{color:var(--fg)}
+.crm-xs-s.is-ok .gk-ic{color:var(--ok)}
+.crm-sp5 .crm-sp-vazio{min-height:0}.crm-sp5 .crm-sp-vazio .gk-empty{padding:var(--space-8) var(--space-6)}  /* estado vazio compacto, sem ocupar a tela */
+.crm-sp5-env{display:none!important}  /* andamento da sugestão fica só nas categorias */
+.crm-link.crm-sp2-mais{padding-left:0;padding-right:0}
+/* confirmar envio: faltantes em visão macro (por categoria); produtos abrem pelo chevron */
+.crm-fal2{margin-bottom:var(--space-5);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
+.crm-fal2-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--row);font-size:13px}
+.crm-fal2-h>span{font-size:13px;color:var(--muted)}
+.crm-fal2-h>span b{color:var(--bad-ink);font-weight:600}
+.crm-fal2-c>div{display:grid;grid-template-columns:minmax(0,1fr) 120px 100px;gap:var(--space-3);padding:10px var(--space-4);border-top:1px solid var(--line);font-size:13px}
+.crm-fal2-c>div>span:nth-child(2){color:var(--muted);text-align:right}
+.crm-fal2-c>div>b{text-align:right;font-weight:600;color:var(--bad-ink);font-variant-numeric:tabular-nums}
+.crm-fal2-t{display:flex;align-items:center;gap:var(--space-2);width:100%;padding:10px var(--space-4);border:0;border-top:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--primary);cursor:pointer}
+.crm-fal2-t .gk-ic{width:16px;height:16px;transition:transform .15s}
+.crm-fal2-t[aria-expanded="true"] .gk-ic{transform:rotate(180deg)}
+.crm-fal2-d{border-top:1px solid var(--line);max-height:min(40vh,380px);overflow:auto}
+/* confirmar envio: dados em uma linha e faltantes por categoria (tabela leve, categoria abre pelo chevron) */
+.crm-fmodal #fF{grid-template-columns:repeat(4,minmax(0,1fr))}
+.crm-fal3{margin-bottom:var(--space-5)}
+.crm-fal3-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-3)}
+.crm-fal3-h h3{margin:0;font-size:14px;font-weight:600}
+.crm-fal3-h span{font-size:13px;color:var(--muted)}
+.crm-fal3-t{border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
+.crm-fal3-r{cursor:pointer}
+.crm-fal3-r:hover td{background:var(--row)}
+.crm-fal3-n{display:inline-flex;align-items:center;gap:var(--space-2);font-weight:500}
+.crm-fal3-n .gk-ic{width:16px;height:16px;color:var(--muted);transition:transform .15s}
+.crm-fal3-r[aria-expanded="true"] .crm-fal3-n .gk-ic{transform:rotate(90deg)}
+.crm-fal3-d>td{padding:0!important;background:var(--card)}
+.crm-fal3-p{width:calc(100% - 2*var(--space-5) - 24px);margin:0 var(--space-5) var(--space-3) calc(var(--space-5) + 24px)}
+.crm-fal3-p td,.crm-fal3-p th{padding:0 var(--space-2)}
+.crm-fal3-p td:first-child,.crm-fal3-p th:first-child{padding-left:0}
+.crm-fal3-p tr:last-child td{border-bottom:0}
+@media(max-width:640px){.crm-fmodal #fF{grid-template-columns:1fr 1fr}.crm-fal3-p{width:calc(100% - 2*var(--space-4));margin:0 var(--space-4) var(--space-3)}}
+.crm-fal3-t>tbody>.crm-fal3-r>td{height:48px;padding-top:0;padding-bottom:0}.crm-fal3{margin-top:var(--space-5)}
+/* ajustes da tabela de faltantes: contorno claro, falta em vermelho, produtos sem recuo */
+.crm-fal3-t{border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:var(--radius-md)}
+.crm-fal3-t thead th:first-child{border-top-left-radius:var(--radius-md)}.crm-fal3-t thead th:last-child{border-top-right-radius:var(--radius-md)}
+.crm-fal3-t>tbody>tr:last-child>td{border-bottom:0}
+.crm-fal3-t>tbody>tr.crm-fal3-r:has(+ .crm-fal3-d:not([hidden]))>td{border-bottom:1px solid var(--line)}
+.crm-fal3-r td:last-child,.crm-fal3-p td:last-child{color:var(--bad-ink);font-weight:600}
+.crm-fal3-p{width:100%;margin:0}
+.crm-fal3-p th,.crm-fal3-p td{padding:0 var(--space-6)}
+.crm-fal3-p td:first-child,.crm-fal3-p th:first-child{padding-left:var(--space-6)}
+.crm-fal3-p tr:last-child td{border-bottom:1px solid var(--line)}
+.crm-fal3-t>tbody>tr:last-child .crm-fal3-p tr:last-child td{border-bottom:0}
+/* tabela por categoria (modal de confirmar e separação feita): categoria com totais; produtos abertos com fundo próprio, mesmas colunas */
+.crm-ct{border-collapse:separate;border-spacing:0}
+.crm-fal3 .crm-ct{border:1px solid var(--line);border-radius:var(--radius-md)}
+.crm-fal3 .crm-ct thead th:first-child{border-top-left-radius:var(--radius-md)}.crm-fal3 .crm-ct thead th:last-child{border-top-right-radius:var(--radius-md)}
+.crm-fal3 .crm-ct tbody tr:last-child td{border-bottom:0}
+.crm-ct th:not(:first-child),.crm-ct td:not(:first-child){width:130px}
+.crm-ct-c{cursor:pointer}
+.crm-ct-c td{height:52px}
+.crm-ct-c:hover td{background:var(--row)}
+.crm-ct-n{display:inline-flex;align-items:center;gap:var(--space-2)}
+.crm-ct-n>b{font-weight:600}
+.crm-ct-n>span{margin-left:var(--space-2);font-size:12px;color:var(--muted)}
+.crm-ct-n .gk-ic{width:16px;height:16px;color:var(--muted);transition:transform .15s}
+.crm-ct-c[aria-expanded="true"] .crm-ct-n .gk-ic{transform:rotate(90deg)}
+.crm-ct-c[aria-expanded="true"] td{border-bottom-color:var(--line)}
+.crm-ct-p td{height:44px;background:#f8f9fb;font-size:13px}
+.crm-ct-pn{display:inline-flex;align-items:baseline;gap:var(--space-2);padding-left:24px}
+.crm-ct-pn>span{font-size:12px;color:var(--muted)}
+.crm-ct-fal{color:var(--bad-ink);font-weight:600}
+.crm-ct-ok{color:var(--muted)}
+.crm-ct-c td.gk-num{font-weight:600}.crm-ct-p td.gk-num{font-weight:500}  /* totais da categoria mais fortes; produtos médio */
+/* separação feita: abas + busca na mesma linha */
+.crm-ver-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);padding-right:var(--space-6);border-bottom:1px solid var(--line)}
+.crm-ver-bar .gk-tabs{border-bottom:0}
+.crm-ver-q{flex:0 1 260px;margin-bottom:var(--space-3)}
+.crm-rs-feito th:not(:first-child),.crm-rs-feito td:not(:first-child){width:140px}
+@media(max-width:640px){.crm-ver-bar{flex-direction:column;align-items:stretch;padding:0 var(--space-4) var(--space-3)}.crm-ver-q{flex:none;margin:0}}
+.crm-rs-mer.is-neg .crm-pl{background:var(--bad-bg);color:var(--bad-ink)}  /* mercado menor que a sugestão */
+.crm-ver-bar{align-items:center}.crm-ver-q{margin:0}
+.crm-ver-q{margin:var(--space-3) 0}
+/* confirmar envio: faltantes para agir (o que falta e se tem no mercado) */
+.crm-fx-w{border:1px solid var(--line);border-radius:var(--radius-md);max-height:min(46vh,420px);overflow:auto}
+.crm-fx{border-collapse:separate;border-spacing:0}
+.crm-fx thead th{position:sticky;top:0;z-index:1}
+.crm-fx th:nth-child(2),.crm-fx td:nth-child(2){width:90px}
+.crm-fx th:nth-child(3),.crm-fx td:nth-child(3){width:190px}
+.crm-fx td{height:44px;font-size:13px}
+.crm-fx-g td{height:40px;background:var(--row)}
+.crm-fx-g b{font-weight:600}
+.crm-fx-g span{margin-left:var(--space-2);font-size:12px;color:var(--muted)}
+.crm-fx tbody tr:last-child td{border-bottom:0}
+.crm-fx-ok,.crm-fx-pa,.crm-fx-no{display:inline-flex;align-items:center;height:24px;padding:0 var(--space-2);border-radius:6px;font-size:12px;font-weight:600}
+.crm-fx-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.crm-fx-pa{background:var(--warn-bg);color:var(--warn-ink)}
+.crm-fx-no{background:var(--bad-bg);color:var(--bad-ink)}
+.crm-fal3-h span b{font-weight:600}
+.crm-fx-okt{color:var(--ok-ink)}
+/* faltantes para agir v2: uma rolagem só (a do modal), números alinhados, cor só no "dá para buscar" */
+.crm-fx-w{max-height:none;overflow:visible}
+.crm-fx thead th{position:static}
+.crm-fx th:nth-child(2),.crm-fx td:nth-child(2){width:100px}
+.crm-fx th:nth-child(3),.crm-fx td:nth-child(3){width:150px}
+.crm-fx-g td{height:36px;background:var(--card);border-bottom:1px solid var(--line)}
+.crm-fx-g b{font-size:12px;font-weight:600;color:var(--muted)}
+.crm-fx-g span{display:none}
+.crm-fx tbody tr:not(.crm-fx-g) td{height:44px}
+.crm-fx-f{font-weight:600}
+.crm-fx-m{font-weight:600}
+.crm-fx-m.is-ok{color:var(--ok-ink)}
+.crm-fx-m.is-pa{color:var(--warn-ink)}
+.crm-fx-m.is-no{color:var(--bad-ink);font-weight:500}
+.crm-fx tbody tr:not(.crm-fx-g)+.crm-fx-g td{border-top:0}
+/* faltantes em cards: falta x mercado por produto */
+.crm-fx-w{border:0;border-radius:0}
+.crm-fk-g+.crm-fk-g{margin-top:var(--space-5)}
+.crm-fk-gh{display:flex;align-items:baseline;gap:var(--space-2);margin-bottom:var(--space-2)}
+.crm-fk-gh b{font-size:13px;font-weight:600}
+.crm-fk-gh span{font-size:12px;color:var(--muted)}
+.crm-fk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.crm-fk{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card)}
+.crm-fk-n{display:grid;gap:2px;min-width:0}
+.crm-fk-n b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-fk-n span{font-size:12px;color:var(--muted)}
+.crm-fk-v{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.crm-fk-v>div{display:grid;gap:2px}
+.crm-fk-v span{font-size:11px;color:var(--muted)}
+.crm-fk-v b{font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.crm-fk-f{color:var(--bad-ink)}
+.crm-fk-s{align-self:flex-start;display:inline-flex;align-items:center;height:24px;padding:0 var(--space-2);border-radius:6px;font-size:12px;font-weight:600}
+.crm-fk.is-ok .crm-fk-s{background:var(--ok-bg);color:var(--ok-ink)}
+.crm-fk.is-pa .crm-fk-s{background:var(--warn-bg);color:var(--warn-ink)}
+.crm-fk.is-no .crm-fk-s{background:var(--bad-bg);color:var(--bad-ink)}
+@media(max-width:899px){.crm-fk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.crm-fk-grid{grid-template-columns:minmax(0,1fr)}}
+/* cards mais enxutos: a cor do "No mercado" já diz se dá para completar */
+.crm-fk{gap:var(--space-2);padding:var(--space-3) var(--space-4)}
+.crm-fk-s{display:none}
+.crm-fk-v b{font-size:16px;line-height:22px}
+.crm-fk.is-ok .crm-fk-v>div:last-child b{color:var(--ok-ink)}
+.crm-fk.is-pa .crm-fk-v>div:last-child b{color:var(--warn-ink)}
+.crm-fk.is-no .crm-fk-v>div:last-child b{color:var(--bad-ink)}
+.crm-fk-f{color:var(--fg)}
+/* faltantes: resumo em cards + tabela (volta a tabela com etiquetas) */
+.crm-fx-w{border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
+.crm-fx-g td{height:40px;background:var(--row)}
+.crm-fx-g b{font-size:13px;color:var(--fg)}
+.crm-fx-g span{display:inline;margin-left:var(--space-2);font-size:12px;color:var(--muted)}
+.crm-fx th:nth-child(3),.crm-fx td:nth-child(3){width:190px}
+.crm-fc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-bottom:var(--space-4)}
+.crm-fc-i{display:grid;gap:2px;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card)}
+.crm-fc-i span{font-size:12px;font-weight:500;color:var(--muted)}
+.crm-fc-i b{font-size:18px;line-height:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.crm-fc-i small{font-size:12px;color:var(--muted)}
+.crm-fc-bad{color:var(--bad-ink)}.crm-fc-ok{color:var(--ok-ink)}
+@media(max-width:640px){.crm-fc{grid-template-columns:1fr}}
+.crm-sum-n small{display:block;font-size:12px;color:var(--muted)}
+.crm-conf .crm-xl-h{align-items:center;min-height:65px;padding-top:0;padding-bottom:0}.crm-conf .crm-xl-h .gk-h2{margin:0}.crm-conf .crm-xl{overflow:hidden}  /* cabeçalho igual ao do Resumo */
+.crm-xl.crm-conf-main{display:block}
+/* expedir: card do próximo volume no padrão da nova pesagem (tipo, painel da cabine, botão) */
+.crm-xr.is-cur.crm-weigh{display:grid;gap:var(--space-5);padding:0;border:0;background:none;box-shadow:none}
+.crm-xr.is-cur.crm-weigh::before{display:none}
+.crm-cab-st{font-size:12px;font-weight:600;color:var(--muted)}
+.crm-cab-st.is-run{color:var(--primary)}
+.crm-cab-v{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:var(--space-5);margin:var(--space-2) 0 var(--space-3)}
+.crm-cab-v>div{display:grid;gap:2px}
+.crm-cab-v span{font-size:12px;color:var(--muted)}
+.crm-cab-v b{display:flex;align-items:baseline;gap:6px;font-size:32px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums}
+.crm-cab-v b small{font-size:14px;font-weight:400;color:var(--muted)}
+.crm-cab-v b.is-empty{color:var(--ph)}
+.crm-cab .crm-xr-steps{display:flex;padding-top:var(--space-3);border-top:1px solid var(--line)}
+#wCard .crm-xl-h{border-bottom:0}
+#wCard .crm-xl-list:empty{display:none}
+.crm-weigh-go .crm-xr-av{margin:0;color:var(--bad-ink);font-size:13px}
+@media(max-width:640px){.crm-cab-v b{font-size:26px;line-height:32px}}
+.crm-cab .crm-cab-v{margin-top:0}

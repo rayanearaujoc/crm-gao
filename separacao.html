@@ -28,11 +28,11 @@
           <div class="gk-pop gk-menu" id="popPer"><div id="perList"><button class="gk-menu-item is-selected" type="button" data-d="hoje">Hoje</button><button class="gk-menu-item" type="button" data-d="7">Últimos 7 dias</button><button class="gk-menu-item" type="button" data-d="30">Últimos 30 dias</button><button class="gk-menu-item" type="button" data-d="mes">Mês atual</button><button class="gk-menu-item" type="button" data-d="ant">Mês anterior</button><button class="gk-menu-item" type="button" id="perCus">Personalizado</button></div>
             <div id="perBox" hidden style="padding:var(--space-2);width:240px"><div class="gk-field" style="margin-bottom:var(--space-2)"><label class="gk-label" for="perDe">De</label><input class="gk-input" id="perDe" type="date"></div><div class="gk-field" style="margin-bottom:var(--space-3)"><label class="gk-label" for="perAte">Até</label><input class="gk-input" id="perAte" type="date"></div><div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="gk-btn gk-btn-ghost gk-btn-sm" id="perBack"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" id="perOk">Aplicar</button></div></div></div></div>
         <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnCli" data-pop="popCli"><i data-lucide="building-2" class="gk-ic"></i><span>Cliente</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popCli"><div class="gk-fp-body" id="cliOpts"></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
-        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnSt" data-pop="popSt"><i data-lucide="circle-dot" class="gk-ic"></i><span>Status</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popSt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="rascunho">Rascunho</label><label class="gk-check"><input type="checkbox" value="pronta">Confirmado</label><label class="gk-check"><input type="checkbox" value="expedida">Expedido</label><label class="gk-check"><input type="checkbox" value="cancelada">Cancelado</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
+        <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary" id="btnSt" data-pop="popSt"><i data-lucide="circle-dot" class="gk-ic"></i><span>Status</span><i data-lucide="chevron-down" class="gk-ic gk-caret"></i></button><div class="gk-pop gk-filter-pop" id="popSt"><div class="gk-fp-body"><label class="gk-check"><input type="checkbox" value="rascunho">Rascunho</label><label class="gk-check"><input type="checkbox" value="pronta">Confirmado</label><label class="gk-check"><input type="checkbox" value="expedida">Expedido</label></div><div class="gk-fp-foot"><button type="button" data-clear style="font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer">Limpar</button><button type="button" class="gk-btn gk-btn-primary gk-btn-sm" data-apply>Aplicar</button></div></div></div>
         <button class="gk-btn gk-btn-ghost" id="clearAll" hidden>Limpar filtros</button>
       </div>
       <table class="gk-table crm-plist">
-        <thead id="thL"><tr><th data-s="id" data-l="ID"></th><th data-s="cli" data-l="Cliente"></th><th data-s="com" data-l="Comanda"></th><th data-s="pc" data-l="Peças"></th><th data-s="st" data-l="Status"></th><th data-s="por" data-l="Criado por"></th><th data-s="upd" data-l="Atualizado em" data-d="desc"></th><th class="gk-col-actions"></th></tr></thead>
+        <thead id="thL"><tr><th data-s="id" data-l="ID"></th><th data-s="cli" data-l="Cliente"></th><th data-s="com" data-l="Comanda"></th><th data-s="pc" data-l="Peças"></th><th data-s="st" data-l="Status"></th><th data-s="upd" data-l="Atualizado em" data-d="desc"></th><th class="gk-col-actions"></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="gk-empty" id="empty" hidden><i data-lucide="search" class="gk-ic"></i><b>Nenhuma separação encontrada</b>Tente mudar o período ou remover os filtros.</div>
@@ -68,7 +68,7 @@
     var r=s.st==='rascunho';
     return '<tr class="crm-row" data-id="'+s.id+'"><td class="crm-cod">#'+s.id.slice(1)+'</td><td><b class="crm-eqn">'+s.cli+'</b></td>'
       +'<td>'+(s.com?'#'+s.com:'<span class="gk-muted">–</span>')+'</td><td>'+SP.pecas(s).toLocaleString('pt-BR')+'</td><td>'+SP.badge(s.st)+'</td>'
-      +'<td>'+(s.por||'–')+'</td><td class="crm-per">'+dh(upd(s))+'</td>'
+      +'<td class="crm-per">'+dh(upd(s))+'</td>'
       +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" aria-label="'+(r?'Continuar separação':'Ver separação')+'" title="'+(r?'Continuar':'Ver')+'"><i data-lucide="'+(r?'pencil':'eye')+'" class="gk-ic"></i></button></div></td></tr>';
   }
   var ST=[['rascunho','Rascunhos','file-pen-line'],['pronta','Confirmados','circle-check'],['expedida','Expedidos','truck']];
@@ -80,7 +80,7 @@
   var SORT={k:'upd',d:'desc'};
   P.sortHeads($('thL'),SORT,function(){ state.page=1; apply(); });
   function apply(){
-    var noPer=SP.todas().filter(function(s){ var d=iso(new Date(upd(s))), q=state.q;
+    var noPer=SP.todas().filter(function(s){ return s.st!=='cancelada'; }).filter(function(s){ var d=iso(new Date(upd(s))), q=state.q;
       return d>=state.per.de&&d<=state.per.ate&&(!state.cli.length||state.cli.indexOf(s.cli)>=0)&&(!q||s.cli.toLowerCase().indexOf(q)>=0||String(s.com||'').indexOf(q)>=0||s.id.toLowerCase().indexOf(q)>=0); });
     resumo(noPer);
     var list=noPer.filter(function(s){ return !state.st.length||state.st.indexOf(s.st)>=0; });

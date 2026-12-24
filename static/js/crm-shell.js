@@ -17,7 +17,6 @@ window.GAO_SHELL={
       {label:'Triagem',                  icon:'layers',       href:'triagem.html', key:'triagem'},
       {label:'Separação',                icon:'boxes',        href:'separacao.html', key:'separacao'},
       {label:'Expedição',                icon:'truck',        href:'expedicao.html', key:'expedicao'},
-      {label:'Liberação para Transporte',icon:'send',         href:'#', key:'liberacao'},
       {label:'Controle de Qualidade',    icon:'shield-check', href:'#', key:'qualidade'},
       {label:'Comandas',                 icon:'file-text',    href:'#', key:'comandas'}
     ]},

@@ -46,7 +46,7 @@
       {id:'S1043',cli:'Golden Tulip',dt:d('2026-12-22T07:55'),upd:d('2026-12-22T16:40'),por:'Expedição',gai:4,q:{'hot-0':62,'hot-1':48,'pac-3':40,'pac-4':35},st:'pronta'},
       {id:'S1042',cli:'CDS',dt:d('2026-12-18T08:40'),upd:d('2026-12-18T17:10'),por:'Expedição',gai:3,q:{'pro-1':40,'pro-2':38,'pac-3':18,'pac-4':14},st:'pronta'},
       {id:'S1041',cli:'SJ Hotel',dt:d('2026-12-18T07:30'),upd:d('2026-12-18T15:30'),por:'Expedição',gai:3,q:{'hot-0':44,'hot-1':30,'pac-3':26},st:'expedida',com:38893},
-      {id:'S1040',cli:'Holiday Inn',dt:d('2026-12-17T16:20'),upd:d('2026-12-17T16:45'),por:'Rayane Araujo',gai:2,q:{'hot-0':30,'pac-3':22},st:'cancelada'},
+      {id:'S1040',cli:'Holiday Inn',dt:d('2026-12-17T16:20'),upd:d('2026-12-17T16:45'),por:'Expedição',gai:2,q:{'hot-0':30,'pac-3':22},st:'cancelada'},
       {id:'S1039',cli:'HEAPA',dt:d('2026-12-17T15:10'),upd:d('2026-12-17T18:00'),por:'Expedição',gai:6,q:{'cir-0':60,'cir-2':44,'hot-0':120,'hot-1':80,'pac-0':52},st:'expedida',com:38877}
     ];
   }
@@ -75,19 +75,74 @@
   var n0=function(v){ return (+v).toLocaleString('pt-BR'); };
   var pl=function(c,v,neg){ return '<span class="crm-rs-v '+c+(neg?' is-neg':'')+'"><span class="crm-pl">'+(v<0?'−'+n0(-v):n0(v))+'</span></span>'; };
   /* tabela agrupada por categoria; modo 'fal' mostra só o que ficou abaixo da sugestão */
-  S.resumoHTML=function(L,modo){
+  S.resumoHTML=function(L,modo,feito){  /* feito: separação já confirmada – sem Mercado, "Faltou" */
     var V=modo==='fal'?L.filter(function(r){ return r.falta>0; }):L;
     if(!V.length) return '';
     var g={}, ord=[]; V.forEach(function(r){ if(!g[r.cat]){ g[r.cat]=[]; ord.push(r.cat); } g[r.cat].push(r); });
-    var h='<table class="gk-table crm-rs"><thead><tr><th>Produto</th><th class="gk-num">Área crítica</th><th class="gk-num">Mercado</th><th class="gk-num">Sugestão</th><th class="gk-num">Saldo</th><th class="gk-num">Enviado</th><th class="gk-num">Falta</th></tr></thead><tbody>';
+    var h='<table class="gk-table crm-rs"><thead><tr><th>Produto</th><th class="gk-num">Área crítica</th>'+(feito?'':'<th class="gk-num">Mercado</th>')+'<th class="gk-num">Sugestão</th><th class="gk-num">Saldo</th><th class="gk-num">Enviado</th><th class="gk-num">'+(feito?'Faltou':'Falta')+'</th></tr></thead><tbody>';
     ord.forEach(function(c){ var R=g[c].sort(function(a,b){ return b.falta-a.falta||b.sug-a.sug; }), tf=R.reduce(function(a,r){ return a+r.falta; },0);
-      h+='<tr class="crm-rs-g"><td colspan="7"><b>'+R[0].catN+'</b><span>'+R.length+(R.length===1?' produto':' produtos')+(tf?' – faltam '+n0(tf)+(tf===1?' peça':' peças'):'')+'</span></td></tr>';
+      h+='<tr class="crm-rs-g"><td colspan="'+(feito?6:7)+'"><b>'+R[0].catN+'</b><span>'+R.length+(R.length===1?' produto':' produtos')+(tf?(feito?' – faltaram ':' – faltam ')+n0(tf)+(tf===1?' peça':' peças'):'')+'</span></td></tr>';
       R.forEach(function(r){ h+='<tr><td><div class="crm-rs-n"><b>'+r.nome+'</b>'+(r.desc?'<span>'+r.desc+'</span>':'')+'</div></td>'
         +'<td class="gk-num crm-tnum">'+n0(r.crit)+(r.d24?'<small>+'+n0(r.d24)+' em 24 h</small>':'')+'</td>'
-        +'<td class="gk-num">'+pl('crm-rs-mer',r.merc)+'</td><td class="gk-num">'+pl('crm-rs-sug',r.sug)+'</td><td class="gk-num">'+pl('crm-rs-sal',r.saldo,r.saldo<0)+'</td>'
+        +(feito?'':'<td class="gk-num">'+pl('crm-rs-mer',r.merc)+'</td>')+'<td class="gk-num">'+pl('crm-rs-sug',r.sug)+'</td><td class="gk-num">'+pl('crm-rs-sal',r.saldo,r.saldo<0)+'</td>'
         +'<td class="gk-num crm-tnum crm-rs-env">'+n0(r.env)+'</td><td class="gk-num crm-tnum'+(r.falta?' crm-rs-fal':' crm-rs-ok')+'">'+(r.falta?n0(r.falta):'–')+'</td></tr>'; });
     });
     return h+'</tbody></table>';
   };
+  /* separação feita: tudo aberto por categoria – Mercado (fica vermelho quando não dava para atender a sugestão), Sugestão, Enviado, Faltou; q = busca por produto */
+  S.feitoHTML=function(L,modo,q){
+    var T=(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean), tem=function(r){ var s=(r.nome+' '+(r.desc||'')).toLowerCase(); return T.every(function(w){ return s.indexOf(w)>=0; }); };
+    var V=L.filter(function(r){ return (modo==='fal'?r.falta>0:(r.sug||r.env)) && (!T.length||tem(r)); });
+    if(!V.length) return '';
+    var g={}, ord=[]; V.forEach(function(r){ if(!g[r.cat]){ g[r.cat]=[]; ord.push(r.cat); } g[r.cat].push(r); });
+    var h='<table class="gk-table crm-rs crm-rs-feito"><thead><tr><th>Produto</th><th class="gk-num">Mercado</th><th class="gk-num">Sugestão</th><th class="gk-num">Enviado</th><th class="gk-num">Faltou</th></tr></thead><tbody>';
+    ord.forEach(function(c){ var R=g[c].sort(function(a,b){ return b.falta-a.falta||b.sug-a.sug; }), tf=R.reduce(function(a,r){ return a+r.falta; },0);
+      h+='<tr class="crm-rs-g"><td colspan="5"><b>'+R[0].catN+'</b><span>'+R.length+(R.length===1?' produto':' produtos')+(tf?' – faltaram '+n0(tf)+(tf===1?' peça':' peças'):'')+'</span></td></tr>';
+      R.forEach(function(r){ h+='<tr><td><div class="crm-rs-n"><b>'+r.nome+'</b>'+(r.desc?'<span>'+r.desc+'</span>':'')+'</div></td>'
+        +'<td class="gk-num">'+pl('crm-rs-mer',r.merc,r.merc<r.sug)+'</td><td class="gk-num">'+pl('crm-rs-sug',r.sug)+'</td>'
+        +'<td class="gk-num crm-tnum crm-rs-env">'+n0(r.env)+'</td><td class="gk-num crm-tnum'+(r.falta?' crm-rs-fal':' crm-rs-ok')+'">'+(r.falta?n0(r.falta):'–')+'</td></tr>'; });
+    });
+    return h+'</tbody></table>';
+  };
+  /* faltantes para agir (modal de confirmar): o que falta e se ainda tem no mercado para ir buscar; aberto, por categoria */
+  S.falHTML=function(L){
+    var V=L.filter(function(r){ return r.falta>0; }); if(!V.length) return '';
+    var g={}, ord=[]; V.forEach(function(r){ if(!g[r.cat]){ g[r.cat]=[]; ord.push(r.cat); } g[r.cat].push(r); });
+    var disp=function(r){ return Math.max(0,Math.min(r.falta,r.merc-r.env)); };
+    var mer=function(r){ var d=disp(r); return d>=r.falta?'<span class="crm-fx-ok">Tem no mercado</span>':(d>0?'<span class="crm-fx-pa">Só '+n0(d)+' no mercado</span>':'<span class="crm-fx-no">Sem estoque</span>'); };
+    return '<table class="gk-table is-light crm-fx"><thead><tr><th>Produto</th><th class="gk-num">Falta</th><th>Mercado</th></tr></thead><tbody>'
+      +ord.map(function(c){ var R=g[c].sort(function(a,b){ return disp(b)-disp(a)||b.falta-a.falta; }), tf=R.reduce(function(a,r){ return a+r.falta; },0);
+        return '<tr class="crm-fx-g"><td colspan="3"><b>'+R[0].catN+'</b><span>'+n0(tf)+(tf===1?' peça':' peças')+'</span></td></tr>'
+          +R.map(function(r){ return '<tr><td><span class="crm-ct-pn" style="padding:0">'+r.nome+(r.desc?'<span>'+r.desc+'</span>':'')+'</span></td><td class="gk-num crm-tnum crm-fx-f">'+n0(r.falta)+'</td><td>'+mer(r)+'</td></tr>'; }).join('');
+      }).join('')+'</tbody></table>';
+  };
+  /* resumo em cards: quanto falta, quanto dá para buscar no mercado e quanto está sem estoque */
+  S.falCards=function(L){
+    var F=L.filter(function(r){ return r.falta>0; }), d=function(r){ return Math.max(0,Math.min(r.falta,r.merc-r.env)); };
+    var tf=F.reduce(function(a,r){ return a+r.falta; },0), td=F.reduce(function(a,r){ return a+d(r); },0), pd=F.filter(function(r){ return d(r)>0; }).length, ps=F.filter(function(r){ return d(r)<r.falta; }).length;
+    var pc=function(v){ return n0(v)+(v===1?' peça':' peças'); }, pr=function(v){ return v+(v===1?' produto':' produtos'); };
+    return '<div class="crm-fc"><div class="crm-fc-i"><span>Faltam</span><b class="crm-fc-bad">'+pc(tf)+'</b><small>'+pr(F.length)+'</small></div>'
+      +'<div class="crm-fc-i"><span>Tem no mercado</span><b class="crm-fc-ok">'+pc(td)+'</b><small>'+pr(pd)+'</small></div>'
+      +'<div class="crm-fc-i"><span>Sem estoque</span><b>'+pc(tf-td)+'</b><small>'+pr(ps)+'</small></div></div>';
+  };
+  S.falDisp=function(L){ return L.reduce(function(a,r){ return a+(r.falta>0?Math.max(0,Math.min(r.falta,r.merc-r.env)):0); },0); };
+  /* tabela por categoria (visão macro): a linha da categoria traz os totais e abre pelo chevron os produtos, nas mesmas colunas.
+     modo 'fal' = só o que faltou; feito = separação já confirmada ("Faltou") */
+  S.catHTML=function(L,modo,feito){
+    var V=modo==='fal'?L.filter(function(r){ return r.falta>0; }):L.filter(function(r){ return r.sug||r.env; });
+    if(!V.length) return '';
+    var g={}, ord=[]; V.forEach(function(r){ if(!g[r.cat]){ g[r.cat]={n:r.catN,R:[]}; ord.push(r.cat); } g[r.cat].R.push(r); });
+    var sm=function(R,k){ return R.reduce(function(a,r){ return a+r[k]; },0); };
+    var fc=function(v){ return v?'<td class="gk-num crm-tnum crm-ct-fal">'+n0(v)+'</td>':'<td class="gk-num crm-ct-ok">–</td>'; };
+    return '<table class="gk-table is-light crm-ct"><thead><tr><th>Categoria</th><th class="gk-num">Sugestão</th><th class="gk-num">Enviado</th><th class="gk-num">'+(feito?'Faltou':'Falta')+'</th></tr></thead><tbody>'
+      +ord.map(function(c){ var R=g[c].R.sort(function(a,b){ return b.falta-a.falta||b.sug-a.sug; });
+        return '<tr class="crm-ct-c" data-g="'+c+'" aria-expanded="false"><td><span class="crm-ct-n"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+g[c].n+'</b><span>'+R.length+(R.length===1?' produto':' produtos')+'</span></span></td>'
+          +'<td class="gk-num crm-tnum">'+n0(sm(R,'sug'))+'</td><td class="gk-num crm-tnum">'+n0(sm(R,'env'))+'</td>'+fc(sm(R,'falta'))+'</tr>'
+          +R.map(function(r){ return '<tr class="crm-ct-p" data-p="'+c+'" hidden><td><span class="crm-ct-pn">'+r.nome+(r.desc?'<span>'+r.desc+'</span>':'')+'</span></td><td class="gk-num crm-tnum">'+n0(r.sug)+'</td><td class="gk-num crm-tnum">'+n0(r.env)+'</td>'+fc(r.falta)+'</tr>'; }).join('');
+      }).join('')+'</tbody></table>';
+  };
+  S.catBind=function(el){ el.addEventListener('click',function(e){ var r=e.target.closest('.crm-ct-c'); if(!r) return;
+    var o=r.getAttribute('aria-expanded')!=='true'; r.setAttribute('aria-expanded',o);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-p="'+r.getAttribute('data-g')+'"]'),function(p){ p.hidden=!o; }); }); };
   window.CRM_SEP=S;
 })();

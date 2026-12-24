@@ -104,3 +104,20 @@ window.CRM_TURNOS=(function(){
   out.push({id:'2026-12-18-D', dia:'2026-12-18', eq:'alpha', t:'D', fin:false});
   return out.reverse();
 })();
+
+/* linha do tempo da comanda (mesmo padrão em todas as telas): cada etapa mostra quem fez e quando (dd/mm/aaaa hh:mm).
+   F = [[status, quem, quando], ...]; agora = índice da etapa em andamento (quem iniciou e desde quando) */
+window.CRM_TL=function(F,agora){
+  var z=function(x){ return (x<10?'0':'')+x; };
+  var dt=function(t){ var d=new Date(t); return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); };
+  var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var L=F.slice(); if(!L.some(function(s){ return s[0]==='Liberado para Transporte'; })) L.push(['Liberado para Transporte']);
+  return '<ol class="gk-flows crm-tl2">'+L.map(function(s,i){
+    var c=i===agora?'is-now':(i<agora&&s[2]?'is-done':'is-todo');
+    var quem=s[1]&&s[1]!=='em andamento'&&s[1]!=='—'?s[1]:'';
+    return '<li class="gk-flow '+c+'"><span class="gk-flow-ic">'+(c==='is-done'?'<i data-lucide="check" class="gk-ic"></i>':'')+'</span>'
+      +'<div class="gk-flow-b"><div><b>'+s[0]+(c==='is-now'?'<span class="gk-badge gk-badge-info crm-tl2-bd">Em andamento</span>':'')+'</b>'
+      +(c!=='is-todo'&&(quem||s[2])?'<span class="crm-tl2-m">'+(quem?'<span class="crm-tl2-q">'+esc(quem)+'</span>':'')+(quem&&s[2]?' – ':'')+(s[2]?'<span class="crm-tl2-d">'+dt(s[2])+'</span>':'')+'</span>':'')
+      +'</div></div></li>';
+  }).join('')+'</ol>';
+};

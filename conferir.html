@@ -323,15 +323,14 @@
     ['Aguardando Coleta', n===38273?'Transamerica':o.c.split(' ')[0], n===38273?new Date('2026-06-05T18:38').getTime():T-23*H],
     ['Coleta Realizada', 'Evandro Lima', n===38273?new Date('2026-06-06T08:02').getTime():T-9*H],
     ['Entregue na Lavanderia', 'Evandro Lima', n===38273?new Date('2026-06-06T17:04').getTime():T],
-    ['Conferência Realizada','em andamento',null],['Triagem'],['Expedição Realizada'],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];  /* nomes exatamente como no CRM */
+    ['Conferência Realizada','Fenix Área Suja',Math.min(Date.now()-5*60000,T+15*60000)],['Triagem'],['Expedição Realizada'],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];  /* nomes exatamente como no CRM */
   function gai(id,title,meta,body,open){
     return '<div class="gk-gai'+(open?' is-open':'')+'" id="'+id+'"><button type="button" class="gk-gai-h"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+title+'</b>'+(meta?'<span>'+meta+'</span>':'')+'</button><div class="gk-gai-l">'+body+'</div></div>';
   }
   function drawDet(){
     var tot=S.w.reduce(function(a,x){ return a+liq(x); },0), lan=LAN.reduce(function(a,l){ return a+l[4]; },0);
     $('detT').textContent='Comanda #'+n;
-    var tl='<ol class="gk-flows">'+FLOW.map(function(s,i){ var c=i<3?'is-done':(i===3?'is-now':'is-todo');
-      return '<li class="gk-flow '+c+'"><span class="gk-flow-ic">'+(c==='is-done'?'<i data-lucide="check" class="gk-ic"></i>':'')+'</span><div class="gk-flow-b"><div><b>'+s[0]+'</b>'+(s[1]?'<span>'+esc(s[1])+'</span>':'')+'</div>'+(s[2]?'<em>'+dm(s[2])+'</em>':'')+'</div></li>'; }).join('')+'</ol>';
+    var tl=CRM_TL(FLOW,3);
     var dados='<dl class="gk-mfacts"><div><dt>Cliente</dt><dd>'+esc(o.c)+'</dd></div><div><dt>Rota</dt><dd>'+esc(ROTA[o.r]||'—')+'</dd></div>'
       +'<div><dt>Qtd. coleta</dt><dd>'+(n===38273?3:o.q)+'</dd></div><div><dt>Qtd. descarregado</dt><dd>'+(n===38273?8:0)+'</dd></div>'
       +'<div><dt>Qtd. carregado</dt><dd>0</dd></div><div><dt>Qtd. entrega</dt><dd>0</dd></div>'

@@ -368,15 +368,14 @@
     ['Coleta Realizada', MOT, T-4.5*H],
     ['Entregue na Lavanderia', MOT, T-3.5*H],
     ['Conferência Realizada','Fenix Área Suja',T],
-    ['Triagem','em andamento',null],['Expedição Realizada'],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];
+    ['Triagem','Fenix Área Suja',T+2*60000],['Expedição Realizada'],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];
   var ROTA={hospitalar:'Rota Hospitalar',interativa:'Rota Interativa',gao:'GAO',laticinio:'Laticínio',hotel:'Rota Hotel',itumbiara:'Rota Itumbiara',rioverde:'Rota Rio Verde',montesbelos:'Rota São Luís Montes Belos'};
   function gai(id,title,meta,body,open){
     return '<div class="gk-gai'+(open?' is-open':'')+'" id="'+id+'"><button type="button" class="gk-gai-h"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+title+'</b>'+(meta?'<span>'+meta+'</span>':'')+'</button><div class="gk-gai-l">'+body+'</div></div>';
   }
   function drawDet(){
     $('detT').textContent='Comanda #'+n;
-    var tl='<ol class="gk-flows">'+FLOW.map(function(s,i){ var c=i<4?'is-done':(i===4?'is-now':'is-todo');
-      return '<li class="gk-flow '+c+'"><span class="gk-flow-ic">'+(c==='is-done'?'<i data-lucide="check" class="gk-ic"></i>':'')+'</span><div class="gk-flow-b"><div><b>'+s[0]+'</b>'+(s[1]?'<span>'+esc(s[1])+'</span>':'')+'</div>'+(s[2]?'<em>'+dm(s[2])+'</em>':'')+'</div></li>'; }).join('')+'</ol>';
+    var tl=CRM_TL(FLOW,4);
     var dados='<dl class="gk-mfacts"><div><dt>Cliente</dt><dd>'+esc(o.c)+'</dd></div><div><dt>Rota</dt><dd>'+esc(ROTA[o.r]||'—')+'</dd></div>'
       +'<div><dt>Volumes</dt><dd>'+o.v+'</dd></div><div><dt>Controle de lixo</dt><dd>'+(o.lx?'Sim':'Não')+'</dd></div>'
       +'<div class="is-wide"><dt>Observações</dt><dd>'+(S.obs?esc(S.obs):'Sem observações')+'</dd></div></dl>';

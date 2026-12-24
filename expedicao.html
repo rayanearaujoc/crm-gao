@@ -29,7 +29,7 @@
       </div>
       <div class="crm-cards" id="cards" hidden></div>
       <table class="gk-table">
-        <thead><tr><th>Comanda</th><th class="is-sortable" data-k="c"></th><th class="is-sortable" data-k="t"></th><th class="crm-num">Peso triado</th><th class="crm-num">Gaiolas</th><th class="gk-col-actions" style="width:200px"></th></tr></thead>
+        <thead><tr><th>Comanda</th><th class="is-sortable" data-k="c"></th><th class="is-sortable" data-k="t"></th><th class="crm-num">Peso triado</th><th class="gk-col-actions" style="width:200px"></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="gk-empty" id="empty" hidden><i data-lucide="search" class="gk-ic"></i><b>Nenhuma comanda encontrada</b>Tente ajustar os termos da busca ou remover os filtros.<div style="margin-top:var(--space-4)"><button class="gk-btn gk-btn-secondary" id="clearEmpty">Limpar filtros</button></div></div>
@@ -59,15 +59,17 @@
 (function(){
   var ROTAS=[['hospitalar','Rota Hospitalar'],['interativa','Rota Interativa'],['gao','GAO'],['laticinio','Laticínio'],['hotel','Rota Hotel'],['itumbiara','Rota Itumbiara'],['rioverde','Rota Rio Verde'],['montesbelos','Rota São Luís Montes Belos']];
   var RL={}; ROTAS.forEach(function(r){ RL[r[0]]=r[1]; });
-  var PRT='<span class="gk-badge gk-badge-info gk-badge-plain">Gaiolas prontas</span>';
   /* gaiolas da separação do cliente: a fila não muda de ordem, só destaca as comandas que já dá para expedir */
   /* as gaiolas vão com a comanda mais antiga do cliente na fila */
   /* gaiolas prontas: a separação feita para esta comanda; as antigas sem comanda ficam com a comanda mais antiga do cliente */
   var sepDe=function(o){ var SP=window.CRM_SEP, s=SP.pronta(o.c,o.n); if(s) return s; s=SP.pronta(o.c); if(!s||s.com) return null; var prim=Q.filter(function(q){ return q.c===o.c; }).sort(function(a,b){ return a.t-b.t; })[0]; return prim&&prim.n===o.n?s:null; };
-  var gai=function(o){ var s=sepDe(o); return s?s.gai:0; };
+  /* separação do cliente (só informa; a expedição não depende dela): confirmada desta comanda, ou o rascunho do cliente na comanda mais antiga */
+  var sepSt=function(o){ var s=sepDe(o); if(s) return s; var SP=window.CRM_SEP, r=SP.todas().filter(function(x){ return x.cli===o.c && x.st==='rascunho'; })[0]; if(!r) return null;
+    var prim=Q.filter(function(q){ return q.c===o.c; }).sort(function(a,b){ return a.t-b.t; })[0]; return prim&&prim.n===o.n?r:null; };
+  var sepB=function(o){ var s=sepSt(o); return s?window.CRM_SEP.badge(s.st):'<span class="gk-muted">–</span>'; };
   var Q=window.CRM_X; try{ var DONE=JSON.parse(sessionStorage.getItem('gao_crm_exp_done')||'[]'); Q=Q.filter(function(x){ return DONE.indexOf(x.n)<0; }); }catch(e){}  /* expedições finalizadas no protótipo saem da fila */
   /* em andamento: comanda que já tem volume expedido no protótipo */
-  var vols=function(o){ try{ var s=JSON.parse(sessionStorage.getItem('gao_crm_exp_'+o.n)||'null'); if(s&&s.w) return s.w.length; }catch(e){} return (o.w0||[]).length; };
+  var vols=function(o){ try{ var s=JSON.parse(sessionStorage.getItem('gao_crm_exp4_'+o.n)||'null'); if(s&&s.w) return s.w.length; }catch(e){} return (o.w0||[]).length; };
   var andam=function(o){ return vols(o)>0; };
   var state={rota:[],q:'',sort:{k:'t',d:'asc'},page:1,view:'lista'}, PAGE=10;
   try{ var sv=localStorage.getItem('gao_crm_exp_view'); if(sv==='cards'||sv==='lista') state.view=sv; }catch(e){}
@@ -88,16 +90,16 @@
   function row(o){
     return '<tr class="crm-row" data-n="'+o.n+'">'
       +'<td class="crm-cod">#'+o.n+'</td>'
-      +'<td class="gk-c-title"><div class="crm-cli"><span class="gk-name">'+o.c+'</span>'+(sepDe(o)?PRT:'')+'</div></td>'
+      +'<td class="gk-c-title"><div class="crm-cli"><span class="gk-name">'+o.c+'</span></div></td>'
       +'<td>'+dt(o.t)+'</td>'
-      +'<td class="crm-num">'+kg(o.p)+'</td><td class="crm-num">'+(gai(o)||'<span class="gk-muted">—</span>')+'</td>'
+      +'<td class="crm-num">'+kg(o.p)+'</td>'
       +'<td class="gk-col-actions"><button class="gk-btn gk-btn-primary gk-btn-sm" type="button"><i data-lucide="truck" class="gk-ic"></i>Expedir</button></td></tr>';
   }
   function card(o){
     return '<div class="gk-card crm-card" data-n="'+o.n+'">'
       +'<div class="crm-card-h"><b>#'+o.n+'</b><span>'+dt(o.t)+'</span></div>'
-      +'<div class="crm-cli"><span class="crm-card-c">'+o.c+'</span>'+(sepDe(o)?PRT:'')+'</div>'
-      +'<div class="crm-card-p">'+kg(o.p)+' triado'+(gai(o)?' – '+gai(o)+(gai(o)===1?' gaiola':' gaiolas'):'')+'</div>'
+      +'<div class="crm-cli"><span class="crm-card-c">'+o.c+'</span>'+'</div>'
+      +'<div class="crm-card-p">'+kg(o.p)+' triado</div>'
       +'<button class="gk-btn gk-btn-primary" type="button"><i data-lucide="truck" class="gk-ic"></i>Expedir</button></div>';
   }
   function apply(){

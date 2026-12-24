@@ -22,15 +22,32 @@
           <div class="gk-pop gk-menu is-right" id="popMais"><button type="button" class="gk-menu-item" id="btnEtq"><i data-lucide="printer" class="gk-ic"></i>Imprimir etiquetas</button><button type="button" class="gk-menu-item" id="btnPorta"><i data-lucide="door-open" class="gk-ic"></i>Abrir porta</button></div>
         </div></div></div>
 
-    <!-- uma lista só: as gaiolas montadas na separação; a da vez fica aberta com o tipo de gaiola e o Expedir gaiola -->
-    <section class="gk-card crm-xl" id="conf">
-      <div class="crm-xl-h"><h2 class="gk-h2">Gaiolas</h2><span class="gk-caption" id="wN"></span></div>
-      <div class="crm-xl-list" id="wBody"></div>
-      <div class="crm-xl-f">
-        <div class="crm-xl-p"><div class="crm-xl-pt"><b id="sTot"></b><span id="sPct"></span></div><div class="crm-faixa-t"><i id="sBar"></i></div></div>
-        <button class="gk-btn gk-btn-primary" type="button" id="btnFin"><i data-lucide="flag" class="gk-ic"></i>Finalizar expedição</button>
+    <!-- uma lista só: as gaiolas montadas na separação; a da vez fica aberta com o tipo de gaiola e o Expedir volume -->
+    <div class="crm-conf" id="conf">
+      <div class="crm-conf-main">
+        <!-- expedir o próximo volume: tipo (tara), cabine (peso e RFID) e o botão, igual à nova pesagem da Conferência -->
+        <section class="gk-card" id="pCard">
+          <div class="gk-card-head"><h2 class="gk-h2" id="pT">Expedir volume</h2></div>
+          <div class="gk-card-body" id="pBody"></div>
+        </section>
+        <!-- volumes que já saíram -->
+        <section class="gk-card crm-xl" id="wCard">
+          <div class="crm-xl-h"><h2 class="gk-h2">Volumes expedidos<span class="gk-h1-n" id="wN"></span></h2></div>
+          <div class="crm-xl-list" id="wBody"></div>
+          <div class="gk-empty" id="wEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhum volume expedido</b>Os volumes expedidos aparecem aqui.</div>
+        </section>
       </div>
-    </section>
+      <!-- resumo do que já saiu e finalizar, igual à Conferência e à Triagem -->
+      <aside class="gk-card crm-sum">
+        <div class="gk-card-head"><h2 class="gk-h2">Resumo</h2></div>
+        <div class="gk-card-body">
+          <div class="crm-sum-tot"><span class="gk-caption">Expedido</span><b id="sPct"></b><span class="gk-caption" id="sTot"></span></div>
+          <div class="gk-sec-t" id="sTpT">Por tipo de volume</div>
+          <div id="sTp"></div>
+        </div>
+        <div class="crm-sum-foot"><button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnFin"><i data-lucide="flag" class="gk-ic"></i>Finalizar expedição</button></div>
+      </aside>
+    </div>
   </main>
 
   <!-- detalhes da comanda -->
@@ -62,8 +79,17 @@
 
   <!-- excluir expedição da gaiola -->
   <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
-    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir expedição da gaiola?</h2><p id="xP" class="crm-mp"></p></div>
+    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir expedição do volume?</h2><p id="xP" class="crm-mp"></p></div>
     <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
+  <!-- itens faltantes da separação -->
+  <div class="gk-overlay" id="ovFal"><div class="gk-scrim" data-close="ovFal"></div>
+    <div class="gk-modal is-form crm-fmodal" role="dialog" aria-labelledby="falT">
+      <div class="gk-modal-head"><h2 class="gk-h2" id="falT">Itens faltantes</h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovFal" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body crm-fal-b" id="falB" style="border-top:1px solid var(--line)"></div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-secondary" data-close="ovFal">Fechar</button></div>
+    </div>
   </div>
 
   <!-- finalizar expedição -->
@@ -105,22 +131,28 @@
   var hm=function(t){ var d=new Date(t); return z(d.getHours())+':'+z(d.getMinutes()); };
   var dm=function(t){ var d=new Date(t); return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+hm(t); };
   var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var n0=function(v){ return (+v).toLocaleString('pt-BR'); };
   var pct=function(v){ return v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'; };
 
   /* volumes da comanda: as gaiolas montadas na Separação do cliente (a pronta mais antiga) */
   var SP=window.CRM_SEP;
   var HOSP=['Lençol Hospitalar Leve','Cirúrgico','Fronha','Privativo','Capote','Cobertor'], HOTEL=['Lençol Hotel','Toalha','Fronha','Duvet','Toalha Preta','Manta Piquet'];
-  var KEY='gao_crm_exp_'+n, S=null;
+  var KEY='gao_crm_exp4_'+n, S=null;
   try{ S=JSON.parse(sessionStorage.getItem(KEY)||'null'); }catch(e){}
-  if(!S||!S.sep||!SP.get(S.sep)||SP.get(S.sep).st==='cancelada'){
+  /* a expedição não depende da separação: se o cliente tem separação confirmada, as gaiolas dela já vêm listadas;
+     sem separação (ou em rascunho), a pessoa expede as gaiolas que tiver, uma a uma */
+  var sepX=S&&S.sep?SP.get(S.sep):null;
+  if(!S||(S.sep&&(!sepX||sepX.st==='cancelada'))){
     var sep=SP.pronta(o.c,o.n)||(function(s){ return s&&!s.com?s:null; })(SP.pronta(o.c));
     S={tr:'', obs:'', sep:sep?sep.id:null, v:[], w:[]};
-    if(sep){
-      for(var g=0;g<sep.gai;g++) S.v.push({it:'Gaiola '+(g+1),kgT:+(SP.pecas(sep)*0.45/sep.gai).toFixed(2)});  /* protótipo: ~0,45 kg por peça */
-      (o.w0||[]).slice(0,sep.gai-1).forEach(function(x,i){ var c={}; for(var k in x) c[k]=x[k]; c.vi=i; if(c.pc==null) c.pc=Math.round((c.b-TARA[c.tr])*0.8); S.w.push(c); });
-    }
+    /* começa vazia: cada gaiola nasce quando o operador a coloca na cabine e expede */
+    S.v.push({it:'Volume '+(S.v.length+1),kgT:+(18+Math.random()*30).toFixed(2)});
   }
   var SEP=S.sep?SP.get(S.sep):null;
+  var SEPN=SEP?'#'+String(SEP.id).replace(/^S/,''):'';
+  /* separação do cliente ainda em andamento (rascunho): só informa */
+  var RAS=SEP?null:SP.todas().filter(function(x){ return x.cli===o.c && x.st==='rascunho'; })[0]||null;
+  var REF=SEP||RAS;
   function save(){ try{ sessionStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
   var liq=function(w){ return Math.max(0,+(w.b-TARA[w.tr]).toFixed(2)); };
   var tot=function(){ return S.w.reduce(function(a,x){ return a+liq(x); },0); };
@@ -133,13 +165,14 @@
   var CABS=[['mercado','Expedição Mercado'],['cliente','Expedição Cliente']];
   var cab=null; try{ cab=localStorage.getItem('gao_crm_cabine'); }catch(e){} if(!CABS.some(function(c){ return c[0]===cab; })) cab=null;
   var cabNome=function(){ var c=CABS.filter(function(x){ return x[0]===cab; })[0]; return c?c[1]:''; };
-  function drawCab(){ $('hCab').textContent=cab?cabNome():'Nenhuma'; $('cabTr').textContent=cab?'Trocar':'Selecionar'; $('btnPorta').disabled=!cab; $('btnEtq').disabled=!cab; }
+  var porta=true;
+  function drawCab(){ $('hCab').textContent=cab?cabNome()+' – Porta '+(porta?'aberta':'fechada'):'Nenhuma'; $('cabTr').textContent=cab?'Trocar':'Selecionar'; $('btnPorta').disabled=!cab; $('btnEtq').disabled=!cab; }
   $('cabBox').innerHTML=CABS.map(function(c){ return '<label class="gk-radio"><input type="radio" name="cab" value="'+c[0]+'">'+c[1]+'</label>'; }).join('');
   function abreCab(){ $('cabBox').querySelectorAll('input').forEach(function(i){ i.checked=i.value===cab; }); GK.open('ovCab'); }
   $('cabTr').addEventListener('click',abreCab);
   $('cabOk').addEventListener('click',function(){ var i=$('cabBox').querySelector('input:checked'); if(!i) return; cab=i.value; try{ localStorage.setItem('gao_crm_cabine',cab); }catch(e){} GK.close('ovCab'); drawCab(); draw(); });
-  $('btnPorta').addEventListener('click',function(){ GK.close&&0; GK.toast('Porta da cabine '+cabNome()+' aberta'); });
-  $('btnEtq').addEventListener('click',function(){ var k=S.w.length; if(!k){ GK.toast('Nenhuma gaiola expedida'); return; } GK.toast(k+(k===1?' etiqueta enviada':' etiquetas enviadas')+' para impressão'); });
+  $('btnPorta').addEventListener('click',function(){ if(busy) return; porta=true; drawCab(); GK.toast('Porta da cabine aberta'); });
+  $('btnEtq').addEventListener('click',function(){ var k=S.w.length; if(!k){ GK.toast('Nenhum volume expedido'); return; } GK.toast(k+(k===1?' etiqueta enviada':' etiquetas enviadas')+' para impressão'); });
 
   /* ---------- gaiola: vem a última usada ---------- */
   var LAST=null; try{ LAST=localStorage.getItem('gao_crm_exp_lastvol')||'Gaiola 32 kg'; }catch(e){}
@@ -149,36 +182,42 @@
   var busy=false, X=null, manual=false, manB=null, tries=0, aviso='';
   /* peças lidas da gaiola: os produtos da separação, divididos entre as gaiolas */
   function pecas(x,i){
-    if(!x.pc||!SEP) return [];
-    var PR=SP.produtos(SEP.cli), L=PR.filter(function(p){ return SEP.q[p.id]>0; }), tot=SP.pecas(SEP), rest=x.pc, out=[];
-    L.forEach(function(p,k){ var q=k===L.length-1?rest:Math.round(x.pc*SEP.q[p.id]/tot); q=Math.min(q,rest); rest-=q; if(q>0) out.push([p.nome,q]); });
+    if(!x.pc) return [];
+    var PR=SP.produtos(o.c), Q={}; PR.forEach(function(p){ Q[p.id]=REF?(REF.q[p.id]||0):p.sug; });
+    var L=PR.filter(function(p){ return Q[p.id]>0; }).slice(0,8), tot=L.reduce(function(a,p){ return a+Q[p.id]; },0), rest=x.pc, out=[];
+    L.forEach(function(p,k){ var q=k===L.length-1?rest:Math.round(x.pc*Q[p.id]/tot); q=Math.min(q,rest); rest-=q; if(q>0) out.push([p.nome,q]); });
     return out;
   }
 
   function expedir(){
     var c=cur(); if(c==null||busy) return;
     if(!cab){ abreCab(); return; }
-    if(!S.tr){ aviso='Selecione o tipo de gaiola'; draw(); return; }
-    if(manual && (manB==null||manB<=TARA[S.tr])){ aviso=manB==null?'Informe o peso':'Peso menor que a tara da gaiola ('+kg(TARA[S.tr])+' kg)'; draw(); return; }
-    busy=true; aviso=''; X={st:'peso',b:null,pc:0}; draw();
+    if(!S.tr){ aviso='Selecione o tipo de volume'; draw(); return; }
+    if(manual && (manB==null||manB<=TARA[S.tr])){ aviso=manB==null?'Informe o peso':'Peso menor que a tara do volume ('+kg(TARA[S.tr])+' kg)'; draw(); return; }
+    busy=true; aviso=''; X={st:'porta',b:null,pc:0}; porta=false; drawCab(); draw();
+    var falhou=function(msg){ X.st='abre'; drawCur(); setTimeout(function(){ porta=true; drawCab(); busy=false; X=null; aviso=msg; draw(); },500); };
     var depoisDoPeso=function(b){
       var t=TARA[S.tr];
-      if(b==null){ busy=false; X=null; aviso='Sem comunicação com a balança. Tente de novo ou digite o peso.'; draw(); return; }
-      if(b<=t){ busy=false; X=null; aviso='Peso menor que a tara da gaiola ('+kg(t)+' kg). Confira a balança.'; draw(); return; }
+      if(b==null){ falhou('Sem comunicação com a balança. Tente de novo ou digite o peso.'); return; }
+      if(b<=t){ falhou('Peso menor que a tara do volume ('+kg(t)+' kg). Confira a balança.'); return; }
       X.b=b; X.st='rfid'; draw();
-      var alvo=RF==='falha'?0:Math.max(1,Math.round((b-t)*0.8)), t0=Date.now(), dur=1000;
+      /* leitura RFID: lê muitas peças de uma vez (em lotes) e depois pega as que faltam; protótipo ~10 s (?rapido=1 acelera para testes) */
+      var alvo=RF==='falha'?0:Math.max(1,Math.round((b-t)*0.8)), t0=Date.now(), dur=/[?&]rapido=1/.test(location.search)?1000:10000; X.t0=t0;
       var tm=setInterval(function(){
-        var p=Math.min(1,(Date.now()-t0)/dur); X.pc=Math.round(alvo*p); drawCur();
+        var p=Math.min(1,(Date.now()-t0)/dur); var L=[[0,0],[.08,.45],[.18,.72],[.32,.86],[.55,.94],[.8,.98],[1,1]], q=0; for(var z=1;z<L.length;z++){ if(p>=L[z][0]) q=L[z][1]; } X.pc=Math.round(alvo*q); drawCur();
         if(p<1) return; clearInterval(tm);
         X.st='etq'; drawCur();
-        setTimeout(function(){
-          var w={vi:c,tr:S.tr,b:+b,t:Date.now(),pc:alvo}; S.w.push(w); CUR=null; X=null; busy=false; manB=null;
+        setTimeout(function(){ X.st='abre'; drawCur(); setTimeout(function(){
+          var w={vi:c,tr:S.tr,b:+b,t:Date.now(),pc:alvo}; S.w.push(w); CUR=null; X=null; busy=false; manB=null; porta=true; drawCab();
           try{ localStorage.setItem('gao_crm_exp_lastvol',S.tr); }catch(e){} LAST=S.tr;
+          /* a próxima gaiola já fica pronta: a pessoa coloca na cabine e expede de novo */
+          S.v.push({it:'Volume '+(S.v.length+1),kgT:+(18+Math.random()*30).toFixed(2)});
           save(); NEW=c; draw();
-          GK.toast('Gaiola '+(c+1)+' expedida – '+kg(liq(w))+' kg'+(alvo?' – '+alvo+' peças':' – nenhuma peça lida'));
-        },500);
+          GK.toast('Volume '+(c+1)+' expedido – '+kg(liq(w))+' kg'+(alvo?' – '+alvo+' peças':' – nenhuma peça lida'));
+        },500); },500);
       },100);
     };
+    setTimeout(function(){ X.st='peso'; drawCur();
     if(manual){ depoisDoPeso(manB); return; }
     setTimeout(function(){
       tries++;
@@ -186,43 +225,49 @@
       var r=Math.random(), b=S.v[c].kgT*(0.97+r*0.03); if(BAL==='vazia' && tries===1) b=0.2;
       depoisDoPeso(+(b+TARA[S.tr]).toFixed(2));
     },800);
+    },700);
   }
 
   /* ---------- a lista ---------- */
   var OPEN={}, NEW=null, del=-1;
   function linhaAtual(i,v){
-    var st='';
-    if(X){
-      var p=X.st==='peso'?'<span class="crm-xr-run"><i data-lucide="loader" class="gk-ic crm-spin"></i>Pesando</span>'
-        :'<span>'+kg(X.b-TARA[S.tr])+' kg</span><span class="gk-sep"></span>'+(X.st==='rfid'?'<span class="crm-xr-run"><i data-lucide="loader" class="gk-ic crm-spin"></i>Lendo RFID – '+X.pc+' peças</span>':'<span>'+X.pc+' peças</span><span class="gk-sep"></span><span class="crm-xr-run"><i data-lucide="loader" class="gk-ic crm-spin"></i>Imprimindo etiqueta</span>');
-      st='<div class="crm-xr-st">'+p+'</div>';
-    }
-    return '<div class="crm-xr is-cur" data-i="'+i+'">'
-      +'<div class="crm-xr-top"><span class="crm-xr-n">'+(i+1)+'</span><div class="crm-xr-it"><b>'+esc(v.it)+'</b><span>Separação '+S.sep+'</span></div><span class="gk-badge gk-badge-plain gk-badge-info">Próxima</span></div>'
-      +'<div class="crm-xr-act">'
-        +'<div class="gk-field crm-xr-tr"><label class="gk-label">Tipo de gaiola</label><div id="fTr"></div></div>'
-        +(manual?'<div class="gk-field crm-xr-man"><label class="gk-label">Peso bruto</label><div class="crm-scale-in"><input class="gk-input" id="scIn" inputmode="numeric" placeholder="0,00" value="'+(manB!=null?kg(manB):'')+'" autocomplete="off"'+(busy?' disabled':'')+'><span>kg</span></div></div>':'')
-        +'<div class="crm-xr-go"><button type="button" class="gk-btn gk-btn-primary gk-btn-lg" id="btnSave"'+(busy?' disabled':'')+'><i data-lucide="truck" class="gk-ic"></i>Expedir gaiola</button>'
-        +'<button type="button" class="crm-link" id="scMan"'+(busy?' disabled':'')+'>'+(manual?'Usar balança':'Digitar peso')+'</button></div>'
-      +'</div>'+st+(aviso?'<div class="crm-xr-av">'+esc(aviso)+'</div>':'')+'</div>';
+    var ORD=['porta','peso','rfid','etq','abre'], k=X?ORD.indexOf(X.st):-1;
+    var liqV=X&&X.b!=null?X.b-TARA[S.tr]:null;
+    var stTx=!X?(porta?'Porta aberta':'Porta fechada'):({porta:'Fechando porta',peso:'Pesando',rfid:'Lendo RFID',etq:'Imprimindo etiqueta',abre:'Abrindo porta'})[X.st];
+    var E=[['porta','Fechar porta'],['peso','Pesar'],['rfid',X&&X.st==='rfid'&&X.t0?'Lendo RFID – '+Math.floor((Date.now()-X.t0)/1000)+' s':'Ler RFID'],['etq','Etiqueta'],['abre','Abrir porta']];
+    var steps='<div class="crm-xr-steps">'+E.map(function(e,j){ var c=k<0?'':(j<k?'is-ok':(j===k?'is-run':''));
+      return '<span class="crm-xs-s '+c+'">'+(c==='is-ok'?'<i data-lucide="check" class="gk-ic"></i>':(c==='is-run'?'<i data-lucide="loader" class="gk-ic crm-spin"></i>':'<i data-lucide="circle" class="gk-ic"></i>'))+e[1]+'</span>'; }).join('')+'</div>';
+    return '<div class="crm-xr is-cur crm-weigh" data-i="'+i+'">'
+      +'<div class="gk-field-row">'
+        +'<div class="gk-field"><label class="gk-label">Tipo de volume</label><div id="fTr"></div>'+(LAST&&S.tr===LAST?'<span class="crm-last">Último usado</span>':'')+'</div>'
+        +(manual?'<div class="gk-field"><label class="gk-label">Peso bruto</label><div class="crm-scale-in"><input class="gk-input" id="scIn" inputmode="numeric" placeholder="0,00" value="'+(manB!=null?kg(manB):'')+'" autocomplete="off"'+(busy?' disabled':'')+'><span>kg</span></div></div>':'<div></div>')
+      +'</div>'
+      +'<div class="crm-scale crm-cab">'
+        +'<div class="crm-cab-v"><div><span>Peso líquido</span><b class="'+(liqV==null?'is-empty':'')+'">'+(liqV==null?'0,00':kg(liqV))+'<small>kg</small></b></div>'
+        +'<div><span>Peças lidas</span><b class="'+(X&&k>=2?'':'is-empty')+'">'+(X&&k>=2?X.pc:0)+'</b></div></div>'
+        +steps+'</div>'
+      +'<div class="crm-weigh-go"><button type="button" class="gk-btn gk-btn-primary gk-btn-lg" id="btnSave"'+(busy?' disabled':'')+'><i data-lucide="truck" class="gk-ic"></i>Expedir volume</button>'
+        +'<button type="button" class="crm-link" id="scMan"'+(busy?' disabled':'')+'>'+(manual?'Usar balança':'Digitar peso')+'</button>'
+        +(aviso?'<span class="crm-xr-av">'+esc(aviso)+'</span>':'')+'</div>'
+      +'</div>';
   }
   function linha(i,v){
     var x=wDe(i), c=cur();
     if(i===c) return linhaAtual(i,v);
-    if(!x) return '<div class="crm-xr is-pend" data-pick="'+i+'"><div class="crm-xr-top"><span class="crm-xr-n">'+(i+1)+'</span><div class="crm-xr-it"><b>'+esc(v.it)+'</b><span>Separação '+S.sep+'</span></div><span class="gk-badge gk-badge-plain">Pendente</span></div></div>';
+    if(!x) return '<div class="crm-xr is-pend" data-pick="'+i+'"><div class="crm-xr-top"><span class="crm-xr-n">'+(i+1)+'</span><div class="crm-xr-it"><b>'+esc(v.it)+'</b>'+(v.sep?'<span>Separação '+SEPN+'</span>':'')+'</div><span class="gk-badge gk-badge-plain">Pendente</span></div></div>';
     var ab=!!OPEN[i], L=pecas(x,i);
     return '<div class="crm-xr is-done'+(ab?' is-open':'')+(NEW===i?' crm-new':'')+'" data-row="'+i+'"><div class="crm-xr-top">'
-      +'<button type="button" class="crm-exp-btn" aria-expanded="'+ab+'" aria-label="Ver peças da gaiola"><i data-lucide="chevron-right" class="gk-ic"></i></button>'
-      +'<span class="crm-xr-n">'+(i+1)+'</span><div class="crm-xr-it"><b>'+esc(v.it)+'</b><span>Separação '+S.sep+'</span></div>'
-      +'<div class="crm-xr-res"><b>'+kg(liq(x))+' kg</b><span>'+(x.pc?x.pc+' peças':'<em class="crm-bad">Nenhuma peça lida</em>')+' – '+esc(x.tr)+' – '+hm(x.t)+'</span></div>'
-      +'<div class="crm-acts"><button type="button" class="gk-act" data-et="'+i+'" aria-label="Imprimir etiqueta" title="Imprimir etiqueta"><i data-lucide="printer" class="gk-ic"></i></button><button type="button" class="gk-act" data-rf="'+i+'" aria-label="Ler RFID de novo" title="Ler RFID de novo"><i data-lucide="radio" class="gk-ic"></i></button><button type="button" class="gk-act is-danger" data-del="'+i+'" aria-label="Excluir expedição da gaiola" title="Excluir expedição da gaiola"><i data-lucide="trash-2" class="gk-ic"></i></button></div>'
+      +'<button type="button" class="crm-exp-btn" aria-expanded="'+ab+'" aria-label="Ver peças do volume"><i data-lucide="chevron-right" class="gk-ic"></i></button>'
+      +'<span class="crm-xr-n">'+(i+1)+'</span><div class="crm-xr-it"><b>'+esc(v.it)+'</b>'+(v.sep?'<span>Separação '+SEPN+'</span>':'')+'</div>'
+      +'<div class="crm-xr-res"><b>'+kg(liq(x))+' kg</b>'+(x.pc?'':'<span><em class="crm-bad">Nenhuma peça lida</em></span>')+'</div>'
+      +'<div class="crm-acts"><button type="button" class="gk-act" data-et="'+i+'" aria-label="Imprimir etiqueta" title="Imprimir etiqueta"><i data-lucide="printer" class="gk-ic"></i></button><button type="button" class="gk-act" data-rf="'+i+'" aria-label="Ler RFID de novo" title="Ler RFID de novo"><i data-lucide="radio" class="gk-ic"></i></button><button type="button" class="gk-act is-danger" data-del="'+i+'" aria-label="Excluir expedição do volume" title="Excluir expedição do volume"><i data-lucide="trash-2" class="gk-ic"></i></button></div>'
       +'</div>'+(ab?'<table class="crm-xr-pc"><thead><tr><th>Produto</th><th>Peças</th></tr></thead><tbody>'+(L.length?L.map(function(p){ return '<tr><td>'+esc(p[0])+'</td><td>'+p[1]+'</td></tr>'; }).join(''):'<tr><td colspan="2" class="gk-muted">Nenhuma peça lida</td></tr>')+'</tbody></table>':'')+'</div>';
   }
   var sTr=null;
   function drawCur(){ var c=cur(); var el=document.querySelector('.crm-xr.is-cur'); if(!el||c==null) return draw(); var tmp=document.createElement('div'); tmp.innerHTML=linhaAtual(c,S.v[c]); el.replaceWith(tmp.firstChild); ligaAtual(); GK.icons(); }
   function ligaAtual(){
     var f=$('fTr'); if(!f) return;
-    f.innerHTML=GK.ssHTML('ssTr','Selecione','Buscar tipo de gaiola',TR.map(function(t){ return t[0]; }));
+    f.innerHTML=GK.ssHTML('ssTr','Selecione','Buscar tipo de volume',TR.map(function(t){ return t[0]; }));
     sTr=GK.searchSelect($('ssTr'),function(v){ S.tr=v; aviso=''; save(); });
     sTr.set(S.tr);
     if(busy) $('ssTr').querySelector('.gk-ss-btn').disabled=true;
@@ -234,50 +279,67 @@
       inp.addEventListener('keydown',function(e){ if(e.key==='Enter') expedir(); });
     }
   }
+  /* separação do cliente: só informa (não bloqueia a expedição) quantas peças faltam em relação à sugestão */
+  var FAL=REF?SP.linhas(REF.cli,REF.q,REF.snap):[];
+  var falta=FAL.reduce(function(a,r){ return a+r.falta; },0), sugT=FAL.reduce(function(a,r){ return a+r.sug; },0), envT=REF?SP.pecas(REF):0;
+  function drawSep(){
+    var b=$('sepB'); if(!b) return;
+    if(!REF){ b.innerHTML='<div class="crm-xs-i"><span class="crm-xs-ic"><i data-lucide="package" class="gk-ic"></i></span><div><b>Sem separação</b><span>Nenhuma separação confirmada para '+esc(o.c)+'</span></div></div>'; return; }
+    b.innerHTML='<div class="crm-xs-i"><span class="crm-xs-ic"><i data-lucide="package-check" class="gk-ic"></i></span><div><b>Separação #'+String(REF.id).replace(/^S/,'')+SP.badge(REF.st)+'</b>'
+      +'<span>'+n0(envT)+' peças separadas – sugestão de '+n0(sugT)+'</span></div></div>'
+      +'<div class="crm-xs-f">'+(falta?'<span class="crm-xs-fal">Faltam '+n0(falta)+(falta===1?' peça':' peças')+'</span><button type="button" class="crm-link" id="btnFal">Ver itens faltantes</button>':'<span class="crm-xs-ok"><i data-lucide="check" class="gk-ic"></i>Atende toda a sugestão</span>')+'</div>';
+    var bf=$('btnFal'); if(bf) bf.addEventListener('click',function(){ $('falT').textContent='Itens faltantes – Separação #'+String(REF.id).replace(/^S/,''); $('falB').innerHTML=SP.resumoHTML(FAL,'fal'); GK.open('ovFal'); });
+  }
   function draw(){
-    if(!SEP){
-      $('wN').textContent='';
-      $('wBody').innerHTML='<div class="gk-empty"><i data-lucide="boxes" class="gk-ic"></i><b>Nenhuma gaiola separada para '+esc(o.c)+'</b><span>As gaiolas aparecem aqui quando a separação do cliente for concluída.</span></div>';
-      document.querySelector('.crm-xl-f').hidden=true; GK.icons(); return;
-    }
+    if(!pend().length){ S.v.push({it:'Volume '+(S.v.length+1),kgT:+(18+Math.random()*30).toFixed(2)}); save(); }
+    drawSep();
     var nE=S.w.length, nT=S.v.length;
-    $('wN').textContent=nE+' de '+nT+' expedidas';
-    $('wBody').innerHTML=S.v.map(function(v,i){ return linha(i,v); }).join('')
-      +(cur()==null?'<div class="crm-xr-fim"><i data-lucide="check" class="gk-ic"></i>Todas as gaiolas foram expedidas</div>':'');
+    $('wN').textContent=nE||'';
+    /* o próximo volume fica em cima; os já expedidos descem, o mais recente primeiro */
+    var c0=cur(); $('pBody').innerHTML=c0!=null?linhaAtual(c0,S.v[c0]):'';
+    var ix=S.v.map(function(v,i){ return i; }).filter(function(i){ return !!wDe(i); }).reverse();
+    $('wEmpty').hidden=ix.length>0;
+    $('wBody').innerHTML=ix.map(function(i){ return linha(i,S.v[i]); }).join('')
+      ;
     ligaAtual();
     var t=tot(), p=nT?nE/nT*100:0;
-    $('sTot').textContent=nE+' de '+nT+(nT===1?' gaiola':' gaiolas');
-    $('sPct').textContent=kg(t)+' kg expedidos';
-    $('sBar').style.width=p+'%';
+    var pcs=S.w.reduce(function(a,x){ return a+(x.pc||0); },0);
+    $('sPct').textContent=kg(t)+' kg';
+    $('sTot').textContent=nE+(nE===1?' volume':' volumes')+' – '+pcs.toLocaleString('pt-BR')+' peças';
+    var bt={}, ot=[]; S.w.forEach(function(x){ if(!bt[x.tr]){ bt[x.tr]={n:0,k:0}; ot.push(x.tr); } bt[x.tr].n++; bt[x.tr].k+=liq(x); });
+    $('sTpT').hidden=!ot.length;
+    $('sTp').innerHTML=ot.map(function(tr){ return '<div class="crm-sum-r"><span class="crm-sum-n">'+esc(tr)+'<small>'+bt[tr].n+(bt[tr].n===1?' volume':' volumes')+'</small></span><span class="crm-sum-v"><b>'+kg(bt[tr].k)+' kg</b></span></div>'; }).join('');
+    $('btnFin').disabled=!nE||busy;
+    
     $('btnFin').disabled=busy;
     NEW=null; GK.icons();
   }
 
   $('wBody').addEventListener('click',function(e){
     if(e.target.closest('.crm-xr.is-cur')) return;
-    var et=e.target.closest('[data-et]'); if(et){ if(!cab){ abreCab(); return; } GK.toast('Etiqueta da gaiola '+(+et.getAttribute('data-et')+1)+' enviada para impressão'); return; }
+    var et=e.target.closest('[data-et]'); if(et){ if(!cab){ abreCab(); return; } GK.toast('Etiqueta do volume '+(+et.getAttribute('data-et')+1)+' enviada para impressão'); return; }
     var rf=e.target.closest('[data-rf]'); if(rf){ if(!cab){ abreCab(); return; } var i=+rf.getAttribute('data-rf'), x=wDe(i); rf.disabled=true; rf.innerHTML='<i data-lucide="loader" class="gk-ic crm-spin"></i>'; GK.icons();
-      setTimeout(function(){ x.pc=Math.max(1,Math.round(liq(x)*0.8)); save(); GK.toast('Gaiola '+(i+1)+' – '+x.pc+' peças lidas'); draw(); },1000); return; }
+      setTimeout(function(){ x.pc=Math.max(1,Math.round(liq(x)*0.8)); save(); GK.toast('Volume '+(i+1)+' – '+x.pc+' peças lidas'); draw(); },1000); return; }
     var b=e.target.closest('[data-del]'); if(b){ del=+b.getAttribute('data-del'); var x=wDe(del);
       $('xP').innerHTML=esc(S.v[del].it)+GK.sep+kg(liq(x))+' kg'; GK.open('ovX'); return; }
     var pk=e.target.closest('[data-pick]'); if(pk){ if(busy) return; CUR=+pk.getAttribute('data-pick'); aviso=''; draw(); return; }
     var r=e.target.closest('[data-row]'); if(r){ var k=+r.getAttribute('data-row'); OPEN[k]=!OPEN[k]; draw(); }
   });
-  $('xOk').addEventListener('click',function(){ if(del<0) return; S.w=S.w.filter(function(x){ return x.vi!==del; }); OPEN={}; save(); GK.close('ovX'); GK.toast('Expedição da gaiola '+(del+1)+' excluída'); del=-1; draw(); });
+  $('xOk').addEventListener('click',function(){ if(del<0) return; S.w=S.w.filter(function(x){ return x.vi!==del; }); OPEN={}; save(); GK.close('ovX'); GK.toast('Expedição do volume '+(del+1)+' excluída'); del=-1; draw(); });
 
   /* ---------- finalizar: todos os volumes expedidos ---------- */
   $('btnFin').addEventListener('click',function(){
-    if(!SEP) return;
-    var falt=pend().length; if(falt){ GK.toast(falt===1?'Falta expedir 1 gaiola':'Faltam expedir '+falt+' gaiolas'); return; }
+    if(busy) return;
+    if(!S.w.length){ aviso='Expeda ao menos um volume para finalizar'; draw(); return; }
     var t=tot(), pcs=S.w.reduce(function(a,x){ return a+(x.pc||0); },0);
-    $('fF').innerHTML='<div><dt>Gaiolas</dt><dd>'+S.w.length+'</dd></div><div><dt>Peso expedido</dt><dd>'+kg(t)+' kg</dd></div>'
-      +'<div><dt>Peças lidas</dt><dd>'+pcs.toLocaleString('pt-BR')+'</dd></div><div><dt>Separação</dt><dd>'+S.sep+'</dd></div>';
+    $('fF').innerHTML='<div><dt>Volumes</dt><dd>'+S.w.length+'</dd></div><div><dt>Peso expedido</dt><dd>'+kg(t)+' kg</dd></div>'
+      +'<div><dt>Peças lidas</dt><dd>'+pcs.toLocaleString('pt-BR')+'</dd></div><div><dt>Separação</dt><dd>'+(REF?'#'+String(REF.id).replace(/^S/,''):'–')+'</dd></div>';
     GK.open('ovF');
   });
   $('fOk').addEventListener('click',function(){
-    SP.muda(S.sep,function(x){ x.st='expedida'; x.com=n; });
+    if(SEP) SP.muda(SEP.id,function(x){ x.st='expedida'; x.com=n; });
     try{ var d=JSON.parse(sessionStorage.getItem('gao_crm_exp_done')||'[]'); if(d.indexOf(n)<0) d.push(n); sessionStorage.setItem('gao_crm_exp_done',JSON.stringify(d)); sessionStorage.removeItem(KEY); }catch(e){}
-    CRM_OK('Expedição finalizada','Comanda #'+n+' – '+S.w.length+(S.w.length===1?' gaiola':' gaiolas')+' – '+kg(tot())+' kg','expedicao.html');
+    CRM_OK('Expedição finalizada','Comanda #'+n+' – '+S.w.length+(S.w.length===1?' volume':' volumes')+' – '+kg(tot())+' kg','expedicao.html');
   });
 
   /* ---------- observações ---------- */
@@ -286,19 +348,18 @@
 
   /* ---------- detalhes: linha do tempo, dados, pesos, produtos (RFID) e auditoria ---------- */
   var T=o.t, H=3600000, MOT='Marcio da Cunha Paixão';
-  var FLOW=[['Aguardando Coleta', o.c, T-30*H],['Coleta Realizada', MOT, T-7*H],['Entregue na Lavanderia', MOT, T-6.5*H],['Conferência Realizada','Fenix Área Suja',T-2*H],['Triagem','Fenix Área Suja',T],['Separação',SEP?'Separação '+SEP.id:'—',SEP?SEP.dt:null],['Expedição Realizada','em andamento',null],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];
+  var FLOW=[['Aguardando Coleta', o.c, T-30*H],['Coleta Realizada', MOT, T-7*H],['Entregue na Lavanderia', MOT, T-6.5*H],['Conferência Realizada','Fenix Área Suja',T-2*H],['Triagem','Fenix Área Suja',T],['Separação',SEP?'#'+String(SEP.id).replace(/^S/,''):'—',SEP?SEP.dt:null],['Expedição Realizada','Expedição',Math.min(Date.now()-10*60000,(SEP&&SEP.dt?SEP.dt:T)+60*60000)],['Em Transito'],['Entregue'],['Controle de Qualidade'],['Conferido pelo Cliente']];
   function gai(id,title,meta,body,open){ return '<div class="gk-gai'+(open?' is-open':'')+'" id="'+id+'"><button type="button" class="gk-gai-h"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+title+'</b>'+(meta?'<span>'+meta+'</span>':'')+'</button><div class="gk-gai-l">'+body+'</div></div>'; }
   function drawDet(){
     $('detT').textContent='Comanda #'+n;
-    var tl='<ol class="gk-flows">'+FLOW.map(function(s,i){ var c=i<6?(FLOW[i][2]?'is-done':'is-todo'):(i===6?'is-now':'is-todo');
-      return '<li class="gk-flow '+c+'"><span class="gk-flow-ic">'+(c==='is-done'?'<i data-lucide="check" class="gk-ic"></i>':'')+'</span><div class="gk-flow-b"><div><b>'+s[0]+'</b>'+(s[1]?'<span>'+esc(s[1])+'</span>':'')+'</div>'+(s[2]?'<em>'+dm(s[2])+'</em>':'')+'</div></li>'; }).join('')+'</ol>';
+    var tl=CRM_TL(FLOW,6);
     var dados='<dl class="gk-mfacts"><div><dt>Cliente</dt><dd>'+esc(o.c)+'</dd></div><div><dt>Rota</dt><dd>'+esc(ROTA[o.r]||'—')+'</dd></div>'
-      +'<div><dt>Separação</dt><dd>'+(S.sep||'—')+'</dd></div><div><dt>Gaiolas expedidas</dt><dd>'+S.w.length+' de '+S.v.length+'</dd></div><div><dt>Cabine</dt><dd>'+(cab?cabNome():'—')+'</dd></div>'
+      +'<div><dt>Separação</dt><dd>'+(S.sep||'—')+'</dd></div><div><dt>Volumes expedidos</dt><dd>'+S.w.length+' de '+S.v.length+'</dd></div><div><dt>Cabine</dt><dd>'+(cab?cabNome():'—')+'</dd></div>'
       +'<div class="is-wide"><dt>Observações</dt><dd>'+(S.obs?esc(S.obs):'Sem observações')+'</dd></div></dl>';
     var pesos='<dl class="gk-mfacts"><div><dt>Peso conferido</dt><dd>'+kg(o.p*1.03)+' kg</dd></div><div><dt>Peso triado</dt><dd>'+kg(o.p)+' kg</dd></div><div><dt>Peso expedido</dt><dd>'+kg(tot())+' kg</dd></div><div><dt>Peso relave</dt><dd>0,00 kg</dd></div></dl>';
     var agg={}, ord=[]; S.w.forEach(function(x){ pecas(x,x.vi).forEach(function(p){ if(agg[p[0]]==null){ agg[p[0]]=0; ord.push(p[0]); } agg[p[0]]+=p[1]; }); });
     var prod=ord.length?ord.map(function(k){ return '<div class="gk-it"><span class="gk-it-n">'+k+'</span><span class="gk-muted crm-it-d">'+agg[k]+' peças</span></div>'; }).join(''):'<div class="gk-it"><span class="gk-it-n gk-muted">Nenhum produto lido por RFID</span></div>';
-    var aud=(SEP?[[SEP.dt,'Separação','Concluiu a separação '+SEP.id+' – '+SEP.gai+' gaiolas']]:[]).concat([[FLOW[4][2],'Fenix Área Suja','Alterou o status para Triagem'],[FLOW[3][2],'Fenix Área Suja','Alterou o status para Conferência Realizada'],[FLOW[2][2],MOT,'Alterou o status para Entregue na Lavanderia'],[FLOW[1][2],MOT,'Alterou o status para Coleta Realizada'],[FLOW[0][2],o.c,'Alterou o status para Aguardando Coleta']]);
+    var aud=(SEP?[[SEP.dt,'Separação','Confirmou a separação #'+String(SEP.id).replace(/^S/,'')]]:[]).concat([[FLOW[4][2],'Fenix Área Suja','Alterou o status para Triagem'],[FLOW[3][2],'Fenix Área Suja','Alterou o status para Conferência Realizada'],[FLOW[2][2],MOT,'Alterou o status para Entregue na Lavanderia'],[FLOW[1][2],MOT,'Alterou o status para Coleta Realizada'],[FLOW[0][2],o.c,'Alterou o status para Aguardando Coleta']]);
     var audL=aud.map(function(a){ return '<div class="gk-it"><span class="gk-it-n">'+a[2]+'<small>'+esc(a[1])+'</small></span><span class="gk-muted crm-it-d">'+dm(a[0])+'</span></div>'; }).join('');
     $('detB').innerHTML=gai('dTl','Linha do tempo','Expedição em andamento',tl,true)+gai('dDa','Dados da comanda','',dados,false)+gai('dPe','Pesos','',pesos,false)+gai('dPr','Produtos (RFID)','',prod,false)+gai('dAu','Auditoria','',audL,false);
     GK.icons();
