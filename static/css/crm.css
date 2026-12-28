@@ -1271,3 +1271,4 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 .crm-sp5-upd{flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:44px;margin-bottom:2px}.crm-sp5-upd .crm-sp-updt{font-size:11px}  /* link em cima, data pequena embaixo, centralizados */
 .crm-sp5-upd{justify-self:end}
 .crm-sp5-upd{align-items:flex-end;gap:0}.crm-sp5-upd .crm-sp-upd{line-height:18px;padding:0}.crm-sp5-upd .crm-sp-updt{line-height:14px}  /* alinhados à direita, juntinhos */
+#kpS .crm-kp-sg{font-size:14px}#kpS .crm-kp-sg b{font-size:20px;line-height:24px;font-weight:700;margin-left:2px}  /* sugestão maior na calculadora */
