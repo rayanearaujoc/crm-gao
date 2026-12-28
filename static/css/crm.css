@@ -1274,3 +1274,15 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 #kpS .crm-kp-sg{font-size:14px}#kpS .crm-kp-sg b{font-size:20px;line-height:24px;font-weight:700;margin-left:2px}  /* sugestão maior na calculadora */
 /* tablet (toque): na separação só a barra de ações fica fixa; o Voltar rola junto, para sobrar altura para os produtos */
 html.crm-toque body.crm-sep-main .gk-subhead.crm-stick{position:static}
+/* controle de qualidade */
+.crm-qc-tabs{padding:0 var(--space-6);border-bottom:1px solid var(--line)}
+.crm-qc-st{display:flex;align-items:center;gap:var(--space-2)}
+.crm-qc-st .gk-input{width:88px;text-align:center;font-variant-numeric:tabular-nums}
+.crm-qc-st>span{font-size:13px;color:var(--muted);margin-left:var(--space-1)}
+.crm-qc-oc{margin-top:var(--space-4)}
+.crm-qc-obs{margin:0;font-size:13px;line-height:20px;color:var(--fg);white-space:pre-wrap}
+#pCard .gk-card-head{border-bottom:0}
+.crm-qc-st .gk-input.gk-input-lg{width:140px;text-align:left}
+.crm-qc-st>span{font-size:14px;margin:0 var(--space-3) 0 0}
+.crm-scale .crm-qc-st{margin-top:var(--space-2)}
+.crm-qc-st .gk-input{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--card)}.crm-scale .crm-qc-st{margin:var(--space-2) 0}

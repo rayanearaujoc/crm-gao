@@ -121,3 +121,21 @@ window.CRM_TL=function(F,agora){
       +'</div></div></li>';
   }).join('')+'</ol>';
 };
+
+/* Controle de Qualidade: comandas já expedidas (em trânsito ou entregues). Pode ser feito pela GAO ou pelo cliente (login de cliente) */
+window.CRM_QC=[
+    {n:38912,c:'HMAP',r:'hospitalar',t:new Date('2026-12-27T09:10').getTime(),p:212.40,st:'entregue'},
+    {n:38898,c:'HEAPA',r:'hospitalar',t:new Date('2026-12-27T08:40').getTime(),p:486.30,st:'entregue'},
+    {n:38905,c:'Hospital Samaritano',r:'hospitalar',t:new Date('2026-12-27T10:22').getTime(),p:318.30,st:'transito'},
+    {n:38053,c:'CDS',r:'gao',t:new Date('2026-12-26T14:44').getTime(),p:179.52,st:'entregue'},
+    {n:38877,c:'HEAPA',r:'hospitalar',t:new Date('2026-12-26T18:00').getTime(),p:609.10,st:'entregue'},
+    {n:38861,c:'Golden Tulip',r:'hotel',t:new Date('2026-12-26T11:05').getTime(),p:191.10,st:'entregue'},
+    {n:38870,c:'Allegro Hotel',r:'hotel',t:new Date('2026-12-26T16:30').getTime(),p:117.50,st:'transito'},
+    {n:38842,c:'SJ Hotel',r:'hotel',t:new Date('2026-12-25T15:12').getTime(),p:451.00,st:'entregue'},
+    {n:38830,c:'Ibis Styles Goiânia',r:'hotel',t:new Date('2026-12-25T10:40').getTime(),p:308.70,st:'entregue'},
+    {n:38815,c:'Clínica CRI',r:'itumbiara',t:new Date('2026-12-24T09:12').getTime(),p:41.20,st:'entregue'},
+    {n:38808,c:'Hospital Santa Helena',r:'hospitalar',t:new Date('2026-12-24T08:20').getTime(),p:433.40,st:'entregue'},
+    {n:38799,c:'Materno Infantil',r:'hospitalar',t:new Date('2026-12-23T17:45').getTime(),p:609.10,st:'entregue'},
+    {n:38791,c:'Laticínio Bom Leite',r:'laticinio',t:new Date('2026-12-23T13:05').getTime(),p:96.80,st:'entregue'},
+    {n:38780,c:'Hospital Rio Verde',r:'rioverde',t:new Date('2026-12-23T07:50').getTime(),p:254.60,st:'entregue'}
+];

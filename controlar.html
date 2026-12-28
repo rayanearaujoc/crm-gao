@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Controle de qualidade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css?v=1223b">
+<link rel="stylesheet" href="static/css/gestor.css?v=1223b">
+<link rel="stylesheet" href="static/css/kit.css?v=1223b">
+<link rel="stylesheet" href="static/css/crm.css?v=1223b">
+</head>
+<body data-page="qualidade" class="crm-detail crm-va">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
+  <main class="gpage">
+    <div class="gk-subhead"><a class="gk-btn gk-btn-secondary gk-back" href="qualidade.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="gk-page-head"><div><h1 class="gk-h1"><span id="hCli"></span><span class="gk-h1-n" id="hNum"></span></h1><div class="gk-hdr-meta" id="hMeta" style="margin-top:6px"></div></div>
+      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-ghost" type="button" id="btnDet"><i data-lucide="file-text" class="gk-ic"></i>Ver comanda</button></div></div>
+
+    <div class="crm-conf" id="conf">
+      <div class="crm-conf-main">
+        <!-- lançar no controle: relave (kg), ocorrência (peças) ou observação -->
+        <section class="gk-card" id="pCard">
+          <div class="gk-card-head"><h2 class="gk-h2">Novo lançamento</h2></div>
+          <div class="gk-tabs crm-qc-tabs" id="tabs"><button class="gk-tab is-active" type="button" data-t="rel">Relave</button><button class="gk-tab" type="button" data-t="oco">Ocorrência</button><button class="gk-tab" type="button" data-t="obs">Observação</button></div>
+          <div class="gk-card-body crm-weigh" id="fBody"></div>
+        </section>
+
+        <!-- lançamentos já feitos nesta comanda -->
+        <section class="gk-card gk-table-wrap crm-wlist">
+          <div class="gk-card-head"><h2 class="gk-h2">Lançamentos<span class="gk-h1-n" id="lN"></span></h2></div>
+          <table class="gk-table">
+            <thead><tr><th>Nº</th><th>Tipo</th><th>Motivo</th><th class="crm-num">Quantidade</th><th>Hora</th><th class="gk-col-actions"></th></tr></thead>
+            <tbody id="lBody"></tbody>
+          </table>
+          <div class="gk-empty" id="lEmpty" hidden><i data-lucide="shield-check" class="gk-ic"></i><b>Nenhum lançamento</b>Os relaves e ocorrências lançados aparecem aqui.</div>
+        </section>
+      </div>
+
+      <!-- resumo e finalizar -->
+      <aside class="gk-card crm-sum">
+        <div class="gk-card-head"><h2 class="gk-h2">Resumo</h2></div>
+        <div class="gk-card-body">
+          <div class="crm-sum-tot"><span class="gk-caption">Relave</span><b id="sRel"></b><span class="gk-caption" id="sRelP"></span></div>
+          <div class="crm-sum-tot crm-qc-oc"><span class="gk-caption">Ocorrências</span><b id="sOco"></b><span class="gk-caption" id="sOcoL"></span></div>
+          <div class="gk-sec-t" id="sObsT" hidden>Observação</div>
+          <p class="crm-qc-obs" id="sObs" hidden></p>
+        </div>
+        <div class="crm-sum-foot"><button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnFin"><i data-lucide="shield-check" class="gk-ic"></i>Finalizar controle</button></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ver comanda -->
+  <div class="gk-overlay" id="ovDet"><div class="gk-scrim" data-close="ovDet"></div>
+    <aside class="gk-drawer is-lg" role="dialog" aria-labelledby="detT">
+      <div class="gk-drawer-head"><h2 class="gk-h2" id="detT"></h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovDet" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-drawer-body crm-det" id="detB"></div>
+      <div class="gk-drawer-foot"><button class="gk-btn gk-btn-ghost" data-close="ovDet">Fechar</button></div>
+    </aside>
+  </div>
+
+  <!-- excluir lançamento -->
+  <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
+    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir lançamento?</h2><p id="xP" class="crm-mp"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
+  <!-- finalizar controle -->
+  <div class="gk-overlay" id="ovF"><div class="gk-scrim" data-close="ovF"></div>
+    <div class="gk-modal" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-info"><i data-lucide="shield-check" class="gk-ic"></i></div><h2 class="gk-h2">Finalizar controle?</h2><dl class="gk-mfacts crm-mp" id="fF"></dl></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovF">Cancelar</button><button class="gk-btn gk-btn-primary" id="fOk"><i data-lucide="shield-check" class="gk-ic"></i>Finalizar controle</button></div></div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js?v=1223b"></script>
+<script src="static/js/crm-shell.js?v=1223b"></script>
+<script src="static/js/shell.js?v=1223b"></script>
+<script src="static/js/kit-ui.js?v=1223b"></script>
+<script src="static/js/crm-ok.js?v=1223b"></script>
+<script src="static/js/kit-icons.js?v=1223b"></script>
+<script>
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
+</script>
+<script>
+(function(){
+  var P=new URLSearchParams(location.search), n=+(P.get('n')||0);
+  var o=window.CRM_QC.filter(function(x){ return x.n===n; })[0];
+  var $=function(i){ return document.getElementById(i); };
+  $('hCli').textContent=o?o.c:'Comanda não encontrada';
+  $('hNum').textContent=o?'#'+o.n:'';
+  if(!o){ $('conf').hidden=true; $('hAct').hidden=true; GK.icons(); return; }
+
+  /* cadastros do CRM (tipos de relave e de ocorrência) */
+  var REL=['Sangue','Óleo','Sem condições de uso recebido','Itens adversos','Relave outros','Amarelada','Cabelo / Eletrodo / Fita / Gel','Sem mancha','Peças com nó','Mancha permanente','Passadoria','Peças com avaria','Sem condições de uso MP','Sem condição de uso relave','Resíduos','Lençol casal','Lençol solteiro','Toalha banho','Lençol sangue','Cirúrgico sangue','Lençol limpo','Cirúrgico limpo','Privativo sangue / resíduo','Costura','Devolução de privativo sem par','Devolução cola e fita cirúrgico','Devolução cola e fita privativo','Devolução cola e fita lençol'];
+  var OCO=['Peças de outro hospital','Peças de outros hotéis','Peças da GAO indevidas','Sem condições de uso relave','Sem condições de uso MP','Avaria','Enxoval com sujidade sem análise','Devolução cola e fita cirúrgico','Devolução cola e fita privativo','Devolução cola e fita lençol','Devolução privativo sem par','Devolução de campo cirúrgico sem uso','Cobertor queimado','Mancha amarela relave','Mancha amarela MP','Mancha de sangue','Resíduo'];
+  var STQ={transito:'Em trânsito',entregue:'Entregue'};
+
+  var kg=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var n0=function(v){ return (+v).toLocaleString('pt-BR'); };
+  var z=function(x){ return ('0'+x).slice(-2); };
+  var hm=function(t){ var d=new Date(t); return z(d.getHours())+':'+z(d.getMinutes()); };
+  var dm=function(t){ var d=new Date(t); return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+hm(t); };
+  var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var num=function(s){ return parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0; };
+  $('hMeta').innerHTML='<span>Expedida em&nbsp;</span><b>'+dm(o.t)+'</b><span class="gk-sep"></span><b>'+kg(o.p)+' kg</b><span>&nbsp;expedidos</span><span class="gk-sep"></span><b>'+STQ[o.st]+'</b>';
+
+  /* estado do controle desta comanda (fica salvo ao sair e voltar) */
+  var KEY='gao_crm_qc_'+n, S=null;
+  try{ S=JSON.parse(sessionStorage.getItem(KEY)||'null'); }catch(e){}
+  if(!S){
+    var b=Date.now()-40*60000;
+    S={obs:'', L: n===38053 ? [
+      {k:'rel',m:'Sangue',v:3.40,t:b},{k:'rel',m:'Cirúrgico sangue',v:1.85,t:b+4*60000},
+      {k:'oco',m:'Sem condições de uso MP',v:2,t:b+9*60000},{k:'oco',m:'Avaria',v:1,t:b+12*60000}] : []};
+  }
+  var save=function(){ try{ sessionStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+
+  /* formulário: troca conforme a aba */
+  var aba='rel', sTp=null, qtd=1, aviso='';
+  function drawForm(){
+    var f=$('fBody'), h='';
+    if(aba==='obs'){
+      h='<div class="gk-field"><label class="gk-label" for="obsTx">Observação do controle</label><textarea class="gk-textarea" id="obsTx" rows="4" placeholder="Ex.: enxoval do centro cirúrgico com manchas">'+esc(S.obs||'')+'</textarea></div>'
+        +'<div class="crm-weigh-go"><button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnSave"><i data-lucide="check" class="gk-ic"></i>Salvar observação</button></div>';
+    } else {
+      var rel=aba==='rel';
+      /* mesmo padrão da balança da Conferência: tipo em cima e o painel do valor; o controle não usa balança, o peso é digitado */
+      h='<div class="gk-field-row"><div class="gk-field"><label class="gk-label">'+(rel?'Tipo de relave':'Tipo de ocorrência')+'</label><div id="fTp"></div></div><div></div></div>'
+        +(rel?'<div class="crm-scale"><div class="crm-scale-h"><span class="gk-label">Peso do relave</span><span class="gk-caption">Digitado</span></div><div class="crm-scale-in"><input class="gk-input gk-input-lg" id="vIn" inputmode="decimal" placeholder="0,00" autocomplete="off"><span>kg</span></div></div>'
+             :'<div class="crm-scale"><div class="crm-scale-h"><span class="gk-label">Quantidade</span></div><div class="crm-qc-st"><input class="gk-input gk-input-lg" id="vIn" inputmode="numeric" value="'+qtd+'" autocomplete="off"><span>peças</span><button type="button" class="gk-btn gk-btn-secondary gk-btn-lg gk-btn-icon" data-q="-1" aria-label="Menos"><i data-lucide="minus" class="gk-ic"></i></button><button type="button" class="gk-btn gk-btn-secondary gk-btn-lg gk-btn-icon" data-q="1" aria-label="Mais"><i data-lucide="plus" class="gk-ic"></i></button></div></div>')
+        +'<div class="crm-weigh-go"><button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnSave"><i data-lucide="check" class="gk-ic"></i>'+(rel?'Salvar relave':'Salvar ocorrência')+'</button>'+(aviso?'<span class="crm-xr-av">'+esc(aviso)+'</span>':'')+'</div>';
+    }
+    f.innerHTML=h;
+    if(aba!=='obs'){
+      $('fTp').innerHTML=GK.ssHTML('ssTp','Selecione',aba==='rel'?'Buscar tipo de relave':'Buscar tipo de ocorrência',aba==='rel'?REL:OCO);
+      sTp=GK.searchSelect($('ssTp'),function(){ aviso=''; var av=f.querySelector('.crm-xr-av'); if(av) av.remove(); });
+      var vi=$('vIn');
+      vi.addEventListener('input',function(){ this.value=aba==='rel'?this.value.replace(/[^\d,]/g,''):this.value.replace(/\D/g,'').slice(0,4); });
+      vi.addEventListener('keydown',function(e){ if(e.key==='Enter') $('btnSave').click(); });
+      f.querySelectorAll('[data-q]').forEach(function(bt){ bt.addEventListener('click',function(){ qtd=Math.max(1,(+$('vIn').value||0)+(+bt.getAttribute('data-q'))); $('vIn').value=qtd; }); });
+    }
+    $('btnSave').addEventListener('click',salvar);
+    GK.icons();
+  }
+  function salvar(){
+    if(aba==='obs'){ S.obs=$('obsTx').value.trim(); save(); draw(); GK.toast(S.obs?'Observação salva':'Observação removida'); return; }
+    var tp=sTp.get(), v=aba==='rel'?num($('vIn').value):(+$('vIn').value||0);
+    if(!tp){ aviso=aba==='rel'?'Selecione o tipo de relave':'Selecione o tipo de ocorrência'; drawForm(); return; }
+    if(!(v>0)){ aviso=aba==='rel'?'Informe o peso':'Informe a quantidade'; var keep=tp; drawForm(); sTp.set(keep); return; }
+    S.L.push({k:aba,m:tp,v:v,t:Date.now()}); save();
+    GK.toast((aba==='rel'?'Relave salvo':'Ocorrência salva')+' – '+tp+' – '+(aba==='rel'?kg(v)+' kg':n0(v)+(v===1?' peça':' peças')));
+    aviso=''; qtd=1; drawForm(); draw(true);
+  }
+
+  /* lista + resumo */
+  var NEW=false;
+  function draw(novo){
+    var L=S.L, rel=L.filter(function(x){ return x.k==='rel'; }), oco=L.filter(function(x){ return x.k==='oco'; });
+    var tr=rel.reduce(function(a,x){ return a+x.v; },0), to=oco.reduce(function(a,x){ return a+x.v; },0);
+    $('lN').textContent=L.length||'';
+    $('lBody').innerHTML=L.map(function(x,i){ return {x:x,i:i}; }).reverse().map(function(r,j){ var x=r.x;
+      return '<tr'+(novo&&j===0?' class="crm-new"':'')+'><td class="crm-cod">'+(r.i+1)+'</td>'
+        +'<td><span class="gk-badge gk-badge-plain '+(x.k==='rel'?'gk-badge-warn':'gk-badge-info')+'">'+(x.k==='rel'?'Relave':'Ocorrência')+'</span></td>'
+        +'<td>'+esc(x.m)+'</td><td class="crm-num"><b>'+(x.k==='rel'?kg(x.v)+' kg':n0(x.v)+(x.v===1?' peça':' peças'))+'</b></td><td>'+hm(x.t)+'</td>'
+        +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act is-bad" data-x="'+r.i+'" aria-label="Excluir lançamento" title="Excluir"><i data-lucide="trash-2" class="gk-ic"></i></button></div></td></tr>'; }).join('');
+    $('lEmpty').hidden=L.length>0; $('lBody').closest('table').hidden=!L.length;
+    $('sRel').textContent=kg(tr)+' kg';
+    $('sRelP').textContent=(o.p?(tr/o.p*100).toLocaleString('pt-BR',{maximumFractionDigits:1}):'0')+'% do expedido';
+    $('sOco').textContent=n0(to)+(to===1?' peça':' peças');
+    $('sOcoL').textContent=oco.length+(oco.length===1?' lançamento':' lançamentos');
+    $('sObsT').hidden=$('sObs').hidden=!S.obs; $('sObs').textContent=S.obs||'';
+    GK.icons();
+  }
+  $('tabs').addEventListener('click',function(e){ var t=e.target.closest('[data-t]'); if(!t) return; aba=t.getAttribute('data-t'); aviso='';
+    document.querySelectorAll('#tabs .gk-tab').forEach(function(b){ b.classList.toggle('is-active',b===t); }); drawForm(); });
+
+  var xi=null;
+  $('lBody').addEventListener('click',function(e){ var b=e.target.closest('[data-x]'); if(!b) return; xi=+b.getAttribute('data-x'); var x=S.L[xi];
+    $('xP').textContent=(x.k==='rel'?'Relave':'Ocorrência')+' – '+x.m+' – '+(x.k==='rel'?kg(x.v)+' kg':n0(x.v)+' peças'); GK.open('ovX'); });
+  $('xOk').addEventListener('click',function(){ S.L.splice(xi,1); save(); GK.close('ovX'); draw(); GK.toast('Lançamento excluído'); });
+
+  $('btnFin').addEventListener('click',function(){
+    var rel=S.L.filter(function(x){ return x.k==='rel'; }), oco=S.L.filter(function(x){ return x.k==='oco'; });
+    var tr=rel.reduce(function(a,x){ return a+x.v; },0), to=oco.reduce(function(a,x){ return a+x.v; },0);
+    $('fF').innerHTML='<div><dt>Relave</dt><dd>'+kg(tr)+' kg</dd></div><div><dt>Ocorrências</dt><dd>'+n0(to)+(to===1?' peça':' peças')+'</dd></div>'
+      +'<div><dt>Lançamentos</dt><dd>'+S.L.length+'</dd></div><div><dt>Observação</dt><dd>'+(S.obs?'Sim':'–')+'</dd></div>';
+    GK.open('ovF');
+  });
+  $('fOk').addEventListener('click',function(){
+    try{ var d=JSON.parse(sessionStorage.getItem('gao_crm_qc_done')||'[]'); d.push(n); sessionStorage.setItem('gao_crm_qc_done',JSON.stringify(d)); sessionStorage.removeItem(KEY); }catch(e){}
+    CRM_OK('Controle finalizado',o.c+' – #'+n,'qualidade.html');
+  });
+
+  /* ver comanda: linha do tempo e dados */
+  var H=3600000, T=o.t;
+  var FLOW=[['Aguardando Coleta',o.c.split(' ')[0],T-60*H],['Coleta Realizada','Evandro Lima',T-50*H],['Entregue na Lavanderia','Evandro Lima',T-49*H],
+    ['Conferência Realizada','Fenix Área Suja',T-48*H],['Triagem','Gabriel Resende',T-30*H],['Expedição Realizada','Fenix Área Limpa',T],
+    ['Em Transito','Eduardo Santos',T+2*H],['Entregue','Eduardo Santos',o.st==='entregue'?T+4*H:null],['Controle de Qualidade'],['Conferido pelo Cliente']];
+  function gai(id,title,meta,body,open){
+    return '<div class="gk-gai'+(open?' is-open':'')+'" id="'+id+'"><button type="button" class="gk-gai-h"><i data-lucide="chevron-right" class="gk-ic"></i><b>'+title+'</b>'+(meta?'<span>'+meta+'</span>':'')+'</button><div class="gk-gai-l">'+body+'</div></div>';
+  }
+  var ROTA={hospitalar:'Rota Hospitalar',interativa:'Rota Interativa',gao:'GAO',laticinio:'Laticínio',hotel:'Rota Hotel',itumbiara:'Rota Itumbiara',rioverde:'Rota Rio Verde',montesbelos:'Rota São Luís Montes Belos'};
+  $('btnDet').addEventListener('click',function(){
+    $('detT').textContent='Comanda #'+n;
+    var dados='<dl class="gk-mfacts"><div><dt>Cliente</dt><dd>'+esc(o.c)+'</dd></div><div><dt>Rota</dt><dd>'+esc(ROTA[o.r]||'–')+'</dd></div>'
+      +'<div><dt>Peso expedido</dt><dd>'+kg(o.p)+' kg</dd></div><div><dt>Status</dt><dd>'+STQ[o.st]+'</dd></div></dl>';
+    $('detB').innerHTML=gai('dTl','Linha do tempo','Controle de Qualidade em andamento',CRM_TL(FLOW,8),true)+gai('dDa','Dados da comanda','',dados,false);
+    GK.icons(); GK.open('ovDet');
+  });
+  $('detB').addEventListener('click',function(e){ var h=e.target.closest('.gk-gai-h'); if(h) h.parentNode.classList.toggle('is-open'); });
+
+  drawForm(); draw(); GK.popovers();
+})();
+</script>
+</body>
+</html>
