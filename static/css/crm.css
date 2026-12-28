@@ -1272,3 +1272,5 @@ body.crm-kp-on .gpage{padding-right:calc(300px + var(--space-6) + var(--space-6)
 .crm-sp5-upd{justify-self:end}
 .crm-sp5-upd{align-items:flex-end;gap:0}.crm-sp5-upd .crm-sp-upd{line-height:18px;padding:0}.crm-sp5-upd .crm-sp-updt{line-height:14px}  /* alinhados à direita, juntinhos */
 #kpS .crm-kp-sg{font-size:14px}#kpS .crm-kp-sg b{font-size:20px;line-height:24px;font-weight:700;margin-left:2px}  /* sugestão maior na calculadora */
+/* tablet (toque): na separação só a barra de ações fica fixa; o Voltar rola junto, para sobrar altura para os produtos */
+html.crm-toque body.crm-sep-main .gk-subhead.crm-stick{position:static}

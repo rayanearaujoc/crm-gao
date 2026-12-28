@@ -115,6 +115,7 @@
   if(S&&S.st!=='rascunho'&&S.st!=='pronta'){ location.replace('separacao-ver.html?id='+S.id); return; }
   var CONF=!!(S&&S.st==='pronta');
   var TOQUE=matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||/[?&]teclado=1/.test(location.search), kid=null, kNovo=true, kv=0;
+  if(TOQUE){ document.documentElement.classList.add('crm-toque'); topo(); }
   var cli=S?S.cli:'', com=S?(S.com||null):null, PR=[], Q=S?JSON.parse(JSON.stringify(S.q||{})):{}, cat=SP.CAT[0].id, sujo=false;
   /* rascunho: lixeira discreta ao lado do Salvar rascunho (com confirmação); separação confirmada não tem */
   if(S&&S.st==='rascunho'){
@@ -127,7 +128,7 @@
     document.querySelector('.gk-back').href='separacao-ver.html?id='+S.id; $('hNum').insertAdjacentHTML('afterend','<span class="crm-h1-bd">'+SP.badge('pronta')+'</span>'); }
 
   /* categorias fixas logo abaixo do card de cima (que também fica fixo) */
-  function topo(){ var h=document.querySelector('.gk-subhead'); var r=h?h.offsetHeight+16+16:16; document.documentElement.style.setProperty('--sp-top',r+'px'); }  /* categorias fixas logo abaixo do Voltar */
+  function topo(){ var h=document.querySelector('.gk-subhead'); var r=h&&getComputedStyle(h).position==='sticky'?h.offsetHeight+16+16:16; document.documentElement.style.setProperty('--sp-top',r+'px'); }  /* categorias fixas logo abaixo do Voltar */
   window.addEventListener('resize',topo); setTimeout(topo,0);
 
   /* ---------- cliente e comanda ---------- */
