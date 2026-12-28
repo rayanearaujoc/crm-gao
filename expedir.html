@@ -17,9 +17,9 @@
     <div class="gk-subhead" id="backA"><a class="gk-btn gk-btn-secondary gk-back" href="expedicao.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
     <div class="crm-backrow" id="backB"><a class="gk-btn gk-btn-ghost gk-back" href="expedicao.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
     <div class="gk-page-head"><div><h1 class="gk-h1"><span id="hCli"></span><span class="gk-h1-n" id="hNum"></span></h1><div class="gk-hdr-meta" id="hMeta" style="margin-top:6px"><span>Cabine:&nbsp;</span><b id="hCab"></b><button type="button" class="crm-link" id="cabTr">Trocar</button></div></div>
-      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnObs"><i data-lucide="message-square" class="gk-ic"></i>Observações</button><button class="gk-btn gk-btn-secondary" type="button" id="btnDet"><i data-lucide="panel-right" class="gk-ic"></i>Detalhes</button>
+      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnEtq"><i data-lucide="printer" class="gk-ic"></i>Imprimir etiquetas</button><button class="gk-btn gk-btn-secondary" type="button" id="btnPorta"><i data-lucide="door-open" class="gk-ic"></i>Abrir porta</button>
         <div class="gk-pop-anchor"><button class="gk-btn gk-btn-secondary gk-btn-icon" type="button" data-pop="popMais" aria-label="Mais ações" title="Mais ações"><i data-lucide="more-horizontal" class="gk-ic"></i></button>
-          <div class="gk-pop gk-menu is-right" id="popMais"><button type="button" class="gk-menu-item" id="btnEtq"><i data-lucide="printer" class="gk-ic"></i>Imprimir etiquetas</button><button type="button" class="gk-menu-item" id="btnPorta"><i data-lucide="door-open" class="gk-ic"></i>Abrir porta</button></div>
+          <div class="gk-pop gk-menu is-right" id="popMais"><button type="button" class="gk-menu-item" id="btnDet"><i data-lucide="file-text" class="gk-ic"></i>Ver comanda</button></div>
         </div></div></div>
 
     <!-- uma lista só: as gaiolas montadas na separação; a da vez fica aberta com o tipo de gaiola e o Expedir volume -->
@@ -201,11 +201,17 @@
       if(b==null){ falhou('Sem comunicação com a balança. Tente de novo ou digite o peso.'); return; }
       if(b<=t){ falhou('Peso menor que a tara do volume ('+kg(t)+' kg). Confira a balança.'); return; }
       X.b=b; X.st='rfid'; draw();
-      /* leitura RFID: lê muitas peças de uma vez (em lotes) e depois pega as que faltam; protótipo ~10 s (?rapido=1 acelera para testes) */
-      var alvo=RF==='falha'?0:Math.max(1,Math.round((b-t)*0.8)), t0=Date.now(), dur=/[?&]rapido=1/.test(location.search)?1000:10000; X.t0=t0;
+      /* leitura RFID adaptativa: lê em lotes e encerra sozinha quando fica ESTAB ms sem ler peça nova
+         (volume pequeno acaba rápido, cheio demora o que precisa). ?rapido=1 acelera para testes */
+      var R=/[?&]rapido=1/.test(location.search), ESTAB=R?300:2500;
+      var alvo=RF==='falha'?0:Math.max(1,Math.round((b-t)*0.8)), t0=Date.now(), dur=R?600:Math.min(7000,Math.max(1500,alvo*35));
+      X.t0=t0; X.ult=t0; X.est=false;
       var tm=setInterval(function(){
-        var p=Math.min(1,(Date.now()-t0)/dur); var L=[[0,0],[.08,.45],[.18,.72],[.32,.86],[.55,.94],[.8,.98],[1,1]], q=0; for(var z=1;z<L.length;z++){ if(p>=L[z][0]) q=L[z][1]; } X.pc=Math.round(alvo*q); drawCur();
-        if(p<1) return; clearInterval(tm);
+        var p=Math.min(1,(Date.now()-t0)/dur); var L=[[0,0],[.08,.45],[.18,.72],[.32,.86],[.55,.94],[.8,.98],[1,1]], q=0; for(var z=1;z<L.length;z++){ if(p>=L[z][0]) q=L[z][1]; }
+        var n=Math.round(alvo*q); if(n>X.pc){ X.pc=n; X.ult=Date.now(); }
+        X.est=Date.now()-X.ult>600;   /* sem peça nova há um tempo: estabilizando */
+        drawCur();
+        if(p<1||Date.now()-X.ult<ESTAB) return; clearInterval(tm);
         X.st='etq'; drawCur();
         setTimeout(function(){ X.st='abre'; drawCur(); setTimeout(function(){
           var w={vi:c,tr:S.tr,b:+b,t:Date.now(),pc:alvo}; S.w.push(w); CUR=null; X=null; busy=false; manB=null; porta=true; drawCab();
@@ -234,7 +240,7 @@
     var ORD=['porta','peso','rfid','etq','abre'], k=X?ORD.indexOf(X.st):-1;
     var liqV=X&&X.b!=null?X.b-TARA[S.tr]:null;
     var stTx=!X?(porta?'Porta aberta':'Porta fechada'):({porta:'Fechando porta',peso:'Pesando',rfid:'Lendo RFID',etq:'Imprimindo etiqueta',abre:'Abrindo porta'})[X.st];
-    var E=[['porta','Fechar porta'],['peso','Pesar'],['rfid',X&&X.st==='rfid'&&X.t0?'Lendo RFID – '+Math.floor((Date.now()-X.t0)/1000)+' s':'Ler RFID'],['etq','Etiqueta'],['abre','Abrir porta']];
+    var E=[['porta','Fechar porta'],['peso','Pesar'],['rfid',X&&X.st==='rfid'?(X.est?'Estabilizando – '+X.pc+' peças':'Lendo… '+X.pc+' peças'):(k>2?'RFID – '+(X?X.pc:0)+' peças':'Ler RFID')],['etq','Etiqueta'],['abre','Abrir porta']];
     var steps='<div class="crm-xr-steps">'+E.map(function(e,j){ var c=k<0?'':(j<k?'is-ok':(j===k?'is-run':''));
       return '<span class="crm-xs-s '+c+'">'+(c==='is-ok'?'<i data-lucide="check" class="gk-ic"></i>':(c==='is-run'?'<i data-lucide="loader" class="gk-ic crm-spin"></i>':'<i data-lucide="circle" class="gk-ic"></i>'))+e[1]+'</span>'; }).join('')+'</div>';
     return '<div class="crm-xr is-cur crm-weigh" data-i="'+i+'">'
@@ -343,7 +349,6 @@
   });
 
   /* ---------- observações ---------- */
-  $('btnObs').addEventListener('click',function(){ $('obsTx').value=S.obs||''; GK.open('ovObs'); setTimeout(function(){ $('obsTx').focus(); },50); });
   $('obsOk').addEventListener('click',function(){ S.obs=$('obsTx').value.trim(); save(); GK.close('ovObs'); GK.toast('Observação salva'); });
 
   /* ---------- detalhes: linha do tempo, dados, pesos, produtos (RFID) e auditoria ---------- */

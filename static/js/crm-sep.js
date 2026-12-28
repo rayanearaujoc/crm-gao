@@ -54,6 +54,7 @@
   S.grava=function(L){ try{ sessionStorage.setItem(KEY,JSON.stringify(L)); }catch(e){} };
   S.get=function(id){ return S.todas().filter(function(x){ return x.id===id; })[0]; };
   S.nova=function(o){ var L=S.todas(), n=L.reduce(function(m,x){ return Math.max(m,+x.id.slice(1)||0); },1000)+1; o.id='S'+n; L.unshift(o); S.grava(L); return o; };
+  S.exclui=function(id){ S.grava(S.todas().filter(function(x){ return x.id!==id; })); };
   S.muda=function(id,f){ var L=S.todas(); L.forEach(function(x){ if(x.id===id) f(x); }); S.grava(L); };
   S.pecas=function(s){ var t=0; for(var k in s.q) t+=s.q[k]; return t; };
   S.nProd=function(s){ return Object.keys(s.q).filter(function(k){ return s.q[k]>0; }).length; };

@@ -17,7 +17,7 @@
     <div class="gk-subhead" id="backA"><a class="gk-btn gk-btn-secondary gk-back" href="index.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
     <div class="crm-backrow" id="backB"><a class="gk-btn gk-btn-ghost gk-back" href="index.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
     <div class="gk-page-head"><div><h1 class="gk-h1"><span id="hCli"></span><span class="gk-h1-n" id="hNum"></span></h1></div>
-      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnObs"><i data-lucide="message-square" class="gk-ic"></i>Observações</button><button class="gk-btn gk-btn-secondary" type="button" id="btnDet"><i data-lucide="panel-right" class="gk-ic"></i>Detalhes</button></div></div>
+      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-ghost" type="button" id="btnDet"><i data-lucide="file-text" class="gk-ic"></i>Ver comanda</button></div></div>
 
     <div class="crm-conf" id="conf">
       <div class="crm-conf-main">
@@ -314,7 +314,6 @@
   });
 
   /* ---------- observações ---------- */
-  $('btnObs').addEventListener('click',function(){ $('obsTx').value=S.obs||''; GK.open('ovObs'); setTimeout(function(){ $('obsTx').focus(); },50); });
   $('obsOk').addEventListener('click',function(){ S.obs=$('obsTx').value.trim(); save(); GK.close('ovObs'); GK.toast('Observação salva'); });
 
   /* ---------- detalhes (painel lateral) ---------- */

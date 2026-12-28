@@ -40,6 +40,12 @@
     </div>
   </main>
 
+  <!-- excluir rascunho -->
+  <div class="gk-overlay" id="ovDel"><div class="gk-scrim" data-close="ovDel"></div>
+    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir rascunho?</h2><p id="delP" class="crm-mp"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovDel">Cancelar</button><button class="gk-btn gk-btn-danger" id="delOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
 <script src="static/js/crm-data.js?v=1223b"></script>
 <script src="static/js/crm-prod.js?v=1223b"></script>
@@ -69,7 +75,7 @@
     return '<tr class="crm-row" data-id="'+s.id+'"><td class="crm-cod">#'+s.id.slice(1)+'</td><td><b class="crm-eqn">'+s.cli+'</b></td>'
       +'<td>'+(s.com?'#'+s.com:'<span class="gk-muted">–</span>')+'</td><td>'+SP.pecas(s).toLocaleString('pt-BR')+'</td><td>'+SP.badge(s.st)+'</td>'
       +'<td class="crm-per">'+dh(upd(s))+'</td>'
-      +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" aria-label="'+(r?'Continuar separação':'Ver separação')+'" title="'+(r?'Continuar':'Ver')+'"><i data-lucide="'+(r?'pencil':'eye')+'" class="gk-ic"></i></button></div></td></tr>';
+      +'<td class="gk-col-actions"><div class="crm-acts"><button type="button" class="gk-act" aria-label="'+(r?'Continuar separação':'Ver separação')+'" title="'+(r?'Continuar':'Ver')+'"><i data-lucide="'+(r?'pencil':'eye')+'" class="gk-ic"></i></button>'+(r?'<button type="button" class="gk-act is-bad" data-del="'+s.id+'" aria-label="Excluir rascunho" title="Excluir"><i data-lucide="trash-2" class="gk-ic"></i></button>':'')+'</div></td></tr>';
   }
   var ST=[['rascunho','Rascunhos','file-pen-line'],['pronta','Confirmados','circle-check'],['expedida','Expedidos','truck']];
   function resumo(L){
@@ -81,7 +87,8 @@
   P.sortHeads($('thL'),SORT,function(){ state.page=1; apply(); });
   function apply(){
     var noPer=SP.todas().filter(function(s){ return s.st!=='cancelada'; }).filter(function(s){ var d=iso(new Date(upd(s))), q=state.q;
-      return d>=state.per.de&&d<=state.per.ate&&(!state.cli.length||state.cli.indexOf(s.cli)>=0)&&(!q||s.cli.toLowerCase().indexOf(q)>=0||String(s.com||'').indexOf(q)>=0||s.id.toLowerCase().indexOf(q)>=0); });
+      /* rascunho é trabalho em aberto: aparece sempre, de qualquer dia */
+      return (s.st==='rascunho'||(d>=state.per.de&&d<=state.per.ate))&&(!state.cli.length||state.cli.indexOf(s.cli)>=0)&&(!q||s.cli.toLowerCase().indexOf(q)>=0||String(s.com||'').indexOf(q)>=0||s.id.toLowerCase().indexOf(q)>=0); });
     resumo(noPer);
     var list=noPer.filter(function(s){ return !state.st.length||state.st.indexOf(s.st)>=0; });
     list=P.ordena(list,SORT,function(s,k){ return k==='id'?+s.id.slice(1):k==='cli'?s.cli:k==='com'?(s.com||0):k==='pc'?SP.pecas(s):k==='st'?SP.STATUS[s.st][0]:k==='por'?(s.por||''):upd(s); });
@@ -120,7 +127,10 @@
   var fCli=GK.checkFilter({btn:'btnCli',pop:'popCli',label:'Cliente',onChange:function(v){ state.cli=v; state.page=1; apply(); }});
   var fSt=GK.checkFilter({btn:'btnSt',pop:'popSt',label:'Status',onChange:function(v){ state.st=v; state.page=1; apply(); }});
   $('clearAll').addEventListener('click',function(){ fCli.reset(); fSt.reset(); });
-  $('tbody').addEventListener('click',function(e){ var tr=e.target.closest('tr[data-id]'); if(!tr) return; var s=SP.get(tr.getAttribute('data-id'));
+  var delId=null;
+  $('delOk').addEventListener('click',function(){ var s=SP.get(delId); SP.exclui(delId); GK.close('ovDel'); apply(); if(s) CRM_OK('Rascunho excluído',s.cli); });
+  $('tbody').addEventListener('click',function(e){ var d=e.target.closest('[data-del]'); if(d){ e.stopPropagation(); delId=d.getAttribute('data-del'); var s=SP.get(delId); $('delP').textContent='#'+s.id.slice(1)+' – '+s.cli+' – '+SP.pecas(s).toLocaleString('pt-BR')+' peças'; GK.open('ovDel'); return; }
+    var tr=e.target.closest('tr[data-id]'); if(!tr) return; var s=SP.get(tr.getAttribute('data-id'));
     location.href=s&&s.st==='rascunho'?'separar.html?id='+s.id:'separacao-ver.html?id='+s.id; });
   $('q').addEventListener('input',function(){ state.q=this.value.trim().toLowerCase(); state.page=1; apply(); });
   /* cards do resumo: clicar filtra aquele status (clicar de novo tira o filtro) */

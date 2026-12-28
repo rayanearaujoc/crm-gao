@@ -23,9 +23,11 @@
       <div class="crm-sp5-sel">
         <div class="gk-field crm-sp3-cli" id="fCli"><label class="gk-label">Cliente</label><div id="cliBox"></div></div>
         <div class="gk-field crm-sp3-com" id="fCom"><label class="gk-label">Comanda</label><div id="comBox"></div></div>
+        <!-- atualiza os números do estoque (área crítica, mercado, sugestão) -->
+        <div class="crm-sp5-upd" id="updW" hidden><button type="button" class="crm-link crm-sp-upd" id="btnUpd" title="Atualizar números do estoque"><i data-lucide="refresh-cw" class="gk-ic"></i>Atualizar estoque</button><span class="crm-sp-updt" id="updT"></span></div>
       </div>
       <div class="crm-sp2" id="sp" hidden>
-        <aside class="crm-sp2-cat"><div class="crm-sp2-catw"><div class="crm-sp-cat-h"><b>Categorias</b><button type="button" class="crm-link crm-sp-upd" id="btnUpd" title="Atualizar números do estoque"><i data-lucide="refresh-cw" class="gk-ic"></i>Atualizar</button></div><div id="catList"></div><div class="crm-sp-updt" id="updT"></div></div></aside>
+        <aside class="crm-sp2-cat"><div class="crm-sp2-catw"><div class="crm-sp-cat-h"><b>Categorias</b></div><div id="catList"></div></div></aside>
         <section class="crm-sp2-prod">
           <div class="crm-sp2-hd crm-sp4" id="pHd"></div>
           <div id="pBody"></div>
@@ -79,6 +81,13 @@
   </div>
 
 
+
+  <!-- excluir rascunho -->
+  <div class="gk-overlay" id="ovDel"><div class="gk-scrim" data-close="ovDel"></div>
+    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir rascunho?</h2><p id="delP" class="crm-mp"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovDel">Cancelar</button><button class="gk-btn gk-btn-danger" id="delOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
 <script src="static/js/crm-data.js?v=1223b"></script>
 <script src="static/js/crm-prod.js?v=1223b"></script>
@@ -107,6 +116,12 @@
   var CONF=!!(S&&S.st==='pronta');
   var TOQUE=matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||/[?&]teclado=1/.test(location.search), kid=null, kNovo=true, kv=0;
   var cli=S?S.cli:'', com=S?(S.com||null):null, PR=[], Q=S?JSON.parse(JSON.stringify(S.q||{})):{}, cat=SP.CAT[0].id, sujo=false;
+  /* rascunho: lixeira discreta ao lado do Salvar rascunho (com confirmação); separação confirmada não tem */
+  if(S&&S.st==='rascunho'){
+    $('btnRas').insertAdjacentHTML('beforebegin','<button class="gk-btn gk-btn-secondary gk-btn-lg gk-btn-icon crm-btn-del" type="button" id="btnDel" aria-label="Excluir rascunho" title="Excluir rascunho"><i data-lucide="trash-2" class="gk-ic"></i></button>');
+    $('btnDel').addEventListener('click',function(){ $('delP').textContent='#'+S.id.slice(1)+' – '+S.cli+' – '+SP.pecas(SP.get(S.id)||S).toLocaleString('pt-BR')+' peças'; GK.open('ovDel'); });
+    $('delOk').addEventListener('click',function(){ SP.exclui(S.id); sujo=false; GK.close('ovDel'); CRM_OK('Rascunho excluído',S.cli,'separacao.html'); });
+  }
   if(S){ $('hT').textContent=S.cli; $('hNum').textContent='#'+S.id.slice(1); document.title='GAO CRM · Separação #'+S.id.slice(1); }
   if(CONF){ $('btnRas').hidden=true; $('btnFin').innerHTML='<i data-lucide="check" class="gk-ic"></i>Salvar alterações'; $('fT').textContent='Salvar alterações'; $('fOk').innerHTML='<i data-lucide="check" class="gk-ic"></i>Salvar alterações';
     document.querySelector('.gk-back').href='separacao-ver.html?id='+S.id; $('hNum').insertAdjacentHTML('afterend','<span class="crm-h1-bd">'+SP.badge('pronta')+'</span>'); }
@@ -142,7 +157,7 @@
   function usaCliente(v,troca){
     cli=v; PR=SP.produtos(cli); if(troca) sujo=true; $('fCli').classList.remove('is-error'); $('hint').textContent='';
     var c0=SP.CAT.filter(function(c){ return PR.some(function(p){ return p.cat===c.id && p.sug>0; }); })[0]; cat=c0?c0.id:SP.CAT[0].id;
-    montaCom(); $('sp').hidden=false; $('spVazio').hidden=true; $('env').hidden=false; $('envW').hidden=false; draw(); setTimeout(topo,0);
+    montaCom(); $('sp').hidden=false; $('spVazio').hidden=true; $('env').hidden=false; $('envW').hidden=false; $('updW').hidden=false; draw(); setTimeout(topo,0);
   }
 
   /* ---------- atualizar: busca de novo os números do estoque (mudam ao longo do dia) ---------- */
