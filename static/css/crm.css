@@ -531,7 +531,7 @@ dl.crm-mp{display:grid;color:var(--fg);margin-top:var(--space-4)}
 .crm-xr .gk-act{width:36px;height:36px;color:var(--fg);border-color:var(--line-strong)}
 .crm-xr .gk-act .gk-ic{width:16px;height:16px}
 .crm-xr .gk-act.is-danger{color:var(--bad)}
-.crm-xr-pc{width:calc(100% - 2*var(--space-6) - 44px);margin:0 var(--space-6) var(--space-4) calc(var(--space-6) + 44px);border-collapse:collapse;font-size:13px}
+.crm-xr-pc{width:calc(100% - 2*var(--space-6));margin:0 var(--space-6) var(--space-4);border-collapse:collapse;font-size:13px}
 .crm-xr-pc th{height:32px;text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line)}
 .crm-xr-pc td{height:34px;border-bottom:1px solid var(--line)}
 .crm-xr-pc th:last-child,.crm-xr-pc td:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -1286,3 +1286,50 @@ html.crm-toque body.crm-sep-main .gk-subhead.crm-stick{position:static}
 .crm-qc-st>span{font-size:14px;margin:0 var(--space-3) 0 0}
 .crm-scale .crm-qc-st{margin-top:var(--space-2)}
 .crm-qc-st .gk-input{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--card)}.crm-scale .crm-qc-st{margin:var(--space-2) 0}
+
+/* abas da Expedição: Expedição | Controle de qualidade */
+.crm-exp-tabs{margin:calc(-1*var(--space-2)) 0 var(--space-5)}
+.crm-exp-tabs .gk-tab{text-decoration:none}
+.crm-xr-pc th:nth-child(2),.crm-xr-pc td:nth-child(2){text-align:left}
+
+/* Controle de Qualidade: linha fixa do controle diário */
+.crm-dia-ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-md);background:var(--primary-soft);color:var(--primary-ink)}
+.crm-dia-ic .gk-ic{width:16px;height:16px}
+
+/* controle por cliente: relave é o principal; ocorrência e observação como links no cabeçalho do card */
+.crm-qc-links{display:flex;gap:var(--space-5);margin-left:auto}
+#pCard .gk-card-head{display:flex;align-items:center}
+
+.crm-link-ic{display:inline-flex;align-items:center;gap:2px;text-decoration:none;font-size:14px}
+.crm-link-ic .gk-ic{width:16px;height:16px}
+.gk-empty .gk-btn .gk-ic{width:16px;height:16px;margin:0;display:inline-block;color:inherit}
+
+/* controle diário: tipo do motivo (relave ou ocorrência) */
+.crm-cat{display:flex;align-items:center;gap:var(--space-2);margin:calc(-1*var(--space-2)) 0 var(--space-4);font-size:13px;color:var(--ink-2)}
+.crm-xr-it b .gk-badge{margin-left:var(--space-2);vertical-align:1px}
+.crm-xr-note{margin:calc(-1*var(--space-2)) var(--space-6) var(--space-4);font-size:12.5px;color:var(--ink-2)}
+.crm-sum-2{margin-top:var(--space-6);padding-top:var(--space-5);border-top:1px solid var(--line)}
+.crm-oc-av{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
+.crm-oc-av.crm-bad{color:var(--bad-ink)}
+
+/* selo do tipo (relave/ocorrência): pequeno, peso normal; relave em cinza */
+.crm-xr-it b .gk-badge,.crm-cat .gk-badge{font-size:12px;font-weight:500;padding:1px 8px}
+.gk-badge-plain.gk-badge-neutral{background:var(--surface-2,#F1F2F4);color:var(--ink-2)}
+/* status ao lado do título */
+.crm-h1-bd{margin-left:var(--space-3);vertical-align:3px;font-size:13px}
+
+/* resumo: altura limitada à tela; o conteúdo rola e o botão de finalizar fica sempre visível */
+@media(min-width:1101px){
+  .crm-sum{display:flex;flex-direction:column;max-height:calc(100vh - 2*var(--space-5))}
+  .crm-sum>.gk-card-head,.crm-sum>.crm-sum-foot{flex:none}
+  .crm-sum>.gk-card-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .crm-sum>.crm-sum-foot{border-top:1px solid var(--line);padding-top:var(--space-4)}
+}
+@media(min-width:1101px){
+  .crm-detail .crm-sum{top:80px;max-height:calc(100vh - 80px - var(--space-5))}
+}
+
+/* card de lançamento: título colado nos campos (sem o espaço duplo de cabeçalho + corpo) */
+#pCard>.gk-card-head{border-bottom:0;padding-bottom:var(--space-2)}
+#pCard>.gk-card-head+.gk-card-body{padding-top:var(--space-4)}
+#btnObs{gap:6px}

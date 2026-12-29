@@ -139,3 +139,45 @@ window.CRM_QC=[
     {n:38791,c:'Laticínio Bom Leite',r:'laticinio',t:new Date('2026-12-23T13:05').getTime(),p:96.80,st:'entregue'},
     {n:38780,c:'Hospital Rio Verde',r:'rioverde',t:new Date('2026-12-23T07:50').getTime(),p:254.60,st:'entregue'}
 ];
+/* relave marcado na Conferência (auditoria): só em algumas comandas */
+window.CRM_QC.forEach(function(x){ x.pm=x.n%3===0?+(8+(x.n%29)*0.85).toFixed(2):0; });
+
+/* controles de qualidade por cliente (não dependem de comanda) */
+(function(){
+  var KEY='gao_crm_qcc', H=3600000, D=86400000;
+  function seed(){ return [];
+    var h=new Date(); h.setHours(9,0,0,0); var t=h.getTime();
+    return [
+      {id:1,c:'CDS',t:t+40*60000,fim:false,obs:'',L:[{k:'rel',m:'Sangue',v:3.40,t:t+50*60000},{k:'rel',m:'Cirúrgico sangue',v:1.85,t:t+55*60000},{k:'oco',m:'Avaria',v:0.80,t:t+62*60000}]},
+      {id:2,c:'HMAP',t:t-D+5*H,fim:true,obs:'',L:[{k:'rel',m:'Mancha permanente',v:6.20,t:t-D+5*H},{k:'rel',m:'Resíduos',v:2.15,t:t-D+5.2*H}]},
+      {id:3,c:'HEAPA',t:t-D+2*H,fim:true,obs:'Enxoval do centro cirúrgico com cola e fita',L:[{k:'rel',m:'Sangue',v:9.80,t:t-D+2*H},{k:'rel',m:'Devolução cola e fita cirúrgico',v:3.10,t:t-D+2.3*H},{k:'oco',m:'Peças de outro hospital',v:1.40,t:t-D+2.5*H}]},
+      {id:4,c:'Hospital Samaritano',t:t-2*D+6*H,fim:true,obs:'',L:[{k:'rel',m:'Amarelada',v:4.60,t:t-2*D+6*H}]},
+      {id:5,c:'Golden Tulip',t:t-2*D+3*H,fim:true,obs:'',L:[{k:'rel',m:'Óleo',v:2.30,t:t-2*D+3*H},{k:'rel',m:'Passadoria',v:5.00,t:t-2*D+3.1*H},{k:'oco',m:'Peças de outros hotéis',v:0.90,t:t-2*D+3.2*H}]}
+    ];
+  }
+  var Q={
+    todos:function(){ var L=null; try{ L=JSON.parse(sessionStorage.getItem(KEY)||'null'); }catch(e){} if(!L){ L=seed(); Q.grava(L); } return L; },
+    grava:function(L){ try{ sessionStorage.setItem(KEY,JSON.stringify(L)); }catch(e){} },
+    get:function(id){ return Q.todos().filter(function(x){ return x.id===id; })[0]||null; },
+    muda:function(id,fn){ var L=Q.todos(); L.forEach(function(x){ if(x.id===id) fn(x); }); Q.grava(L); },
+    abre:function(cli){ var L=Q.todos(), x=L.filter(function(c){ return c.c===cli && !c.fim; })[0];
+      if(!x){ x={id:L.reduce(function(a,c){ return Math.max(a,c.id); },0)+1,c:cli,t:Date.now(),fim:false,obs:'',L:[]}; L.push(x); Q.grava(L); } return x; },
+    soma:function(x,k){ return x.L.filter(function(l){ return l.k===k; }).reduce(function(a,l){ return a+l.v; },0); }
+  };
+  window.CRM_QCC=Q;
+})();
+
+/* ocorrências por comanda (Controle de Qualidade); as de destino Relavar entram no relave do dia */
+(function(){
+  var P='gao_crm_oco_';
+  var O={
+    get:function(n){ var S=null; try{ S=JSON.parse(sessionStorage.getItem(P+n)||'null'); }catch(e){} return S||{obs:'',L:[]}; },
+    grava:function(n,S){ try{ sessionStorage.setItem(P+n,JSON.stringify(S)); }catch(e){} },
+    /* ocorrências de hoje que vão para relave, de todas as comandas */
+    relaveHoje:function(){ var out=[], d0=new Date(); d0.setHours(0,0,0,0);
+      for(var i=0;i<sessionStorage.length;i++){ var k=sessionStorage.key(i); if(k.indexOf(P)!==0) continue; var n=+k.slice(P.length), S=O.get(n), c=(window.CRM_QC.filter(function(x){ return x.n===n; })[0]||{}).c||'';
+        S.L.forEach(function(l){ if(l.d==='Relavar' && l.t>=d0.getTime()) out.push({n:n,c:c,m:l.m,v:l.v,t:l.t}); }); }
+      return out.sort(function(a,b){ return b.t-a.t; }); }
+  };
+  window.CRM_OCO=O;
+})();

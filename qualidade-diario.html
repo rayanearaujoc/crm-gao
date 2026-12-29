@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>GAO CRM · Controle diário</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem('gao_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="static/css/app.css?v=1223b">
+<link rel="stylesheet" href="static/css/gestor.css?v=1223b">
+<link rel="stylesheet" href="static/css/kit.css?v=1223b">
+<link rel="stylesheet" href="static/css/crm.css?v=1223b">
+</head>
+<body data-page="qualidade" class="crm-detail crm-va">
+<script>try{if(JSON.parse(localStorage.getItem("gao_side_collapsed")||"null")&&matchMedia("(min-width:900px)").matches)document.body.classList.add("gao-col")}catch(e){}document.body.classList.add("crm-noanim");</script>
+  <main class="gpage">
+    <div class="gk-subhead" id="backA"><a class="gk-btn gk-btn-secondary gk-back" href="qualidade.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="crm-backrow" id="backB"><a class="gk-btn gk-btn-ghost gk-back" href="qualidade.html"><i data-lucide="arrow-left" class="gk-ic"></i>Voltar</a></div>
+    <div class="gk-page-head"><div><h1 class="gk-h1">Controle diário<span class="gk-h1-n" id="hDia"></span></h1><div class="gk-hdr-meta" id="hMeta" style="margin-top:6px"><span>Cabine:&nbsp;</span><b id="hCab"></b><button type="button" class="crm-link" id="cabTr">Trocar</button></div></div>
+      <div class="gk-actions" id="hAct"><button class="gk-btn gk-btn-secondary" type="button" id="btnPorta"><i data-lucide="door-open" class="gk-ic"></i>Abrir porta</button></div></div>
+
+    <div class="crm-conf" id="conf">
+      <div class="crm-conf-main">
+        <!-- ler a gaiola: motivo e destino valem para todas as peças lidas -->
+        <section class="gk-card" id="pCard">
+          <div class="gk-card-head"><h2 class="gk-h2">Ler gaiola</h2></div>
+          <div class="gk-card-body" id="pBody"></div>
+        </section>
+        <section class="gk-card crm-xl" id="wCard">
+          <div class="crm-xl-h"><h2 class="gk-h2">Gaiolas lidas<span class="gk-h1-n" id="wN"></span></h2></div>
+          <div class="crm-xl-list" id="wBody"></div>
+          <div class="gk-empty" id="wEmpty" hidden><i data-lucide="package" class="gk-ic"></i><b>Nenhuma gaiola lida</b>As gaiolas lidas aparecem aqui.</div>
+        </section>
+        <!-- ocorrências dos clientes com destino Relavar: entram sozinhas no relave do dia -->
+        <section class="gk-card gk-table-wrap crm-wlist" id="oCard">
+          <div class="gk-card-head"><h2 class="gk-h2">Vindo de ocorrências<span class="gk-h1-n" id="oN"></span></h2></div>
+          <table class="gk-table"><thead><tr><th>Comanda</th><th>Cliente</th><th>Tipo de ocorrência</th><th class="crm-num">Peso</th><th>Hora</th></tr></thead><tbody id="oBody"></tbody></table>
+          <div class="gk-empty" id="oEmpty" hidden><i data-lucide="clipboard-list" class="gk-ic"></i><b>Nenhuma ocorrência para relave</b>As ocorrências com destino Relavar aparecem aqui.</div>
+        </section>
+      </div>
+      <aside class="gk-card crm-sum">
+        <div class="gk-card-head"><h2 class="gk-h2">Resumo</h2></div>
+        <div class="gk-card-body">
+          <div class="crm-sum-tot"><span class="gk-caption">Relave do dia</span><b id="sTot"></b><span class="gk-caption" id="sSub"></span></div>
+          <div class="gk-sec-t">Por origem</div><div id="sO"></div>
+          <div class="gk-sec-t" id="sMT">Por motivo</div><div id="sM"></div>
+          <div class="crm-sum-tot crm-sum-2"><span class="gk-caption">Ocorrências</span><b id="sOc"></b><span class="gk-caption" id="sOcS"></span></div>
+          <div class="gk-sec-t" id="sCT">Por cliente</div><div id="sC"></div>
+        </div>
+        <div class="crm-sum-foot" id="finW"><button class="gk-btn gk-btn-primary gk-btn-lg" type="button" id="btnFin"><i data-lucide="flag" class="gk-ic"></i>Finalizar dia</button></div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="gk-overlay" id="ovCab"><div class="gk-scrim" data-close="ovCab"></div>
+    <div class="gk-modal is-form" role="dialog" aria-labelledby="cabT">
+      <div class="gk-modal-head"><h2 class="gk-h2" id="cabT">Selecionar cabine</h2><button class="gk-btn gk-btn-secondary gk-btn-icon gk-btn-sm" data-close="ovCab" aria-label="Fechar"><i data-lucide="x" class="gk-ic"></i></button></div>
+      <div class="gk-modal-body" style="border-top:1px solid var(--line)"><div class="gk-field"><label class="gk-label">Cabine</label><div class="gk-radios crm-rc crm-rc2" id="cabBox" role="radiogroup" aria-label="Cabine"></div></div></div>
+      <div class="gk-modal-foot"><button class="gk-btn gk-btn-ghost" data-close="ovCab">Cancelar</button><button class="gk-btn gk-btn-primary" id="cabOk">Confirmar</button></div>
+    </div>
+  </div>
+
+  <div class="gk-overlay" id="ovX"><div class="gk-scrim" data-close="ovX"></div>
+    <div class="gk-modal crm-cm" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-bad"><i data-lucide="trash-2" class="gk-ic"></i></div><h2 class="gk-h2">Excluir leitura da gaiola?</h2><p id="xP" class="crm-mp"></p></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovX">Cancelar</button><button class="gk-btn gk-btn-danger" id="xOk"><i data-lucide="trash-2" class="gk-ic"></i>Excluir</button></div></div>
+  </div>
+
+  <div class="gk-overlay" id="ovF"><div class="gk-scrim" data-close="ovF"></div>
+    <div class="gk-modal" role="dialog"><div class="gk-modal-body"><div class="gk-modal-icon is-info"><i data-lucide="flag" class="gk-ic"></i></div><h2 class="gk-h2">Finalizar controle do dia?</h2><dl class="gk-mfacts crm-mp" id="fF"></dl></div>
+    <div class="gk-modal-foot crm-foot-full"><button class="gk-btn gk-btn-secondary" data-close="ovF">Cancelar</button><button class="gk-btn gk-btn-primary" id="fOk"><i data-lucide="flag" class="gk-ic"></i>Finalizar dia</button></div></div>
+  </div>
+
+<script>
+  (function(){ var b=new URLSearchParams(location.search).get('v')==='b', c=document.body.classList;
+    c.toggle('crm-vb',b); c.toggle('crm-va',!b); var x=document.getElementById(b?'backA':'backB'); if(x) x.remove(); })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+<script src="static/js/crm-data.js?v=1229a"></script>
+<script src="static/js/crm-sep.js?v=1223b"></script>
+<script src="static/js/crm-shell.js?v=1223b"></script>
+<script src="static/js/shell.js?v=1223b"></script>
+<script src="static/js/kit-ui.js?v=1223b"></script>
+<script src="static/js/crm-ok.js?v=1223b"></script>
+<script src="static/js/kit-icons.js?v=1223b"></script>
+<script>
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#"]'); if(a) e.preventDefault();});
+</script>
+<script>
+(function(){
+  var $=function(i){ return document.getElementById(i); };
+  var MREL=['Sangue','Óleo','Resíduo (cabelo, eletrodo, fita, gel)','Mancha amarelada','Sujidade sem análise','Nó','Outros'];
+  var MOCO=['Mancha permanente','Mancha amarelada permanente','Sem condições de uso','Avaria','Mau uso','Queimado','Cola e fita','Sem par','Campo cirúrgico sem uso'];
+  var MOT=MREL.concat(MOCO), TIPO=function(m){ return MOCO.indexOf(m)>=0?'oco':'rel'; };
+  var DES=['Relavar','Passadoria','Costura','Devolver ao cliente','Descarte'];
+  /* destino sugerido pelo motivo (a operadora pode trocar) */
+  var SUG={'Avaria':'Costura','Mau uso':'Costura','Queimado':'Descarte','Cola e fita':'Devolver ao cliente','Sem par':'Devolver ao cliente','Campo cirúrgico sem uso':'Devolver ao cliente','Mancha permanente':'Descarte','Mancha amarelada permanente':'Descarte','Sem condições de uso':'Descarte'};
+  /* peso padrão por produto (kg): o peso da gaiola sai das peças lidas, sem pesagem */
+  var PROD=[['Lençol Hospitalar Leve',0.55],['Cirúrgico',0.35],['Fronha',0.12],['Privativo',0.3],['Capote',0.4],['Cobertor',1.2],['Toalha',0.5],['Lençol Hotel',0.6]];
+  var TR=[['Gaiola 42 kg',42],['Gaiola 32 kg',32],['Gaiola azul 45,5 kg',45.5],['Saco hamper 13',0.33],['Sacola',0],['Avulso',0]], TARA={}; TR.forEach(function(t){ TARA[t[0]]=t[1]; });
+  var CLI=[]; window.CRM_X.forEach(function(x){ if(CLI.indexOf(x.c)<0) CLI.push(x.c); });
+  var kg=function(v){ return (+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var n0=function(v){ return (+v).toLocaleString('pt-BR'); };
+  var z=function(x){ return ('0'+x).slice(-2); };
+  var hm=function(t){ var d=new Date(t); return z(d.getHours())+':'+z(d.getMinutes()); };
+  var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+
+  var CLIQ=new URLSearchParams(location.search).get('cli')||'';
+  /* um controle por dia: virou o dia, começa um novo */
+  var DIA=(function(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); })();
+  try{ Object.keys(sessionStorage).forEach(function(k){ if(k.indexOf('gao_crm_qcx')===0) sessionStorage.removeItem(k); }); }catch(e){}
+  var KEY='gao_crm_qcd_'+DIA+(CLIQ?'_'+CLIQ:''), S=null;
+  try{ S=JSON.parse(sessionStorage.getItem(KEY)||'null'); }catch(e){}
+  if(!S) S={m:'',d:'',tr:'',w:[]};
+  if(!S.tr){ try{ S.tr=localStorage.getItem('gao_crm_exp_lastvol')||'Gaiola 32 kg'; }catch(e){ S.tr='Gaiola 32 kg'; } if(TARA[S.tr]==null) S.tr=''; }
+  function save(){ try{ sessionStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+  var pesoP=function(w){ return w.L.reduce(function(a,r){ return a+r[2]*PROD.filter(function(p){ return p[0]===r[0]; })[0][1]; },0); };
+  var pesoG=function(w){ return w.b!=null?Math.max(0,w.b-TARA[w.tr]):pesoP(w); };
+  var pcsG=function(w){ return w.L.reduce(function(a,r){ return a+r[2]; },0); };
+
+  /* ---------- cabine ---------- */
+  var CABS=[['mercado','Expedição Mercado'],['cliente','Expedição Cliente']];
+  var cab=null; try{ cab=localStorage.getItem('gao_crm_cabine'); }catch(e){} if(!CABS.some(function(c){ return c[0]===cab; })) cab=null;
+  var porta=true, busy=false, X=null, aviso='';
+  function drawCab(){ var c=CABS.filter(function(x){ return x[0]===cab; })[0]; $('hCab').textContent=c?c[1]+' – Porta '+(porta?'aberta':'fechada'):'Nenhuma'; $('cabTr').textContent=c?'Trocar':'Selecionar'; $('btnPorta').disabled=!c; }
+  $('cabBox').innerHTML=CABS.map(function(c){ return '<label class="gk-radio"><input type="radio" name="cab" value="'+c[0]+'">'+c[1]+'</label>'; }).join('');
+  function abreCab(){ $('cabBox').querySelectorAll('input').forEach(function(i){ i.checked=i.value===cab; }); GK.open('ovCab'); }
+  $('cabTr').addEventListener('click',abreCab);
+  $('cabOk').addEventListener('click',function(){ var i=$('cabBox').querySelector('input:checked'); if(!i) return; cab=i.value; try{ localStorage.setItem('gao_crm_cabine',cab); }catch(e){} GK.close('ovCab'); drawCab(); });
+  $('btnPorta').addEventListener('click',function(){ if(busy) return; porta=true; drawCab(); GK.toast('Porta da cabine aberta'); });
+
+  /* ---------- peças lidas: produto e cliente de origem vêm do histórico da tag ---------- */
+  function gera(){
+    var tot=Math.round(18+Math.random()*40), L=[], cs=CLIQ?[CLIQ,CLIQ,CLIQ,CLI.filter(function(c){ return c!==CLIQ; })[Math.floor(Math.random()*5)]]:CLI.slice().sort(function(){ return Math.random()-.5; }).slice(0,1+Math.floor(Math.random()*3));
+    var ps=PROD.slice().sort(function(){ return Math.random()-.5; }).slice(0,2+Math.floor(Math.random()*3)), rest=tot;
+    ps.forEach(function(p,i){ var c=cs[i%cs.length], q=i===ps.length-1?rest:Math.max(1,Math.round(tot/ps.length*(0.6+Math.random()*0.8))); q=Math.min(q,rest); rest-=q; if(q>0) L.push([p[0],c,q]); });
+    return L;
+  }
+
+  function ler(){
+    if(busy) return;
+    if(!cab){ abreCab(); return; }
+    if(!S.m){ aviso='Selecione o motivo'; draw(); return; }
+    if(!S.d){ aviso='Selecione o destino'; draw(); return; }
+    if(!S.tr){ aviso='Selecione o tipo de volume'; draw(); return; }
+    busy=true; aviso=''; porta=false; drawCab(); X={st:'porta',pc:0,L:gera()}; draw();
+    var alvo=X.L.reduce(function(a,r){ return a+r[2]; },0);
+    setTimeout(function(){ X.st='peso'; drawCur(); setTimeout(function(){
+      X.b=+(pesoP(X)*(0.95+Math.random()*0.1)+TARA[S.tr]).toFixed(2);
+      X.st='rfid'; drawCur();
+      var R=/[?&]rapido=1/.test(location.search), ESTAB=R?300:2500, t0=Date.now(), dur=R?600:Math.min(7000,Math.max(1500,alvo*35)); X.ult=t0;
+      var tm=setInterval(function(){
+        var p=Math.min(1,(Date.now()-t0)/dur), K=[[0,0],[.08,.45],[.18,.72],[.32,.86],[.55,.94],[.8,.98],[1,1]], q=0; for(var i=1;i<K.length;i++){ if(p>=K[i][0]) q=K[i][1]; }
+        var nn=Math.round(alvo*q); if(nn>X.pc){ X.pc=nn; X.ult=Date.now(); }
+        X.est=Date.now()-X.ult>600; drawCur();
+        if(p<1||Date.now()-X.ult<ESTAB) return; clearInterval(tm);
+        X.st='abre'; drawCur();
+        setTimeout(function(){
+          var w={id:(S.w.length?S.w[S.w.length-1].id:0)+1,m:S.m,k:TIPO(S.m),d:S.d,tr:S.tr,b:X.b,t:Date.now(),L:X.L};
+          try{ localStorage.setItem('gao_crm_exp_lastvol',S.tr); }catch(e){}
+          w.kg=+pesoG(w).toFixed(2); S.w.push(w); save(); X=null; busy=false; porta=true; drawCab(); NEW=w.id; draw();
+          GK.toast('Gaiola '+w.id+' salva – '+w.m+' – '+kg(pesoG(w))+' kg – '+pcsG(w)+' peças');
+        },500);
+      },100);
+    },800); },700);
+  }
+
+  var OPEN={}, NEW=null, del=-1;
+  function atual(){
+    var ORD=['porta','peso','rfid','abre'], k=X?ORD.indexOf(X.st):-1;
+    var E=[['porta','Fechar porta'],['peso','Pesar'],['rfid',X&&X.st==='rfid'?(X.est?'Estabilizando – '+X.pc+' peças':'Lendo… '+X.pc+' peças'):(k>2?'RFID – '+X.pc+' peças':'Ler RFID')],['abre','Abrir porta']];
+    var steps='<div class="crm-xr-steps">'+E.map(function(e,j){ var c=k<0?'':(j<k?'is-ok':(j===k?'is-run':''));
+      return '<span class="crm-xs-s '+c+'">'+(c==='is-ok'?'<i data-lucide="check" class="gk-ic"></i>':(c==='is-run'?'<i data-lucide="loader" class="gk-ic crm-spin"></i>':'<i data-lucide="circle" class="gk-ic"></i>'))+e[1]+'</span>'; }).join('')+'</div>';
+    var pc=X&&k>=2?X.pc:0, liqV=X&&X.b!=null?Math.max(0,X.b-TARA[S.tr]):null;
+    return '<div class="crm-xr is-cur crm-weigh">'
+      +'<div class="gk-field-row">'
+        +'<div class="gk-field"><label class="gk-label">Motivo</label><div id="fM"></div></div>'
+        +'<div class="gk-field"><label class="gk-label">Destino</label><div id="fD"></div></div>'
+      +'</div>'+'<div hidden>'
+      +'</div>'
+      +'<div class="gk-field-row"><div class="gk-field"><label class="gk-label">Tipo de volume</label><div id="fTr"></div>'+(S.tr&&S.tr===LASTV()?'<span class="crm-last">Último usado</span>':'')+'</div><div></div></div>'
+      +'<div class="crm-scale crm-cab">'
+        +'<div class="crm-cab-v"><div><span>Peso líquido</span><b class="'+(liqV==null?'is-empty':'')+'">'+(liqV==null?'0,00':kg(liqV))+'<small>kg</small></b></div>'
+        +'<div><span>Peças lidas</span><b class="'+(pc?'':'is-empty')+'">'+pc+'</b></div></div>'
+        +steps+'</div>'
+      +'<div class="crm-weigh-go"><button type="button" class="gk-btn gk-btn-primary gk-btn-lg" id="btnLer"'+(busy?' disabled':'')+'><i data-lucide="radio" class="gk-ic"></i>Ler gaiola</button>'
+        +(aviso?'<span class="crm-xr-av">'+esc(aviso)+'</span>':'')+'</div>'
+      +'</div>';
+  }
+  var LASTV=function(){ try{ return localStorage.getItem('gao_crm_exp_lastvol'); }catch(e){ return null; } };
+  if(S.m&&MOT.indexOf(S.m)<0){ S.m=''; S.d=''; }
+  var tp=function(w){ return w.k||TIPO(w.m); };
+  var reps=function(w){ return tp(w)==='oco'?w.L.reduce(function(a,r){ return a+(r[3]||0); },0):0; };
+  var pesoRow=function(r){ return r[2]*PROD.filter(function(p){ return p[0]===r[0]; })[0][1]; };
+  var outros=function(w){ return CLIQ?w.L.reduce(function(a,r){ return a+(r[1]!==CLIQ?r[2]:0); },0):0; };
+  var alvoDe=function(x){ return x.L.reduce(function(a,r){ return a+r[2]; },0); };
+  function linha(w){
+    var ab=!!OPEN[w.id];
+    return '<div class="crm-xr is-done'+(ab?' is-open':'')+(NEW===w.id?' crm-new':'')+'" data-row="'+w.id+'"><div class="crm-xr-top">'
+      +'<button type="button" class="crm-exp-btn" aria-expanded="'+ab+'" aria-label="Ver peças da gaiola"><i data-lucide="chevron-right" class="gk-ic"></i></button>'
+      +'<span class="crm-xr-n">'+w.id+'</span><div class="crm-xr-it"><b>'+esc(w.m)+' <span class="gk-badge gk-badge-plain '+(tp(w)==='rel'?'gk-badge-neutral">Relave':'gk-badge-info">Ocorrência')+'</span></b><span>'+esc(w.d)+' – '+hm(w.t)+'</span></div>'
+      +'<div class="crm-xr-res"><b>'+kg(pesoG(w))+' kg</b><span>'+pcsG(w)+' peças'+(outros(w)?'</span><span><em class="crm-bad">'+outros(w)+(outros(w)===1?' peça de outro cliente':' peças de outro cliente')+'</em>':'')+'</span></div>'
+      +'<div class="crm-acts"><button type="button" class="gk-act is-danger" data-del="'+w.id+'" aria-label="Excluir leitura da gaiola" title="Excluir leitura da gaiola"><i data-lucide="trash-2" class="gk-ic"></i></button></div>'
+      +'</div>'+(ab?'<table class="crm-xr-pc"><thead><tr><th>Produto</th><th>Último cliente</th><th>Peças</th>'+'</tr></thead><tbody>'+w.L.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+r[2]+'</td>'+'</tr>'; }).join('')+'</tbody></table>':'')+'</div>';
+  }
+  var sM=null, sD=null;
+  function liga(){
+    $('fM').innerHTML=GK.ssHTML('ssM','Selecione','Buscar motivo',MOT);
+    $('fD').innerHTML=GK.ssHTML('ssD','Selecione','Buscar destino',DES);
+    sM=GK.searchSelect($('ssM'),function(v){ S.m=v; S.d=TIPO(v)==='rel'?'Relavar':''; aviso=''; save(); drawCur(); });
+    sD=GK.searchSelect($('ssD'),function(v){ S.d=v; aviso=''; save(); });
+    $('fTr').innerHTML=GK.ssHTML('ssTr','Selecione','Buscar tipo de volume',TR.map(function(t){ return t[0]; }));
+    var sTr=GK.searchSelect($('ssTr'),function(v){ S.tr=v; aviso=''; save(); });
+    sM.set(S.m); sD.set(S.d); sTr.set(S.tr);
+    if(S.m&&TIPO(S.m)==='rel') $('ssD').querySelector('.gk-ss-btn').disabled=true;
+    if(busy) $('ssTr').querySelector('.gk-ss-btn').disabled=true;
+    if(busy){ $('ssM').querySelector('.gk-ss-btn').disabled=true; $('ssD').querySelector('.gk-ss-btn').disabled=true; }
+    $('btnLer').addEventListener('click',ler);
+  }
+  function drawCur(){ var el=document.querySelector('.crm-xr.is-cur'); if(!el) return draw(); var tmp=document.createElement('div'); tmp.innerHTML=atual(); el.replaceWith(tmp.firstChild); liga(); GK.icons(); }
+  function soma(key){ var o={}, ord=[]; S.w.forEach(function(w){ var k=w[key]; if(!o[k]){ o[k]={n:0,p:0,k:0}; ord.push(k); } o[k].n++; o[k].p+=pcsG(w); o[k].k+=pesoG(w); }); ord.sort(function(a,b){ return o[b].k-o[a].k; }); return ord.map(function(k){ return [k,o[k]]; }); }
+  function draw(){
+    $('pBody').innerHTML=atual(); liga();
+    $('wN').textContent=S.w.length||'';
+    $('wEmpty').hidden=S.w.length>0;
+    $('wBody').innerHTML=S.w.slice().reverse().map(linha).join('');
+    var WR=S.w.filter(function(w){ return tp(w)==='rel'; }), WO=S.w.filter(function(w){ return tp(w)==='oco'; });
+    var p=WR.reduce(function(a,w){ return a+pcsG(w); },0), k=WR.reduce(function(a,w){ return a+pesoG(w); },0);
+    var OR=window.CRM_OCO.relaveHoje(), ko=OR.reduce(function(a,x){ return a+x.v; },0);
+    var gl=function(n){ return n+(n===1?' gaiola':' gaiolas'); };
+    $('sTot').textContent=kg(k+ko)+' kg';
+    $('sSub').textContent=gl(WR.length)+' – '+OR.length+(OR.length===1?' ocorrência de comanda':' ocorrências de comanda');
+    $('sO').innerHTML='<div class="crm-sum-r"><span class="crm-sum-n">Interno<small>'+gl(WR.length)+' – '+n0(p)+' peças</small></span><span class="crm-sum-v"><b>'+kg(k)+' kg</b></span></div>'
+      +'<div class="crm-sum-r"><span class="crm-sum-n">Ocorrências de comanda<small>'+OR.length+(OR.length===1?' lançamento':' lançamentos')+'</small></span><span class="crm-sum-v"><b>'+kg(ko)+' kg</b></span></div>';
+    $('oN').textContent=OR.length||''; $('oEmpty').hidden=OR.length>0; $('oBody').closest('table').hidden=!OR.length;
+    $('oBody').innerHTML=OR.map(function(x){ return '<tr><td class="crm-cod">#'+x.n+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.m)+'</td><td class="crm-num"><b>'+(x.v?kg(x.v)+' kg':'–')+'</b></td><td>'+hm(x.t)+'</td></tr>'; }).join('');
+    var r=function(x){ return '<div class="crm-sum-r"><span class="crm-sum-n">'+esc(x[0])+'<small>'+gl(x[1].n)+'</small></span><span class="crm-sum-v"><b>'+kg(x[1].k)+' kg</b><small>'+n0(x[1].p)+' peças</small></span></div>'; };
+    var o={}, ord=[]; WR.forEach(function(w){ if(!o[w.m]){ o[w.m]={n:0,p:0,k:0}; ord.push(w.m); } o[w.m].n++; o[w.m].p+=pcsG(w); o[w.m].k+=pesoG(w); });
+    ord.sort(function(a,b){ return o[b].k-o[a].k; });
+    $('sMT').hidden=!ord.length; $('sM').innerHTML=ord.map(function(m){ return r([m,o[m]]); }).join('');
+    /* ocorrências por cliente: peças já registradas não entram */
+    var c={}, co=[], pc=0, kc=0, rp=0;
+    WO.forEach(function(w){ w.L.forEach(function(x){ var q=x[2]-(x[3]||0); rp+=x[3]||0; if(q<=0) return; var kk=pesoRow(x)*q/x[2];
+      if(!c[x[1]]){ c[x[1]]={p:0,k:0}; co.push(x[1]); } c[x[1]].p+=q; c[x[1]].k+=kk; pc+=q; kc+=kk; }); });
+    co.sort(function(a,b){ return c[b].k-c[a].k; });
+    $('sOc').textContent=kg(kc)+' kg';
+    $('sOcS').innerHTML=n0(pc)+' peças – '+co.length+(co.length===1?' cliente':' clientes');
+    $('sCT').hidden=!co.length;
+    $('sC').innerHTML=co.map(function(n){ return '<div class="crm-sum-r"><span class="crm-sum-n">'+esc(n)+'</span><span class="crm-sum-v"><b>'+kg(c[n].k)+' kg</b><small>'+n0(c[n].p)+' peças</small></span></div>'; }).join('');
+    NEW=null; GK.icons();
+  }
+  $('wBody').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]'); if(b){ del=+b.getAttribute('data-del'); var w=S.w.filter(function(x){ return x.id===del; })[0];
+      $('xP').textContent='Gaiola '+w.id+' – '+w.m+' – '+pcsG(w)+' peças'; GK.open('ovX'); return; }
+    var rw=e.target.closest('[data-row]'); if(rw){ var id=+rw.getAttribute('data-row'); OPEN[id]=!OPEN[id]; draw(); }
+  });
+  $('xOk').addEventListener('click',function(){ if(del<0) return; S.w=S.w.filter(function(x){ return x.id!==del; }); save(); GK.close('ovX'); CRM_OK('Leitura excluída','Gaiola '+del); del=-1; draw(); });
+
+  var z2=function(n){ return ('0'+n).slice(-2); }, d0=new Date(), HOJE=z2(d0.getDate())+'/'+z2(d0.getMonth()+1)+'/'+d0.getFullYear();
+  $('hDia').textContent=(CLIQ?CLIQ+' – ':'')+HOJE;
+  /* finalizado: só visualização */
+  function modoVer(){ if(!S.fim) return; $('pCard').hidden=true; $('finW').hidden=true; $('hAct').hidden=true; $('hMeta').hidden=true; if(!$('hFim')) $('hDia').insertAdjacentHTML('afterend','<span class="gk-badge gk-badge-plain gk-badge-ok crm-h1-bd" id="hFim">Finalizado</span>'); document.querySelectorAll('[data-del]').forEach(function(b){ b.remove(); }); }
+  $('btnFin').addEventListener('click',function(){
+    if(busy) return;
+    if(!S.w.length){ aviso='Leia ao menos uma gaiola para finalizar'; draw(); return; }
+    var p=S.w.reduce(function(a,w){ return a+pcsG(w); },0), k=S.w.reduce(function(a,w){ return a+pesoG(w); },0);
+    $('fF').innerHTML='<div><dt>Gaiolas</dt><dd>'+S.w.length+'</dd></div><div><dt>Peso</dt><dd>'+kg(k)+' kg</dd></div><div><dt>Peças</dt><dd>'+n0(p)+'</dd></div>';
+    GK.open('ovF');
+  });
+  $('fOk').addEventListener('click',function(){ S.fim=true; save(); var k=S.w.reduce(function(a,w){ return a+pesoG(w); },0);
+    CRM_OK('Controle diário finalizado',HOJE+' – '+S.w.length+(S.w.length===1?' gaiola':' gaiolas')+' – '+kg(k)+' kg','qualidade.html'); });
+  var draw0=draw; draw=function(){ draw0(); $('btnFin').disabled=busy; modoVer(); };
+  drawCab(); draw(); GK.popovers();
+  if(!cab&&!S.fim) setTimeout(abreCab,150);
+})();
+</script>
+</body>
+</html>

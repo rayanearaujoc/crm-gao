@@ -39,3 +39,15 @@ document.addEventListener('DOMContentLoaded',function(){
   function stuck(){ var last=null; els.forEach(function(e){ var on=window.scrollY>0&&e.getBoundingClientRect().top<=e._t+0.5; e.classList.remove('is-stuck'); if(on) last=e; }); if(last) last.classList.add('is-stuck'); }
   pos(); window.addEventListener('resize',pos); window.addEventListener('scroll',stuck,{passive:true});
 });
+
+/* resumo lateral: a altura cabe sempre no que sobra da tela (o botão de finalizar nunca fica cortado) */
+document.addEventListener('DOMContentLoaded',function(){
+  var el=document.querySelector('.crm-sum'); if(!el) return;
+  function fit(){
+    if(!matchMedia('(min-width:1101px)').matches){ el.style.maxHeight=''; return; }
+    var top=Math.max(el.getBoundingClientRect().top, parseFloat(getComputedStyle(el).top)||0);
+    el.style.maxHeight=Math.max(260,window.innerHeight-top-20)+'px';
+  }
+  fit(); window.addEventListener('resize',fit); window.addEventListener('scroll',fit,{passive:true});
+  setTimeout(fit,300);
+});
